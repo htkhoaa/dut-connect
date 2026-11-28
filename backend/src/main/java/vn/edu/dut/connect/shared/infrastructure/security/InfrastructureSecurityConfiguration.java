@@ -150,7 +150,6 @@ public class InfrastructureSecurityConfiguration {
                     .permitAll()
                     .requestMatchers(
                         HttpMethod.POST,
-                        "/api/v1/payments/zalopay/callback",
                         "/api/v1/payments/payos/webhook"
                     )
                     .permitAll()
