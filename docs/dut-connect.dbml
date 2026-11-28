@@ -314,7 +314,7 @@ Table dut_connect.payment_transactions {
  }
  checks {
   `(((status)::text = ANY ((ARRAY['CREATED'::character varying, 'PROVIDER_PENDING'::character varying, 'PAID'::character varying, 'FAILED'::character varying, 'CANCELLED'::character varying, 'REFUNDED'::character varying])::text[])))` [name: 'payment_transactions_status_check']
-  `(((provider)::text = ANY ((ARRAY['mock'::character varying, 'zalopay'::character varying])::text[])))` [name: 'payment_transactions_provider_check']
+  `(((provider)::text = ANY ((ARRAY['mock'::character varying, 'zalopay'::character varying, 'payos'::character varying])::text[])))` [name: 'payment_transactions_provider_check']
   `((((status)::text = ANY ((ARRAY['PAID'::character varying, 'REFUNDED'::character varying])::text[])) = (provider_transaction_id IS NOT NULL)))` [name: 'payment_transactions_check1']
   `((((status)::text = ANY ((ARRAY['PAID'::character varying, 'REFUNDED'::character varying])::text[])) = (paid_at IS NOT NULL)))` [name: 'payment_transactions_check']
   `((amount > (0)::numeric))` [name: 'payment_transactions_amount_check']

@@ -16,8 +16,8 @@ public class PaymentSettings implements vn.edu.dut.connect.donation.application.
         this.env = env;
         provider = env.getProperty("payment.provider", "payos");
         if (
-            !java.util.Set.of("mock", "zalopay", "payos").contains(provider)
-        ) throw new IllegalStateException("PAYMENT_PROVIDER must be mock, zalopay or payos");
+            !java.util.Set.of("mock", "payos").contains(provider)
+        ) throw new IllegalStateException("PAYMENT_PROVIDER must be mock or payos");
         minimum = Donation.integerAmount(
             new BigDecimal(env.getProperty("app.donation.min-vnd", "10000"))
         );
@@ -42,10 +42,6 @@ public class PaymentSettings implements vn.edu.dut.connect.donation.application.
 
     public BigDecimal maximum() {
         return maximum;
-    }
-
-    public String zalopay(String key) {
-        return env.getProperty("payment.zalopay." + key, "").trim();
     }
 
     public String payos(String key) {

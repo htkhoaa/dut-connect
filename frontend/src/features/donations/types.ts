@@ -7,6 +7,7 @@ export interface Payment {
     id: string;
     donationId: string;
     amount: string;
+    // Historical transactions can still record the retired ZaloPay provider.
     provider: 'mock' | 'zalopay' | 'payos';
     status: PaymentStatus;
     checkoutUrl: string | null;

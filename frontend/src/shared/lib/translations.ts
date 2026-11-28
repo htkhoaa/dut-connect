@@ -440,7 +440,6 @@ export const english: Record<string, string> = {
     'Mô phỏng thành công': 'Simulate success',
     'Mô phỏng thất bại': 'Simulate failure',
     'Mở trang thanh toán': 'Open checkout',
-    'Mở thanh toán ZaloPay Sandbox': 'Open ZaloPay Sandbox checkout',
     'Tạo khoản đóng góp': 'Create donation',
     'Số tiền đóng góp (VND)': 'Donation amount (VND)',
     'Tiếp tục thanh toán': 'Continue to checkout',
@@ -767,8 +766,6 @@ export const english: Record<string, string> = {
     'Thanh toán mô phỏng dành cho bản demo. Không thu tiền thật. Sự kiện thanh toán được hệ thống xác minh.':
         'Mock checkout for demonstration. No real money is collected. The server verifies payment events.',
     'Thanh toán mô phỏng. Không thu tiền thật.': 'Mock payment. No real money is collected.',
-    'Thanh toán qua ZaloPay Sandbox. Không dùng cổng thanh toán tiền thật.':
-        'ZaloPay Sandbox checkout. This is not a live payment gateway.',
     'Thanh toán đã được xử lý.': 'This payment has already been processed.',
     'Thao tác sẽ khóa quyền truy cập và thu hồi các phiên đăng nhập.':
         'This action blocks access and revokes sign-in sessions.',
