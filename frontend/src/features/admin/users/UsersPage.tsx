@@ -104,7 +104,7 @@ export function UsersPage() {
             {users.data && (
                 <>
                     <Table caption={tr('Người dùng đã đăng ký và trạng thái tài khoản')}>
-                        <thead className="bg-surface-muted">
+                        <thead className="bg-table-header">
                             <tr>
                                 {renderText(
                                     [
@@ -127,7 +127,7 @@ export function UsersPage() {
                                 users.data.items.map((user) => (
                                     <tr
                                         key={user.id}
-                                        className="odd:bg-surface even:bg-surface-muted/60 transition-colors hover:bg-primary-light"
+                                        className="odd:bg-surface even:bg-table-stripe transition-colors hover:bg-table-hover"
                                     >
                                         <td className="p-4">
                                             <span className="font-medium">

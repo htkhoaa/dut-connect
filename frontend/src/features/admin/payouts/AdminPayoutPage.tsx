@@ -162,7 +162,7 @@ export function AdminPayoutPage() {
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse text-sm">
-                                <thead className="bg-surface-muted">
+                                <thead className="bg-table-header">
                                     <tr className="border-b border-border text-xs font-semibold uppercase text-text-secondary">
                                         <th className="py-3 px-3">
                                             {tr('Tên Campaign / Người tạo')}
@@ -188,7 +188,7 @@ export function AdminPayoutPage() {
                                         return (
                                             <tr
                                                 key={item.id}
-                                                className="odd:bg-surface even:bg-surface-muted/60 transition-colors hover:bg-primary-light"
+                                                className="odd:bg-surface even:bg-table-stripe transition-colors hover:bg-table-hover"
                                             >
                                                 <td className="py-3.5 px-3">
                                                     <p className="font-semibold text-text-primary">

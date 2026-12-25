@@ -168,7 +168,7 @@ export function CategoryManagementPage() {
             ) : (
                 <div className="rounded-2xl border border-border bg-white overflow-hidden shadow-xs">
                     <Table caption={tr('Danh mục chiến dịch')}>
-                        <thead className="bg-surface-muted text-xs font-bold uppercase text-text-secondary">
+                        <thead className="bg-table-header text-xs font-bold uppercase text-text-secondary">
                             <tr>
                                 <th scope="col" className="p-4 w-1/2">
                                     {tr('Tên danh mục (Nhấp để đổi tên)')}
@@ -187,7 +187,7 @@ export function CategoryManagementPage() {
                                 return (
                                     <tr
                                         key={c.id}
-                                        className="odd:bg-surface even:bg-surface-muted/60 transition-colors hover:bg-primary-light group"
+                                        className="odd:bg-surface even:bg-table-stripe transition-colors hover:bg-table-hover group"
                                     >
                                         <td className="p-4">
                                             {isEditing ? (

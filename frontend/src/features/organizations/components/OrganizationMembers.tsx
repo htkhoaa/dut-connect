@@ -158,7 +158,7 @@ export function OrganizationMembers({ detail }: { detail: OrganizationDetail }) 
                             <EmptyState message={tr('Chưa có thành viên.')} />
                         ) : (
                             <Table caption={tr('Thành viên tổ chức')}>
-                                <thead className="bg-surface-muted">
+                                <thead className="bg-table-header">
                                     <tr>
                                         {renderText(
                                             [
@@ -181,7 +181,7 @@ export function OrganizationMembers({ detail }: { detail: OrganizationDetail }) 
                                         list.data.items.map((member) => (
                                             <tr
                                                 key={member.userId}
-                                                className="odd:bg-surface even:bg-surface-muted/60 transition-colors hover:bg-primary-light"
+                                                className="odd:bg-surface even:bg-table-stripe transition-colors hover:bg-table-hover"
                                             >
                                                 <td className="p-4">
                                                     {renderText(member.fullName)}
