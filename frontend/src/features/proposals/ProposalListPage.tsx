@@ -107,7 +107,7 @@ export function ProposalListPage({ admin = false }: { admin?: boolean }) {
                             <EmptyState message={tr('Chưa có đề xuất.')} />
                         ) : (
                             <Table caption={tr('Đề xuất')}>
-                                <thead>
+                                <thead className="bg-surface-muted">
                                     <tr>
                                         {renderText(
                                             [
@@ -123,13 +123,13 @@ export function ProposalListPage({ admin = false }: { admin?: boolean }) {
                                         )}
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody className="divide-y divide-border/40">
                                     {renderText(
                                         list.data.items.map((p) => (
                                             <tr
                                                 key={p.id}
                                                 tabIndex={0}
-                                                className="cursor-pointer border-t border-border transition-colors hover:bg-surface-muted focus:bg-surface-muted"
+                                                className="cursor-pointer odd:bg-surface even:bg-surface-muted/60 transition-colors hover:bg-primary-light focus:bg-primary-light"
                                                 onClick={() => navigate('/proposals/' + p.id)}
                                                 onKeyDown={(event) => {
                                                     if (

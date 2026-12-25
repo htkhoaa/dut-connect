@@ -176,12 +176,12 @@ export function OrganizationMembers({ detail }: { detail: OrganizationDetail }) 
                                         )}
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody className="divide-y divide-border/40">
                                     {renderText(
                                         list.data.items.map((member) => (
                                             <tr
                                                 key={member.userId}
-                                                className="border-t border-border"
+                                                className="odd:bg-surface even:bg-surface-muted/60 transition-colors hover:bg-primary-light"
                                             >
                                                 <td className="p-4">
                                                     {renderText(member.fullName)}

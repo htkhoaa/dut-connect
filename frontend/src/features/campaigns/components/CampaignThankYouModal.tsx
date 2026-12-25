@@ -367,7 +367,7 @@ export function CampaignThankYouModal({ open, campaignId, campaignTitle, mode, o
                                                 </th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-border/60">
+                                        <tbody className="divide-y divide-border/40">
                                             {filteredRecipients.map((r, i) => (
                                                 <tr
                                                     key={
@@ -377,7 +377,7 @@ export function CampaignThankYouModal({ open, campaignId, campaignTitle, mode, o
                                                         '-' +
                                                         i
                                                     }
-                                                    className="hover:bg-surface-muted/50"
+                                                    className="odd:bg-surface even:bg-surface-muted/60 transition-colors hover:bg-primary-light"
                                                 >
                                                     <td className="p-2.5 font-medium text-text-primary">
                                                         {r.fullName}

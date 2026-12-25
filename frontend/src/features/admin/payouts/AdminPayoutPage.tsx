@@ -162,7 +162,7 @@ export function AdminPayoutPage() {
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse text-sm">
-                                <thead>
+                                <thead className="bg-surface-muted">
                                     <tr className="border-b border-border text-xs font-semibold uppercase text-text-secondary">
                                         <th className="py-3 px-3">
                                             {tr('Tên Campaign / Người tạo')}
@@ -174,7 +174,7 @@ export function AdminPayoutPage() {
                                         <th className="py-3 px-3 text-right">{tr('Thao tác')}</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-border">
+                                <tbody className="divide-y divide-border/40">
                                     {data.map((item) => {
                                         const statusCfg = payoutStatusConfig[item.payoutStatus] || {
                                             label: item.payoutStatus,
@@ -188,7 +188,7 @@ export function AdminPayoutPage() {
                                         return (
                                             <tr
                                                 key={item.id}
-                                                className="hover:bg-surface-muted/50 transition-colors"
+                                                className="odd:bg-surface even:bg-surface-muted/60 transition-colors hover:bg-primary-light"
                                             >
                                                 <td className="py-3.5 px-3">
                                                     <p className="font-semibold text-text-primary">

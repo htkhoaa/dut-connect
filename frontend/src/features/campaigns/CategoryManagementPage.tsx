@@ -168,7 +168,7 @@ export function CategoryManagementPage() {
             ) : (
                 <div className="rounded-2xl border border-border bg-white overflow-hidden shadow-xs">
                     <Table caption={tr('Danh mục chiến dịch')}>
-                        <thead className="bg-surface-muted/70 text-xs font-bold uppercase text-text-secondary">
+                        <thead className="bg-surface-muted text-xs font-bold uppercase text-text-secondary">
                             <tr>
                                 <th scope="col" className="p-4 w-1/2">
                                     {tr('Tên danh mục (Nhấp để đổi tên)')}
@@ -181,13 +181,13 @@ export function CategoryManagementPage() {
                                 </th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-border">
+                        <tbody className="divide-y divide-border/40">
                             {list.data.items.map((c) => {
                                 const isEditing = editingId === c.id;
                                 return (
                                     <tr
                                         key={c.id}
-                                        className="hover:bg-primary-light/10 transition-colors group"
+                                        className="odd:bg-surface even:bg-surface-muted/60 transition-colors hover:bg-primary-light group"
                                     >
                                         <td className="p-4">
                                             {isEditing ? (
@@ -218,7 +218,7 @@ export function CategoryManagementPage() {
                                             ) : (
                                                 <div
                                                     onClick={() => startEditing(c)}
-                                                    className="flex items-center gap-2 cursor-pointer rounded-lg py-1 px-2 -ml-2 hover:bg-surface-muted transition-colors"
+                                                    className="flex items-center gap-2 cursor-pointer rounded-lg py-1 px-2 -ml-2 hover:bg-surface/80 transition-colors"
                                                     title={tr('Nhấp để chỉnh sửa tên')}
                                                 >
                                                     <span className="font-semibold text-text-primary text-sm group-hover:text-primary transition-colors">

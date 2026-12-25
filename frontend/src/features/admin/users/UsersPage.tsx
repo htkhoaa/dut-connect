@@ -122,10 +122,13 @@ export function UsersPage() {
                                 )}
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody className="divide-y divide-border/40">
                             {renderText(
                                 users.data.items.map((user) => (
-                                    <tr key={user.id} className="border-t border-border">
+                                    <tr
+                                        key={user.id}
+                                        className="odd:bg-surface even:bg-surface-muted/60 transition-colors hover:bg-primary-light"
+                                    >
                                         <td className="p-4">
                                             <span className="font-medium">
                                                 {renderText(user.fullName)}
