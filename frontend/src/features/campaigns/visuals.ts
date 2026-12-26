@@ -4,6 +4,12 @@ export function campaignVisual(
     category: string,
     title = '',
 ): { image: string; alt: string; icon: IconName } {
+    if (/ánh sáng đèn học|trà my/i.test(title))
+        return { image: '/images/campaign-tra-my-light.jpg', alt: '', icon: 'book' };
+    if (/trạm sửa máy tính|cài đặt miễn phí/i.test(title))
+        return { image: '/images/campaign-dut-tech-clinic.jpg', alt: '', icon: 'cpu' };
+    if (/hành trình xanh sơn trà|rừng ven biển/i.test(title))
+        return { image: '/images/campaign-son-tra-green.jpg', alt: '', icon: 'leaf' };
     if (/mùa hè xanh|xã lìa/i.test(title))
         return { image: '/images/dut-volunteer-summer.jpg', alt: '', icon: 'heart' };
     if (/xuân tình nguyện/i.test(title))
