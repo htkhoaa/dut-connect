@@ -11,6 +11,9 @@ import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import { errorMessage } from '../../shared/api/errors';
 import { useUserPreferences } from './preferences';
 
+const SUPPORT_EMAIL =
+    (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined)?.trim() || 'dutconnect@dut.udn.vn';
+
 function SettingToggle({
     id,
     label,
@@ -66,9 +69,16 @@ export function SettingsPage() {
     const user = useAuth((s) => s.user);
     const logout = useLogout();
     const logoutAll = useLogoutAll();
-    const { realtimePopups, reducedMotion, setRealtimePopups, setReducedMotion } =
-        useUserPreferences();
+    const {
+        realtimePopups,
+        reducedMotion,
+        defaultAnonymousDonation,
+        setRealtimePopups,
+        setReducedMotion,
+        setDefaultAnonymousDonation,
+    } = useUserPreferences();
     const [confirmLogoutAll, setConfirmLogoutAll] = useState(false);
+    const [copiedEmail, setCopiedEmail] = useState(false);
 
     const isAdmin = user?.role === 'ADMIN';
     const sessionError = logout.isError
@@ -77,12 +87,18 @@ export function SettingsPage() {
           ? logoutAll.error
           : null;
 
+    const copySupportEmail = () => {
+        void navigator.clipboard.writeText(SUPPORT_EMAIL);
+        setCopiedEmail(true);
+        setTimeout(() => setCopiedEmail(false), 2000);
+    };
+
     return (
         <div className="mx-auto max-w-3xl space-y-6">
             <PageHeader
                 eyebrow={tr('TÀI KHOẢN & TÙY CHỌN')}
                 title={tr('Cài đặt')}
-                description={tr('Quản lý ngôn ngữ, thông báo và phiên đăng nhập của tài khoản.')}
+                description={tr('Quản lý ngôn ngữ, quyền riêng tư, thông báo và phiên đăng nhập.')}
                 actions={
                     <Link to="/me" className="ui-button ui-button-secondary">
                         {tr('← Không gian của tôi')}
@@ -218,7 +234,34 @@ export function SettingsPage() {
                 </div>
             </section>
 
-            {/* 3. Session & Security */}
+            {/* 3. Default Privacy */}
+            <section className="rounded-2xl border border-border bg-surface p-6 shadow-xs space-y-4">
+                <div className="flex items-center gap-2.5">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary-light text-primary">
+                        <Icon name="eyeOff" size={18} />
+                    </span>
+                    <div>
+                        <h2 className="text-base font-bold text-text-primary">
+                            {tr('Quyền riêng tư mặc định')}
+                        </h2>
+                        <p className="text-xs text-text-secondary">
+                            {tr('Thiết lập mức độ hiển thị danh tính của bạn khi tham gia ủng hộ.')}
+                        </p>
+                    </div>
+                </div>
+
+                <SettingToggle
+                    id="setting-default-anonymous-donation"
+                    label={tr('Mặc định ủng hộ ẩn danh')}
+                    description={tr(
+                        'Tự động đánh dấu ẩn danh khi bạn quyên góp cho chiến dịch để không phải chọn lại mỗi lần. Tên của bạn sẽ hiển thị là "Nhà hảo tâm ẩn danh" trong hoạt động công khai (vẫn có thể thay đổi trực tiếp khi quyên góp).',
+                    )}
+                    checked={defaultAnonymousDonation}
+                    onChange={setDefaultAnonymousDonation}
+                />
+            </section>
+
+            {/* 4. Session & Security */}
             <section className="rounded-2xl border border-border bg-surface p-6 shadow-xs space-y-5">
                 <div className="flex items-center gap-2.5">
                     <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-danger-light text-danger">
@@ -229,7 +272,9 @@ export function SettingsPage() {
                             {tr('Phiên đăng nhập & Bảo mật')}
                         </h2>
                         <p className="text-xs text-text-secondary">
-                            {tr('Quản lý phiên đăng nhập trên thiết bị hiện tại và các thiết bị khác.')}
+                            {tr(
+                                'Quản lý phiên đăng nhập trên thiết bị hiện tại và các thiết bị khác.',
+                            )}
                         </p>
                     </div>
                 </div>
@@ -289,18 +334,18 @@ export function SettingsPage() {
                 </div>
             </section>
 
-            {/* 4. Help & Resources */}
-            <section className="rounded-2xl border border-border bg-surface p-6 shadow-xs">
-                <div className="mb-4 flex items-center gap-2.5">
+            {/* 5. Help & System Information */}
+            <section className="rounded-2xl border border-border bg-surface p-6 shadow-xs space-y-4">
+                <div className="flex items-center gap-2.5">
                     <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-surface-muted text-text-secondary">
                         <Icon name="helpCircle" size={18} />
                     </span>
                     <div>
                         <h2 className="text-base font-bold text-text-primary">
-                            {tr('Trợ giúp & Hỗ trợ')}
+                            {tr('Trợ giúp & Thông tin hệ thống')}
                         </h2>
                         <p className="text-xs text-text-secondary">
-                            {tr('Tìm hiểu quy trình tham gia và sử dụng nền tảng DUT Connect.')}
+                            {tr('Tìm hiểu cách sử dụng hoặc liên hệ đội ngũ hỗ trợ DUT Connect.')}
                         </p>
                     </div>
                 </div>
@@ -308,15 +353,17 @@ export function SettingsPage() {
                 <div className="grid gap-3 sm:grid-cols-2">
                     <Link
                         to="/guide"
-                        className="group flex items-center justify-between rounded-xl border border-border px-4 py-3 transition-colors hover:border-primary/40 hover:bg-primary-light/40"
+                        className="group flex items-center justify-between rounded-xl border border-border px-4 py-3.5 transition-colors hover:border-primary/40 hover:bg-primary-light/40"
                     >
-                        <div className="flex items-center gap-3">
-                            <Icon name="book" size={18} className="text-primary" />
-                            <div>
+                        <div className="flex min-w-0 items-center gap-3">
+                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-light text-primary">
+                                <Icon name="book" size={17} />
+                            </span>
+                            <div className="min-w-0">
                                 <p className="text-sm font-semibold text-text-primary group-hover:text-primary">
                                     {tr('Hướng dẫn tham gia')}
                                 </p>
-                                <p className="text-xs text-text-secondary">
+                                <p className="truncate text-xs text-text-secondary">
                                     {tr('Tình nguyện, quyên góp & tạo đề xuất')}
                                 </p>
                             </div>
@@ -324,31 +371,47 @@ export function SettingsPage() {
                         <Icon
                             name="arrow"
                             size={15}
-                            className="text-text-secondary transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                            className="shrink-0 text-text-secondary transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
                         />
                     </Link>
 
-                    <Link
-                        to="/campaigns"
-                        className="group flex items-center justify-between rounded-xl border border-border px-4 py-3 transition-colors hover:border-primary/40 hover:bg-primary-light/40"
-                    >
-                        <div className="flex items-center gap-3">
-                            <Icon name="spark" size={18} className="text-primary" />
-                            <div>
+                    <div className="flex items-center justify-between gap-2 rounded-xl border border-border px-4 py-3.5">
+                        <a
+                            href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('[DUT Connect] Hỗ trợ người dùng')}`}
+                            className="group flex min-w-0 flex-1 items-center gap-3"
+                        >
+                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-light text-primary">
+                                <Icon name="mail" size={17} />
+                            </span>
+                            <div className="min-w-0">
                                 <p className="text-sm font-semibold text-text-primary group-hover:text-primary">
-                                    {tr('Khám phá chiến dịch')}
+                                    {tr('Email hỗ trợ')}
                                 </p>
-                                <p className="text-xs text-text-secondary">
-                                    {tr('Xem các hoạt động cộng đồng mới nhất')}
+                                <p className="truncate text-xs text-text-secondary">
+                                    {SUPPORT_EMAIL}
                                 </p>
                             </div>
-                        </div>
-                        <Icon
-                            name="arrow"
-                            size={15}
-                            className="text-text-secondary transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                        />
-                    </Link>
+                        </a>
+                        <button
+                            type="button"
+                            onClick={copySupportEmail}
+                            title={tr('Sao chép email hỗ trợ')}
+                            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:border-primary/40 hover:bg-surface-muted hover:text-text-primary"
+                        >
+                            <Icon name={copiedEmail ? 'check' : 'copy'} size={13} />
+                            <span>{copiedEmail ? tr('Đã chép') : tr('Chép')}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-text-secondary">
+                    <div className="flex items-center gap-2">
+                        <span className="font-semibold text-text-primary">DUT Connect</span>
+                        <span className="rounded-md bg-surface-muted px-2 py-0.5 font-mono text-[11px] font-semibold text-text-secondary">
+                            v1.0
+                        </span>
+                    </div>
+                    <span>{tr('Trường Đại học Bách khoa – Đại học Đà Nẵng')}</span>
                 </div>
             </section>
 

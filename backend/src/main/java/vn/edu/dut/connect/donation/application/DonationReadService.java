@@ -102,6 +102,7 @@ public class DonationReadService {
                 c.title(),
                 c.slug(),
                 d.amount().toPlainString(),
+                d.anonymous(),
                 d.status(),
                 d.createdAt(),
                 d.updatedAt(),

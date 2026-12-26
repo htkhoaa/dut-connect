@@ -1253,4 +1253,26 @@ export const english: Record<string, string> = {
         'Learn how to participate and use DUT Connect.',
     'Tình nguyện, quyên góp & tạo đề xuất': 'Volunteering, donating & creating proposals',
     'Xem các hoạt động cộng đồng mới nhất': 'Browse the latest community activities',
+    'Quản lý ngôn ngữ, quyền riêng tư, thông báo và phiên đăng nhập.':
+        'Manage language, privacy, notifications and sign-in sessions.',
+    'Quyền riêng tư mặc định': 'Default privacy',
+    'Thiết lập mức độ hiển thị danh tính của bạn khi tham gia ủng hộ.':
+        'Configure how your identity appears when you donate to campaigns.',
+    'Mặc định ủng hộ ẩn danh': 'Donate anonymously by default',
+    'Tự động đánh dấu ẩn danh khi bạn quyên góp cho chiến dịch để không phải chọn lại mỗi lần. Tên của bạn sẽ hiển thị là "Nhà hảo tâm ẩn danh" trong hoạt động công khai (vẫn có thể thay đổi trực tiếp khi quyên góp).':
+        'Automatically check anonymous donation on campaigns so you do not have to toggle it every time. Your name appears as "Anonymous donor" in public activity feeds (you can still override it per donation).',
+    'Ủng hộ ẩn danh': 'Donate anonymously',
+    'Hiển thị là "Nhà hảo tâm ẩn danh" trong danh sách hoạt động công khai.':
+        'Display as "Anonymous donor" in the public campaign activity feed.',
+    'Bạn muốn quyên góp ẩn danh': 'Do you want to anonymously donate',
+    'Bạn muốn quyên góp': 'Do you want to donate',
+    'cho chiến dịch này? Hệ thống sẽ tạo mã VietQR động ngay bên dưới để bạn quét chuyển khoản.':
+        'to this campaign? A dynamic VietQR code will be generated below for your transfer.',
+    'Trợ giúp & Thông tin hệ thống': 'Help & System Information',
+    'Tìm hiểu cách sử dụng hoặc liên hệ đội ngũ hỗ trợ DUT Connect.':
+        'Learn how to use the platform or contact the DUT Connect support team.',
+    'Email hỗ trợ': 'Support email',
+    'Sao chép email hỗ trợ': 'Copy support email',
+    'Trường Đại học Bách khoa – Đại học Đà Nẵng':
+        'University of Science and Technology – The University of Danang',
 };

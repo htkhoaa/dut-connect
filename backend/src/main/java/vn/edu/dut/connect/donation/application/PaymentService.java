@@ -38,8 +38,12 @@ public class PaymentService {
     }
 
     public CreationDto create(UUID campaign, UUID actor, BigDecimal amount) {
+        return create(campaign, actor, amount, false);
+    }
+
+    public CreationDto create(UUID campaign, UUID actor, BigDecimal amount, boolean anonymous) {
         var gateway = gateways.selected();
-        var command = transactions.prepare(campaign, actor, amount, gateway.provider());
+        var command = transactions.prepare(campaign, actor, amount, gateway.provider(), anonymous);
         var result = gateway.createPayment(command);
         transactions.finalizeCreation(command.paymentId(), result);
         if (result.outcome() == PaymentGateway.Outcome.FAILED) {

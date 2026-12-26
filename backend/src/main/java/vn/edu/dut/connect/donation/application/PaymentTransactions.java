@@ -54,6 +54,17 @@ public class PaymentTransactions {
         BigDecimal supplied,
         String provider
     ) {
+        return prepare(campaign, actor, supplied, provider, false);
+    }
+
+    @Transactional
+    public CreationCommand prepare(
+        UUID campaign,
+        UUID actor,
+        BigDecimal supplied,
+        String provider,
+        boolean anonymous
+    ) {
         BigDecimal amount = Donation.integerAmount(supplied);
         if (
             amount.compareTo(policy.minimum()) < 0 || amount.compareTo(policy.maximum()) > 0
@@ -80,7 +91,7 @@ public class PaymentTransactions {
             "CAMPAIGN_NOT_ACCEPTING_DONATIONS",
             "Campaign is not accepting donations"
         );
-        var d = repository.saveDonation(new Donation(campaign, actor, amount));
+        var d = repository.saveDonation(new Donation(campaign, actor, amount, anonymous));
         Instant now = Instant.now();
         String order;
         if ("payos".equalsIgnoreCase(provider)) {
@@ -223,10 +234,12 @@ public class PaymentTransactions {
     private void notifySettledDonation(Donation d, PaymentTransaction p) {
         try {
             var c = campaigns.getCampaign(d.campaignId());
-            var donorAccount = identities.findAccount(d.donorUserId());
-            String donorName = donorAccount
-                .map(IdentityDirectoryPort.Account::fullName)
-                .orElse("Một nhà hảo tâm");
+            String donorName = d.anonymous()
+                ? "Nhà hảo tâm ẩn danh"
+                : identities
+                      .findAccount(d.donorUserId())
+                      .map(IdentityDirectoryPort.Account::fullName)
+                      .orElse("Một nhà hảo tâm");
 
             java.text.NumberFormat nf = java.text.NumberFormat.getInstance(
                 new java.util.Locale("vi", "VN")

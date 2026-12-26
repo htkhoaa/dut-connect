@@ -19,6 +19,7 @@ import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { errorMessage, apiError } from '../../shared/api/errors';
+import { useUserPreferences } from '../settings/preferences';
 
 const QUICK_AMOUNTS = ['50000', '100000', '200000', '500000', '1000000'];
 
@@ -40,7 +41,9 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
     const { user, initialized } = useAuth();
     const settings = useDonationSettings();
     const queryClient = useQueryClient();
+    const defaultAnonymous = useUserPreferences((s) => s.defaultAnonymousDonation);
     const f = useForm<{ amount: string }>({ defaultValues: { amount: '100000' } });
+    const [anonymous, setAnonymous] = useState(defaultAnonymous);
     const [confirm, setConfirm] = useState<string | null>(null);
     const [activeDonation, setActiveDonation] = useState<ActiveDonation | null>(null);
     const [secondsLeft, setSecondsLeft] = useState(600); // 10 minutes limit
@@ -49,13 +52,21 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
     const [isPaid, setIsPaid] = useState(false);
     const [copiedField, setCopiedField] = useState<string | null>(null);
 
+    useEffect(() => {
+        if (!activeDonation) {
+            setAnonymous(defaultAnonymous);
+        }
+    }, [defaultAnonymous, activeDonation]);
+
     const copyToClipboard = (text: string, fieldName: string) => {
         void navigator.clipboard.writeText(text);
         setCopiedField(fieldName);
         setTimeout(() => setCopiedField(null), 2000);
     };
 
-    const mutation = useDonationMutation((amount: string) => api.create(campaign.id, amount));
+    const mutation = useDonationMutation((input: { amount: string; anonymous: boolean }) =>
+        api.create(campaign.id, input.amount, input.anonymous),
+    );
 
     // Reset 10-minute timer when activeDonation is set
     useEffect(() => {
@@ -532,6 +543,26 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                             />
                         </FormField>
 
+                        <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-surface-muted/40 px-3 py-2.5 transition-colors hover:border-primary/40 hover:bg-primary-light/30">
+                            <input
+                                type="checkbox"
+                                checked={anonymous}
+                                disabled={mutation.isPending}
+                                onChange={(e) => setAnonymous(e.target.checked)}
+                                className="mt-0.5 h-4 w-4 shrink-0 rounded border-border text-primary focus:ring-primary"
+                            />
+                            <span className="min-w-0 flex-1">
+                                <span className="block text-xs font-semibold text-text-primary">
+                                    {tr('Ủng hộ ẩn danh')}
+                                </span>
+                                <span className="mt-0.5 block text-[11px] leading-snug text-text-secondary">
+                                    {tr(
+                                        'Hiển thị là "Nhà hảo tâm ẩn danh" trong danh sách hoạt động công khai.',
+                                    )}
+                                </span>
+                            </span>
+                        </label>
+
                         {mutation.isError && <ErrorState message={errorMessage(mutation.error)} />}
 
                         <Button
@@ -554,7 +585,9 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                         title={tr('Xác nhận tạo mã quyên góp?')}
                         message={
                             confirm
-                                ? `Bạn muốn quyên góp ${vnd(confirm)} cho chiến dịch này? Hệ thống sẽ tạo mã VietQR động ngay bên dưới để bạn quét chuyển khoản.`
+                                ? anonymous
+                                    ? `${tr('Bạn muốn quyên góp ẩn danh')} ${vnd(confirm)} ${tr('cho chiến dịch này? Hệ thống sẽ tạo mã VietQR động ngay bên dưới để bạn quét chuyển khoản.')}`
+                                    : `${tr('Bạn muốn quyên góp')} ${vnd(confirm)} ${tr('cho chiến dịch này? Hệ thống sẽ tạo mã VietQR động ngay bên dưới để bạn quét chuyển khoản.')}`
                                 : ''
                         }
                         confirmLabel={tr('Tạo mã QR')}
@@ -562,8 +595,10 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                         onClose={() => setConfirm(null)}
                         onConfirm={() => {
                             if (confirm) {
-                                mutation.mutate(confirm, {
-                                    onSuccess: (r) => {
+                                mutation.mutate(
+                                    { amount: confirm, anonymous },
+                                    {
+                                        onSuccess: (r) => {
                                         setConfirm(null);
                                         setIsPaid(r.status === 'PAID');
                                         const orderCode =

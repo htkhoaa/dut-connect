@@ -1,0 +1,2 @@
+ALTER TABLE dut_connect.donations
+    ADD COLUMN IF NOT EXISTS anonymous BOOLEAN NOT NULL DEFAULT FALSE;

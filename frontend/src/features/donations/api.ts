@@ -6,11 +6,11 @@ export async function settings() {
     return (await apiClient.get<DonationSettings>('/donation-settings')).data;
 }
 
-export async function create(campaignId: string, amount: string) {
+export async function create(campaignId: string, amount: string, anonymous = false) {
     return (
         await apiClient.post<Creation>(
             '/campaigns/' + campaignId + '/donations',
-            { amount },
+            { amount, anonymous },
             { timeout: 25_000 },
         )
     ).data;

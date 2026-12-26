@@ -10,7 +10,11 @@ public final class DonationContracts {
 
     private DonationContracts() {}
 
-    public record CreateRequest(@NotNull BigDecimal amount) {}
+    public record CreateRequest(@NotNull BigDecimal amount, Boolean anonymous) {
+        public CreateRequest(BigDecimal amount) {
+            this(amount, false);
+        }
+    }
 
     public record PaymentDto(
         UUID id,
@@ -33,6 +37,7 @@ public final class DonationContracts {
         String campaignTitle,
         String campaignSlug,
         String amount,
+        boolean anonymous,
         DonationStatus status,
         Instant createdAt,
         Instant updatedAt,

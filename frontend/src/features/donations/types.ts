@@ -25,6 +25,7 @@ export interface Donation {
     campaignTitle: string;
     campaignSlug: string;
     amount: string;
+    anonymous?: boolean;
     status: DonationStatus;
     createdAt: string;
     updatedAt: string;

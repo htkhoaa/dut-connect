@@ -29,9 +29,12 @@ export function DonationCard({ donation: d }: { donation: Donation }) {
                         {renderText(d.campaignTitle)}
                     </Link>
                 </h2>
-                <Badge tone={donationStatuses[d.status].tone}>
-                    {renderText(donationStatuses[d.status].label)}
-                </Badge>
+                <div className="flex flex-wrap items-center gap-2">
+                    {d.anonymous && <Badge tone="neutral">{tr('Ủng hộ ẩn danh')}</Badge>}
+                    <Badge tone={donationStatuses[d.status].tone}>
+                        {renderText(donationStatuses[d.status].label)}
+                    </Badge>
+                </div>
             </div>
             <p className="mt-3 text-lg font-semibold text-primary">{renderText(vnd(d.amount))}</p>
             <p className="text-xs text-text-secondary">

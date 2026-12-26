@@ -34,7 +34,12 @@ public class DonationController {
         Authentication a,
         @Valid @RequestBody CreateRequest r
     ) {
-        var result = payments.create(id, UUID.fromString(a.getName()), r.amount());
+        var result = payments.create(
+            id,
+            UUID.fromString(a.getName()),
+            r.amount(),
+            Boolean.TRUE.equals(r.anonymous())
+        );
         return ResponseEntity.created(
             java.net.URI.create("/api/v1/donations/" + result.donationId())
         ).body(result);

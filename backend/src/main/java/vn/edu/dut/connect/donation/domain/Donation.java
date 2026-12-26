@@ -22,6 +22,9 @@ public class Donation {
     @Column(nullable = false, precision = 19, scale = 0)
     private BigDecimal amount;
 
+    @Column(nullable = false)
+    private boolean anonymous;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private DonationStatus status;
@@ -38,7 +41,12 @@ public class Donation {
     protected Donation() {}
 
     public Donation(UUID campaign, UUID donor, BigDecimal amount) {
+        this(campaign, donor, amount, false);
+    }
+
+    public Donation(UUID campaign, UUID donor, BigDecimal amount, boolean anonymous) {
         this.amount = integerAmount(amount);
+        this.anonymous = anonymous;
         id = UUID.randomUUID();
         campaignId = campaign;
         donorUserId = donor;
@@ -118,6 +126,10 @@ public class Donation {
 
     public BigDecimal amount() {
         return amount;
+    }
+
+    public boolean anonymous() {
+        return anonymous;
     }
 
     public DonationStatus status() {

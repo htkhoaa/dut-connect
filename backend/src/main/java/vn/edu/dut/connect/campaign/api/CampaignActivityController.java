@@ -45,7 +45,7 @@ public class CampaignActivityController {
             var donations = jdbc
                 .sql(
                     """
-                        select d.id, d.amount, d.created_at, u.full_name
+                        select d.id, d.amount, d.anonymous, d.created_at, u.full_name
                         from dut_connect.donations d
                         left join dut_connect.users u on d.donor_user_id = u.id
                         where d.campaign_id = :campaignId and d.status = 'PAID'
@@ -55,14 +55,16 @@ public class CampaignActivityController {
                 )
                 .param("campaignId", campaignId)
                 .query((rs, rowNum) -> {
-                    String fullName = rs.getString("full_name");
-                    String masked = maskName(fullName);
+                    boolean anonymous = rs.getBoolean("anonymous");
+                    String displayName = anonymous
+                        ? "Nhà hảo tâm ẩn danh"
+                        : maskName(rs.getString("full_name"));
                     BigDecimal amt = rs.getBigDecimal("amount");
                     Instant time = rs.getTimestamp("created_at").toInstant();
                     return new CampaignActivity(
                         rs.getString("id"),
                         "DONATION",
-                        masked + " đã ủng hộ",
+                        displayName + " đã ủng hộ",
                         "Khoản tiếp sức: " + formatVnd(amt),
                         amt,
                         time
