@@ -9,7 +9,6 @@ import type { CampaignDetail } from '../campaigns/types';
 import { vnd } from '../campaigns/presentation';
 import { useDonationSettings, useDonationMutation } from './hooks';
 import * as api from './api';
-import { checkoutLink } from './types';
 import { Card } from '../../shared/components/Card';
 import { Button } from '../../shared/components/Button';
 import { Icon } from '../../shared/components/Icon';
@@ -28,12 +27,10 @@ interface ActiveDonation {
     amount: string;
     vietQrUrl: string;
     orderCode: string;
-    checkoutUrl?: string;
     paymentId?: string;
     accountNumber?: string;
     accountName?: string;
     bankName?: string;
-    isDirectPayos?: boolean;
 }
 
 export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
@@ -267,11 +264,7 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                     <div className="flex items-center justify-between gap-2">
                         <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
                             <Icon name="qrCode" size={14} />
-                            <span>
-                                {activeDonation.isDirectPayos
-                                    ? tr('Cổng PayOS Trực Tuyến')
-                                    : tr('Mã VietQR tiếp sức')}
-                            </span>
+                            <span>{tr('Mã VietQR tiếp sức')}</span>
                         </span>
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-warning-border bg-warning-light px-2.5 py-0.5 text-[11px] font-semibold text-warning">
                             <span
@@ -305,19 +298,6 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                             :{(secondsLeft % 60).toString().padStart(2, '0')}
                         </span>
                     </div>
-
-                    {activeDonation.checkoutUrl && (
-                        <a
-                            href={activeDonation.checkoutUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="ui-button ui-button-primary w-full text-xs font-bold"
-                        >
-                            <Icon name="creditCard" size={15} />
-                            <span>{tr('Mở trang thanh toán')}</span>
-                            <Icon name="externalLink" size={14} />
-                        </a>
-                    )}
 
                     <div className="space-y-2 rounded-xl border border-border bg-surface p-3 text-left text-xs">
                         <div className="flex items-center justify-between">
@@ -450,7 +430,7 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                                 <span>{tr('Xác nhận đã nhận tiền (Dành cho Quản trị viên)')}</span>
                             </Button>
                         )}
-                        <div className="flex items-center justify-between px-1 text-xs">
+                        <div className="flex items-center justify-center px-1 text-xs">
                             <button
                                 type="button"
                                 className="text-text-secondary transition-colors hover:text-danger hover:underline"
@@ -461,17 +441,6 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                             >
                                 {tr('← Nhập số tiền khác')}
                             </button>
-                            {activeDonation.checkoutUrl && (
-                                <a
-                                    href={activeDonation.checkoutUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-                                >
-                                    <span>{tr('Mở trang thanh toán')}</span>
-                                    <Icon name="externalLink" size={12} />
-                                </a>
-                            )}
                         </div>
                     </div>
                 </div>
@@ -604,21 +573,15 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                                         const orderCode =
                                             r.orderCode || r.donationId.substring(0, 15);
                                         const qrUrl = r.qrCodeUrl || '';
-                                        const isDirectPayos = Boolean(
-                                            r.checkoutUrl &&
-                                            r.checkoutUrl.startsWith('https://pay.payos.vn'),
-                                        );
                                         setActiveDonation({
                                             donationId: r.donationId,
                                             amount: confirm,
                                             vietQrUrl: qrUrl,
                                             orderCode: orderCode,
-                                            checkoutUrl: checkoutLink(r.checkoutUrl) || undefined,
                                             paymentId: r.paymentTransactionId,
                                             accountNumber: r.accountNumber || undefined,
                                             accountName: r.accountName || undefined,
                                             bankName: r.bankName || undefined,
-                                            isDirectPayos,
                                         });
                                     },
                                     onError: (e) => {

@@ -94,19 +94,46 @@ public class VolunteerService {
             String applicantName = applicantAccount
                 .map(IdentityDirectoryPort.Account::fullName)
                 .orElse("Một tình nguyện viên");
+            Set<UUID> recipients = new HashSet<>();
             if (campaign.ownerId() != null) {
-                notifications.notifyUser(
-                    campaign.ownerId(),
-                    "VOLUNTEER_APPLIED",
-                    "Đăng ký tình nguyện mới",
-                    applicantName +
-                        " vừa nộp đơn đăng ký tham gia chiến dịch '" +
-                        campaign.title() +
-                        "'.",
-                    "CAMPAIGN",
-                    campaignId
+                recipients.add(campaign.ownerId());
+            }
+            try {
+                recipients.addAll(campaigns.managers(campaignId));
+            } catch (Exception e) {
+                log.warn(
+                    "Failed retrieving campaign managers for volunteer notification: {}",
+                    e.getMessage()
                 );
             }
+            for (UUID recipientId : recipients) {
+                try {
+                    notifications.notifyUser(
+                        recipientId,
+                        "VOLUNTEER_APPLIED",
+                        "Đăng ký tình nguyện mới",
+                        applicantName +
+                            " vừa nộp đơn đăng ký tham gia chiến dịch '" +
+                            campaign.title() +
+                            "'.",
+                        "CAMPAIGN",
+                        campaignId
+                    );
+                } catch (Exception e) {
+                    log.warn(
+                        "Failed sending volunteer applied notification to user={}: {}",
+                        recipientId,
+                        e.getMessage()
+                    );
+                }
+            }
+            AfterCommit.run(() ->
+                notifications.broadcastActivity(
+                    campaignId,
+                    "VOLUNTEER",
+                    applicantName + " vừa đăng ký tình nguyện"
+                )
+            );
         } catch (Exception e) {
             log.warn("Failed sending volunteer applied notification: {}", e.getMessage());
         }

@@ -97,6 +97,7 @@ export function NotificationModal({ open, onClose }: { open: boolean; onClose: (
                                     const target = notificationPath(
                                         item.entityType,
                                         item.entityId,
+                                        item.type,
                                     );
                                     if (target) {
                                         onClose();

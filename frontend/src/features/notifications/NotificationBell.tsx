@@ -15,9 +15,16 @@ function notificationIcon(type: string): IconName {
     return 'bell';
 }
 
-export function notificationPath(entityType?: string | null, entityId?: string | null): string | null {
+export function notificationPath(
+    entityType?: string | null,
+    entityId?: string | null,
+    type?: string | null,
+): string | null {
     if (!entityType || !entityId) return null;
-    if (entityType === 'CAMPAIGN') return `/campaigns/${entityId}`;
+    if (entityType === 'CAMPAIGN') {
+        if (type === 'VOLUNTEER_APPLIED') return `/manage/campaigns/${entityId}/applications`;
+        return `/campaigns/${entityId}`;
+    }
     if (entityType === 'PROPOSAL') return `/proposals/${entityId}`;
     if (entityType === 'ORGANIZATION') return `/organizations/${entityId}`;
     if (entityType === 'DONATION') return `/donations/${entityId}`;
@@ -136,7 +143,11 @@ export function NotificationBell() {
                                     type="button"
                                     onClick={() => {
                                         if (!n.isRead) markAsRead(n.id);
-                                        const target = notificationPath(n.entityType, n.entityId);
+                                        const target = notificationPath(
+                                            n.entityType,
+                                            n.entityId,
+                                            n.type,
+                                        );
                                         if (target) {
                                             setDropdownOpen(false);
                                             navigate(target);

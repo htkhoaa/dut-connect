@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage, tr, renderText } from '../lib/i18n';
 import { Icon } from './Icon';
 import { useUserPreferences } from '../../features/settings/preferences';
+import { notificationPath } from '../../features/notifications/NotificationBell';
 
 export interface BannerItem {
     id: string;
@@ -46,9 +47,7 @@ export function FloatingNotificationContainer() {
                 title: notif.title || tr('Thông báo mới'),
                 message: notif.body || notif.content || notif.message || '',
                 actionUrl:
-                    notif.entityType === 'CAMPAIGN' && notif.entityId
-                        ? `/campaigns/${notif.entityId}`
-                        : undefined,
+                    notificationPath(notif.entityType, notif.entityId, notifType) || undefined,
             };
 
             setBanners((prev) => {
