@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useApplications, useChangeApplication, useRecruitmentSummary } from './hooks';
 import { useCampaign } from '../campaigns/hooks';
-import { WorkspaceLinks } from '../coordination/components';
+import { WorkspaceLinks, CampaignEndedNotice } from '../coordination/components';
 import type {
     ApplicationAction,
     ApplicationFilters,
@@ -196,6 +196,19 @@ function Applications({
                 <WorkspaceLinks id={campaignId} mode={campaign.data?.content.contributionMode} />
             )}
 
+            {!mine && campaign.data && (
+                <CampaignEndedNotice
+                    status={campaign.data.status}
+                    message={
+                        team
+                            ? tr(
+                                  'Không thể chỉnh sửa đội tình nguyện ở trạng thái chiến dịch hiện tại.',
+                              )
+                            : tr('Không thể sửa đăng ký ở trạng thái chiến dịch hiện tại.')
+                    }
+                />
+            )}
+
             {s && !mine && (
                 <div className="space-y-3">
                     <div className="grid gap-3.5 sm:grid-cols-3">
@@ -218,14 +231,16 @@ function Applications({
                             accentClass="bg-amber-500"
                         />
                     </div>
-                    {!s.canReview && (
-                        <div className="flex items-center gap-2 rounded-xl border border-warning-border bg-warning-light px-4 py-2.5 text-xs font-medium text-warning">
-                            <Icon name="info" size={15} />
-                            <span>
-                                {tr('Không thể sửa đăng ký ở trạng thái chiến dịch hiện tại.')}
-                            </span>
-                        </div>
-                    )}
+                    {!s.canReview &&
+                        campaign.data?.status !== 'COMPLETED' &&
+                        campaign.data?.status !== 'CANCELLED' && (
+                            <div className="flex items-center gap-2 rounded-xl border border-warning-border bg-warning-light px-4 py-2.5 text-xs font-medium text-warning">
+                                <Icon name="info" size={15} />
+                                <span>
+                                    {tr('Không thể sửa đăng ký ở trạng thái chiến dịch hiện tại.')}
+                                </span>
+                            </div>
+                        )}
                 </div>
             )}
 

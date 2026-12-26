@@ -1,6 +1,7 @@
 import { useLanguage, tr, renderText } from '../../shared/lib/i18n';
 import { displayName } from '../../shared/lib/demoPresentation';
 import { CampaignNavigation } from './components/CampaignNavigation';
+import { CampaignEndedNotice } from '../coordination/components';
 import { CampaignDashboard } from '../dashboard/CampaignDashboard';
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
@@ -135,6 +136,13 @@ function CampaignWorkspace({ campaignId }: { campaignId: string }) {
             </div>
 
             <CampaignNavigation id={c.id} mode={c.content.contributionMode} />
+
+            <CampaignEndedNotice
+                status={c.status}
+                message={tr(
+                    'Không thể sửa nội dung hoặc thao tác điều phối ở trạng thái chiến dịch hiện tại.',
+                )}
+            />
 
             <CampaignDashboard
                 campaignId={c.id}

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCoordinationQuery } from '../../coordination/hooks';
 import * as meetingsApi from '../../meetings/api';
-import { date } from '../../coordination/components';
+import { date, CampaignEndedNotice } from '../../coordination/components';
 import { meetingTypes } from '../../coordination/types';
 import { Card } from '../../../shared/components/Card';
 import { Badge } from '../../../shared/components/Badge';
@@ -14,7 +14,15 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { errorMessage } from '../../../shared/api/errors';
 
-export function MeetingsTab({ campaignId, canManage }: { campaignId: string; canManage: boolean }) {
+export function MeetingsTab({
+    campaignId,
+    canManage,
+    campaignStatus,
+}: {
+    campaignId: string;
+    canManage: boolean;
+    campaignStatus?: string;
+}) {
     useLanguage();
     const [page, setPage] = useState(0);
     const q = useCoordinationQuery(['meetings', campaignId, page], () =>
@@ -29,6 +37,10 @@ export function MeetingsTab({ campaignId, canManage }: { campaignId: string; can
 
     return (
         <div className="space-y-6">
+            <CampaignEndedNotice
+                status={campaignStatus}
+                message={tr('Không thể chỉnh sửa lịch họp ở trạng thái chiến dịch hiện tại.')}
+            />
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 className="text-xl font-bold text-text-primary">

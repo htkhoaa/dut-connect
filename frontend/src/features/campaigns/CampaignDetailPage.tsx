@@ -1,5 +1,6 @@
 import { ImageViewer } from '../../shared/components/ImageViewer';
 import { ApiImage } from '../../shared/components/ApiImage';
+import { isVideoContentType } from '../../shared/components/ApiVideo';
 import { useLanguage, tr, renderText } from '../../shared/lib/i18n';
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
@@ -71,9 +72,9 @@ export function CampaignDetailPage() {
         queryKey: ['campaign-gallery', campaignId],
         queryFn: async () =>
             (
-                await apiClient.get<Array<{ id: string; imageUrl: string }>>(
-                    `/campaigns/${campaignId}/gallery`,
-                )
+                await apiClient.get<
+                    Array<{ id: string; imageUrl: string; contentType?: string }>
+                >(`/campaigns/${campaignId}/gallery`)
             ).data,
         enabled: !!campaignId,
     });
@@ -131,9 +132,8 @@ export function CampaignDetailPage() {
             <section className="detail-hero">
                 <ApiImage
                     src={
-                        galleryQuery.data && galleryQuery.data.length > 0
-                            ? galleryQuery.data[0].imageUrl
-                            : campaignVisual(c.categoryName, c.content.title).image
+                        galleryQuery.data?.find((item) => !isVideoContentType(item.contentType))
+                            ?.imageUrl ?? campaignVisual(c.categoryName, c.content.title).image
                     }
                     alt={campaignVisual(c.categoryName, c.content.title).alt}
                 />
@@ -225,9 +225,13 @@ export function CampaignDetailPage() {
             </div>
 
             {coverIndex !== null && (() => {
-                const viewerImages =
+                const viewerImages: Array<{ id: string; src: string; contentType?: string }> =
                     galleryQuery.data && galleryQuery.data.length > 0
-                        ? galleryQuery.data.map((img) => ({ id: img.id, src: img.imageUrl }))
+                        ? galleryQuery.data.map((img) => ({
+                              id: img.id,
+                              src: img.imageUrl,
+                              contentType: img.contentType,
+                          }))
                         : [
                               {
                                   id: 'cover',
@@ -239,6 +243,7 @@ export function CampaignDetailPage() {
                     <ImageViewer
                         key={viewerImages[safeIndex].id}
                         src={viewerImages[safeIndex].src}
+                        contentType={viewerImages[safeIndex].contentType}
                         caption={displayName(c.content.title)}
                         onClose={() => setCoverIndex(null)}
                         onPrevious={
@@ -381,13 +386,18 @@ export function CampaignDetailPage() {
                     )}
 
                     {activeTab === 'team' && canAccessCoordination && (
-                        <VolunteerTeamTab campaignId={c.id} canManage={c.canManage} />
+                        <VolunteerTeamTab
+                            campaignId={c.id}
+                            canManage={c.canManage}
+                            campaignStatus={c.status}
+                        />
                     )}
 
                     {activeTab === 'meetings' && canAccessCoordination && (
                         <MeetingsTab
                             campaignId={c.id}
                             canManage={c.canManage && ['OPEN', 'ACTIVE'].includes(c.status)}
+                            campaignStatus={c.status}
                         />
                     )}
 
@@ -395,6 +405,7 @@ export function CampaignDetailPage() {
                         <TasksTab
                             campaignId={c.id}
                             canManage={c.canManage && ['OPEN', 'ACTIVE'].includes(c.status)}
+                            campaignStatus={c.status}
                         />
                     )}
                 </div>

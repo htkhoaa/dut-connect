@@ -3,10 +3,12 @@ export interface PendingPlanImage {
     file: File;
     previewUrl: string;
     caption: string;
+    contentType?: string;
 }
 
 export interface PlanGalleryImage {
     id: string;
     caption: string;
     imageUrl: string;
+    contentType?: string;
 }

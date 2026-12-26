@@ -1,4 +1,5 @@
 import { ApiImage } from '../../shared/components/ApiImage';
+import { ApiVideo, isVideoContentType } from '../../shared/components/ApiVideo';
 import { useLanguage, tr, renderText, locale } from '../../shared/lib/i18n';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -39,9 +40,14 @@ function ProposalDetail({ id }: { id: string }) {
         queryKey: ['proposal-gallery', id],
         queryFn: async () =>
             (
-                await apiClient.get<Array<{ id: string; imageUrl: string; caption?: string }>>(
-                    '/proposals/' + id + '/gallery',
-                )
+                await apiClient.get<
+                    Array<{
+                        id: string;
+                        imageUrl: string;
+                        caption?: string;
+                        contentType?: string;
+                    }>
+                >('/proposals/' + id + '/gallery')
             ).data,
     });
     const [action, setAction] = useState<ReviewAction | null>(null);
@@ -125,20 +131,31 @@ function ProposalDetail({ id }: { id: string }) {
                         <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-text-primary">
                             <Icon name="image" size={16} className="text-primary" />
                             <span>
-                                {tr('Hình ảnh đề xuất đính kèm')} ({galleryQuery.data.length})
+                                {tr('Hình ảnh & video đính kèm')} ({galleryQuery.data.length})
                             </span>
                         </h3>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
                             {galleryQuery.data.map((img) => (
                                 <div
                                     key={img.id}
-                                    className="aspect-4/3 rounded-xl overflow-hidden border border-border bg-surface-muted relative group"
+                                    className="group relative aspect-4/3 overflow-hidden rounded-xl border border-border bg-surface-muted"
                                 >
-                                    <ApiImage
-                                        src={img.imageUrl}
-                                        alt={tr('Hình ảnh chiến dịch')}
-                                        className="h-full w-full object-cover"
-                                    />
+                                    {isVideoContentType(img.contentType) ? (
+                                        <ApiVideo
+                                            authenticated
+                                            src={img.imageUrl}
+                                            controls
+                                            playsInline
+                                            preload="metadata"
+                                            className="h-full w-full bg-slate-950 object-cover"
+                                        />
+                                    ) : (
+                                        <ApiImage
+                                            src={img.imageUrl}
+                                            alt={tr('Hình ảnh chiến dịch')}
+                                            className="h-full w-full object-cover"
+                                        />
+                                    )}
                                 </div>
                             ))}
                         </div>

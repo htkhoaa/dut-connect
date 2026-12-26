@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCoordinationQuery, useCoordinationMutation } from '../../coordination/hooks';
 import * as tasksApi from '../../tasks/api';
-import { date } from '../../coordination/components';
+import { date, CampaignEndedNotice } from '../../coordination/components';
 import { taskStatuses } from '../../coordination/types';
 import { Card } from '../../../shared/components/Card';
 import { Button } from '../../../shared/components/Button';
@@ -16,7 +16,15 @@ import { ErrorState } from '../../../shared/components/ErrorState';
 import { errorMessage } from '../../../shared/api/errors';
 import { useAuth } from '../../auth/store';
 
-export function TasksTab({ campaignId, canManage }: { campaignId: string; canManage: boolean }) {
+export function TasksTab({
+    campaignId,
+    canManage,
+    campaignStatus,
+}: {
+    campaignId: string;
+    canManage: boolean;
+    campaignStatus?: string;
+}) {
     useLanguage();
     const [page, setPage] = useState(0);
     const [status, setStatus] = useState('');
@@ -63,6 +71,10 @@ export function TasksTab({ campaignId, canManage }: { campaignId: string; canMan
 
     return (
         <div className="space-y-6">
+            <CampaignEndedNotice
+                status={campaignStatus}
+                message={tr('Không thể chỉnh sửa nhiệm vụ ở trạng thái chiến dịch hiện tại.')}
+            />
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 className="text-xl font-bold text-text-primary">

@@ -2,6 +2,7 @@ import { useLanguage, tr } from '../../../shared/lib/i18n';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApplications, useRecruitmentSummary } from '../../volunteers/hooks';
+import { CampaignEndedNotice } from '../../coordination/components';
 import { Card } from '../../../shared/components/Card';
 import { Badge } from '../../../shared/components/Badge';
 import { Pagination } from '../../../shared/components/Pagination';
@@ -14,9 +15,11 @@ import { useAuth } from '../../auth/store';
 export function VolunteerTeamTab({
     campaignId,
     canManage,
+    campaignStatus,
 }: {
     campaignId: string;
     canManage: boolean;
+    campaignStatus?: string;
 }) {
     useLanguage();
     const [page, setPage] = useState(0);
@@ -35,6 +38,10 @@ export function VolunteerTeamTab({
 
     return (
         <div className="space-y-6">
+            <CampaignEndedNotice
+                status={campaignStatus}
+                message={tr('Không thể sửa đăng ký hoặc đội tình nguyện ở trạng thái chiến dịch hiện tại.')}
+            />
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 className="text-xl font-bold text-text-primary">

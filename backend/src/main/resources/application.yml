@@ -8,8 +8,8 @@ spring:
       mail.smtp.writetimeout: 5000
   servlet:
     multipart:
-      max-file-size: 5MB
-      max-request-size: 6MB
+      max-file-size: 25MB
+      max-request-size: 26MB
   profiles:
     default: dev
   datasource:

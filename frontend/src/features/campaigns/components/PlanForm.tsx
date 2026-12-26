@@ -57,7 +57,7 @@ export function PlanForm({
     const stepLabels = [
         'Nội dung đề xuất',
         'Thời gian và nguồn lực',
-        'Hình ảnh',
+        'Hình ảnh & Video',
         'Kiểm tra và gửi',
     ];
     useEffect(() => {
@@ -150,7 +150,7 @@ export function PlanForm({
         }
     };
 
-    // Fetch existing gallery images for proposal or campaign if id exists
+    // Fetch existing gallery media for proposal or campaign if id exists
     const galleryQuery = useQuery({
         queryKey: [kind === 'campaign' ? 'campaign-gallery' : 'proposal-gallery', id],
         queryFn: async () => {
@@ -158,9 +158,9 @@ export function PlanForm({
             const endpoint =
                 kind === 'campaign' ? `/campaigns/${id}/gallery` : `/proposals/${id}/gallery`;
             return (
-                await apiClient.get<Array<{ id: string; caption: string; imageUrl: string }>>(
-                    endpoint,
-                )
+                await apiClient.get<
+                    Array<{ id: string; caption: string; imageUrl: string; contentType?: string }>
+                >(endpoint)
             ).data;
         },
         enabled: !!id,
@@ -191,6 +191,7 @@ export function PlanForm({
                 if (img.caption) formData.append('caption', img.caption);
                 await apiClient.post(endpoint, formData, {
                     headers: { 'Content-Type': 'multipart/form-data' },
+                    timeout: 120_000,
                 });
                 URL.revokeObjectURL(img.previewUrl);
                 setPendingImages((current) => current.filter((item) => item.id !== img.id));
@@ -210,14 +211,18 @@ export function PlanForm({
     const handleFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(e.target.files || []);
         if (!files.length) return;
+        const allowedImages = new Set(['image/png', 'image/jpeg']);
+        const allowedVideos = new Set(['video/mp4', 'video/webm', 'video/quicktime']);
         const newItems: PendingPlanImage[] = [];
         for (const f of files) {
-            if (!['image/png', 'image/jpeg'].includes(f.type)) {
-                form.setError('root', { message: tr('Chọn ảnh PNG hoặc JPEG không quá 5 MB.') });
-                continue;
-            }
-            if (f.size > 5 * 1024 * 1024) {
-                form.setError('root', { message: tr('Chọn ảnh PNG hoặc JPEG không quá 5 MB.') });
+            const isValidImage = allowedImages.has(f.type) && f.size <= 5 * 1024 * 1024;
+            const isValidVideo = allowedVideos.has(f.type) && f.size <= 25 * 1024 * 1024;
+            if (!isValidImage && !isValidVideo) {
+                form.setError('root', {
+                    message: tr(
+                        'Chọn ảnh PNG/JPEG (tối đa 5 MB) hoặc video MP4/WebM/MOV (tối đa 25 MB).',
+                    ),
+                });
                 continue;
             }
             newItems.push({
@@ -225,6 +230,7 @@ export function PlanForm({
                 file: f,
                 previewUrl: URL.createObjectURL(f),
                 caption: '',
+                contentType: f.type,
             });
         }
         setPendingImages((prev) => [...prev, ...newItems]);

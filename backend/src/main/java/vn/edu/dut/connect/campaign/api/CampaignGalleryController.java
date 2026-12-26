@@ -40,6 +40,7 @@ public class CampaignGalleryController {
         UUID id,
         UUID campaignId,
         String caption,
+        String contentType,
         int sortOrder,
         Instant createdAt,
         String imageUrl
@@ -58,14 +59,57 @@ public class CampaignGalleryController {
     }
 
     @GetMapping("/campaigns/gallery/{imageId}/image")
-    public ResponseEntity<byte[]> getImage(@PathVariable UUID imageId, Authentication auth) {
+    public ResponseEntity<byte[]> getImage(
+        @PathVariable UUID imageId,
+        @RequestHeader(value = HttpHeaders.RANGE, required = false) String rangeHeader,
+        Authentication auth
+    ) {
         var image = find(imageId);
         if (image.getCampaignId() != null) visibleCampaign(image.getCampaignId(), actor(auth));
         else visibleProposal(image.getProposalId(), actor(auth));
+        byte[] data = image.getImageData();
+        MediaType mediaType = MediaType.parseMediaType(image.getContentType());
+        long totalLength = data.length;
+
+        if (rangeHeader != null && rangeHeader.startsWith("bytes=") && totalLength > 0) {
+            String spec = rangeHeader.substring("bytes=".length()).split(",")[0].trim();
+            String[] bounds = spec.split("-", 2);
+            try {
+                long start = bounds[0].isEmpty()
+                    ? Math.max(0, totalLength - Long.parseLong(bounds[1]))
+                    : Long.parseLong(bounds[0]);
+                long end = (bounds.length > 1 && !bounds[1].isEmpty() && !bounds[0].isEmpty())
+                    ? Math.min(totalLength - 1, Long.parseLong(bounds[1]))
+                    : totalLength - 1;
+                if (start < 0 || start >= totalLength || end < start) {
+                    return ResponseEntity.status(HttpStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                        .header(HttpHeaders.CONTENT_RANGE, "bytes */" + totalLength)
+                        .build();
+                }
+                int sliceLength = (int) (end - start + 1);
+                byte[] slice = new byte[sliceLength];
+                System.arraycopy(data, (int) start, slice, 0, sliceLength);
+                return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT)
+                    .contentType(mediaType)
+                    .header(HttpHeaders.ACCEPT_RANGES, "bytes")
+                    .header(
+                        HttpHeaders.CONTENT_RANGE,
+                        "bytes " + start + "-" + end + "/" + totalLength
+                    )
+                    .contentLength(sliceLength)
+                    .cacheControl(CacheControl.noStore())
+                    .body(slice);
+            } catch (NumberFormatException ignored) {
+                /* Fall through to full response for malformed Range headers. */
+            }
+        }
+
         return ResponseEntity.ok()
-            .contentType(MediaType.parseMediaType(image.getContentType()))
+            .contentType(mediaType)
+            .header(HttpHeaders.ACCEPT_RANGES, "bytes")
+            .contentLength(totalLength)
             .cacheControl(CacheControl.noStore())
-            .body(image.getImageData());
+            .body(data);
     }
 
     @PostMapping(value = "/proposals/{id}/gallery", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -130,7 +174,7 @@ public class CampaignGalleryController {
             "VALIDATION_ERROR",
             "Caption must not exceed 300 characters"
         );
-        var uploaded = UploadedFiles.image(file);
+        var uploaded = UploadedFiles.galleryMedia(file);
         var image = repository.save(
             new CampaignGalleryImage(
                 campaign,
@@ -146,6 +190,7 @@ public class CampaignGalleryController {
             image.getId(),
             campaign == null ? proposal : campaign,
             image.getCaption(),
+            image.getContentType(),
             image.getSortOrder(),
             image.getCreatedAt(),
             imageUrl(image.getId())
@@ -180,6 +225,7 @@ public class CampaignGalleryController {
             image.getId(),
             image.getCampaignId() == null ? image.getProposalId() : image.getCampaignId(),
             image.getCaption(),
+            image.getContentType(),
             image.getSortOrder(),
             image.getCreatedAt(),
             imageUrl(image.getId())

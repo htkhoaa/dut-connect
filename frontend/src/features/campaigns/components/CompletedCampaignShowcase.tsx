@@ -8,6 +8,7 @@ import { catalogLabel } from '../../../shared/lib/catalogLabels';
 import { displayName } from '../../../shared/lib/demoPresentation';
 import { fundraisingPercent, formatPercent } from '../../../shared/lib/fundraising';
 import { ApiImage } from '../../../shared/components/ApiImage';
+import { isVideoContentType } from '../../../shared/components/ApiVideo';
 import { ImageViewer } from '../../../shared/components/ImageViewer';
 import { Icon } from '../../../shared/components/Icon';
 import { CampaignShare } from './CampaignShare';
@@ -30,7 +31,7 @@ export function CompletedCampaignShowcase({
 }: {
     campaign: CampaignDetail;
     results: PublicCampaignResults;
-    gallery: Array<{ id: string; imageUrl: string }>;
+    gallery: Array<{ id: string; imageUrl: string; contentType?: string }>;
 }) {
     useLanguage();
     const [coverIndex, setCoverIndex] = useState<number | null>(null);
@@ -42,9 +43,14 @@ export function CompletedCampaignShowcase({
         : null;
     const pctClamped = pct === null ? 100 : Math.min(100, Math.max(0, Math.round(pct)));
 
-    const viewerImages =
+    const coverImage = gallery.find((item) => !isVideoContentType(item.contentType));
+    const viewerImages: Array<{ id: string; src: string; contentType?: string }> =
         gallery.length > 0
-            ? gallery.map((img) => ({ id: img.id, src: img.imageUrl }))
+            ? gallery.map((img) => ({
+                  id: img.id,
+                  src: img.imageUrl,
+                  contentType: img.contentType,
+              }))
             : [{ id: 'cover', src: campaignVisual(c.categoryName, c.content.title).image }];
 
     return (
@@ -61,9 +67,8 @@ export function CompletedCampaignShowcase({
             <section className="detail-hero">
                 <ApiImage
                     src={
-                        gallery.length > 0
-                            ? gallery[0].imageUrl
-                            : campaignVisual(c.categoryName, c.content.title).image
+                        coverImage?.imageUrl ??
+                        campaignVisual(c.categoryName, c.content.title).image
                     }
                     alt={campaignVisual(c.categoryName, c.content.title).alt}
                 />
@@ -286,6 +291,9 @@ export function CompletedCampaignShowcase({
                 <ImageViewer
                     key={viewerImages[Math.min(coverIndex, viewerImages.length - 1)].id}
                     src={viewerImages[Math.min(coverIndex, viewerImages.length - 1)].src}
+                    contentType={
+                        viewerImages[Math.min(coverIndex, viewerImages.length - 1)].contentType
+                    }
                     caption={displayName(c.content.title)}
                     onClose={() => setCoverIndex(null)}
                     onPrevious={

@@ -1,5 +1,6 @@
 import type { ChangeEventHandler, Dispatch, RefObject, SetStateAction } from 'react';
 import { ApiImage } from '../../../shared/components/ApiImage';
+import { ApiVideo, isVideoContentType } from '../../../shared/components/ApiVideo';
 import { Button } from '../../../shared/components/Button';
 import { Icon } from '../../../shared/components/Icon';
 import { tr, useLanguage } from '../../../shared/lib/i18n';
@@ -28,11 +29,11 @@ export function PlanImages({
                 <div>
                     <h3 className="flex items-center gap-2 text-base font-bold text-text-primary">
                         <Icon name="image" size={18} className="text-primary" />
-                        <span>{tr('Hình ảnh chiến dịch (Ảnh bìa & Thư viện ảnh)')}</span>
+                        <span>{tr('Hình ảnh & video chiến dịch')}</span>
                     </h3>
-                    <p className="mt-1 text-xs text-text-secondary leading-relaxed">
+                    <p className="mt-1 text-xs leading-relaxed text-text-secondary">
                         {tr(
-                            'Tải lên hình ảnh truyền thông hoặc kế hoạch thực hiện chiến dịch (tối đa 5MB/ảnh, PNG, JPG).',
+                            'Tải lên ảnh (PNG, JPG tối đa 5 MB) hoặc video giới thiệu chiến dịch (MP4, WebM, MOV tối đa 25 MB).',
                         )}
                     </p>
                 </div>
@@ -41,7 +42,7 @@ export function PlanImages({
                         ref={fileInputRef}
                         type="file"
                         multiple
-                        accept="image/png,image/jpeg"
+                        accept="image/png,image/jpeg,video/mp4,video/webm,video/quicktime"
                         className="hidden"
                         onChange={handleFilesSelected}
                     />
@@ -52,71 +53,105 @@ export function PlanImages({
                         onClick={() => fileInputRef.current?.click()}
                     >
                         <Icon name="upload" size={14} />
-                        <span>{tr('Chọn ảnh tải lên')}</span>
+                        <span>{tr('Chọn ảnh / video tải lên')}</span>
                     </Button>
                 </div>
             </div>
 
             {/* Preview grid */}
             {(existingImages && existingImages.length > 0) || pendingImages.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-2">
-                    {/* Existing images */}
-                    {existingImages?.map((img) => (
-                        <div
-                            key={img.id}
-                            className="relative group aspect-4/3 rounded-xl overflow-hidden border border-border bg-surface-muted"
-                        >
-                            <ApiImage
-                                src={img.imageUrl}
-                                alt={tr('Hình ảnh chiến dịch')}
-                                className="h-full w-full object-cover"
-                            />
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    if (confirm(tr('Xóa ảnh này khỏi thư viện?'))) {
-                                        onDeleteImage(img.id);
-                                    }
-                                }}
-                                aria-label={tr('Xóa ảnh')}
-                                className="absolute right-1.5 top-1.5 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900/70 text-white transition-colors hover:bg-danger"
-                                title={tr('Xóa ảnh')}
+                <div className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-3 md:grid-cols-4">
+                    {/* Existing media */}
+                    {existingImages?.map((img) => {
+                        const isVideo = isVideoContentType(img.contentType);
+                        return (
+                            <div
+                                key={img.id}
+                                className="group relative aspect-4/3 overflow-hidden rounded-xl border border-border bg-surface-muted"
                             >
-                                <Icon name="close" size={14} />
-                            </button>
-                        </div>
-                    ))}
+                                {isVideo ? (
+                                    <>
+                                        <ApiVideo
+                                            authenticated
+                                            src={img.imageUrl}
+                                            muted
+                                            playsInline
+                                            preload="metadata"
+                                            className="h-full w-full bg-slate-900 object-cover"
+                                        />
+                                        <span className="pointer-events-none absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-md bg-slate-950/75 px-1.5 py-0.5 text-[9px] font-bold text-white">
+                                            <Icon name="video" size={10} />
+                                            <span>VIDEO</span>
+                                        </span>
+                                    </>
+                                ) : (
+                                    <ApiImage
+                                        src={img.imageUrl}
+                                        alt={tr('Hình ảnh chiến dịch')}
+                                        className="h-full w-full object-cover"
+                                    />
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (confirm(tr('Xóa mục này khỏi thư viện?'))) {
+                                            onDeleteImage(img.id);
+                                        }
+                                    }}
+                                    aria-label={isVideo ? tr('Xóa video') : tr('Xóa ảnh')}
+                                    className="absolute right-1.5 top-1.5 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900/70 text-white transition-colors hover:bg-danger"
+                                    title={isVideo ? tr('Xóa video') : tr('Xóa ảnh')}
+                                >
+                                    <Icon name="close" size={14} />
+                                </button>
+                            </div>
+                        );
+                    })}
 
-                    {/* Pending newly picked images */}
-                    {pendingImages.map((item) => (
-                        <div
-                            key={item.id}
-                            className="relative group aspect-4/3 rounded-xl overflow-hidden border-2 border-dashed border-primary/50 bg-primary-light/20 flex flex-col justify-between"
-                        >
-                            <ApiImage
-                                src={item.previewUrl}
-                                alt="Preview"
-                                className="w-full h-full object-cover"
-                            />
-                            <span className="absolute top-1.5 left-1.5 rounded-md bg-primary text-white text-[9px] font-bold px-1.5 py-0.5 shadow-2xs">
-                                {tr('Mới')}
-                            </span>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    URL.revokeObjectURL(item.previewUrl);
-                                    setPendingImages((prev) =>
-                                        prev.filter((p) => p.id !== item.id),
-                                    );
-                                }}
-                                aria-label={tr('Hủy chọn ảnh')}
-                                className="absolute right-1.5 top-1.5 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900/70 text-white transition-colors hover:bg-danger"
-                                title={tr('Hủy chọn ảnh')}
+                    {/* Pending newly picked media */}
+                    {pendingImages.map((item) => {
+                        const isVideo = isVideoContentType(item.contentType || item.file.type);
+                        return (
+                            <div
+                                key={item.id}
+                                className="group relative flex aspect-4/3 flex-col justify-between overflow-hidden rounded-xl border-2 border-dashed border-primary/50 bg-primary-light/20"
                             >
-                                <Icon name="close" size={14} />
-                            </button>
-                        </div>
-                    ))}
+                                {isVideo ? (
+                                    <video
+                                        src={item.previewUrl}
+                                        muted
+                                        playsInline
+                                        preload="metadata"
+                                        className="h-full w-full bg-slate-900 object-cover"
+                                    />
+                                ) : (
+                                    <ApiImage
+                                        src={item.previewUrl}
+                                        alt="Preview"
+                                        className="h-full w-full object-cover"
+                                    />
+                                )}
+                                <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-md bg-primary px-1.5 py-0.5 text-[9px] font-bold text-white shadow-2xs">
+                                    {isVideo && <Icon name="video" size={10} />}
+                                    <span>{tr('Mới')}</span>
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        URL.revokeObjectURL(item.previewUrl);
+                                        setPendingImages((prev) =>
+                                            prev.filter((p) => p.id !== item.id),
+                                        );
+                                    }}
+                                    aria-label={tr('Hủy chọn mục này')}
+                                    className="absolute right-1.5 top-1.5 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900/70 text-white transition-colors hover:bg-danger"
+                                    title={tr('Hủy chọn mục này')}
+                                >
+                                    <Icon name="close" size={14} />
+                                </button>
+                            </div>
+                        );
+                    })}
                 </div>
             ) : (
                 <button
@@ -128,11 +163,11 @@ export function PlanImages({
                         <Icon name="image" size={20} />
                     </span>
                     <p className="text-xs font-semibold text-text-primary">
-                        {tr('Chưa có ảnh nào được chọn')}
+                        {tr('Chưa có ảnh hoặc video nào được chọn')}
                     </p>
                     <p className="text-xs text-text-secondary">
                         {tr(
-                            'Nhấn vào đây để tải ảnh bìa hoặc ảnh hoạt động minh họa cho chiến dịch',
+                            'Nhấn vào đây để tải ảnh bìa, ảnh hoạt động hoặc video minh họa cho chiến dịch',
                         )}
                     </p>
                 </button>

@@ -1385,4 +1385,35 @@ export const english: Record<string, string> = {
     'Chiến dịch này đã khép lại thành công. Khám phá các hoạt động đang mở để tiếp tục lan tỏa giá trị tích cực.':
         'This campaign has successfully concluded. Explore active campaigns to keep making a difference.',
     'Xem chiến dịch đang mở': 'Explore open campaigns',
+    'Thư viện ảnh & video': 'Photo & video gallery',
+    'Chọn ảnh / video tải lên': 'Upload photos / videos',
+    'Chọn ảnh PNG/JPEG (tối đa 5 MB) hoặc video MP4/WebM/MOV (tối đa 25 MB).':
+        'Choose PNG/JPEG images (max 5 MB) or MP4/WebM/MOV videos (max 25 MB).',
+    'Chưa có hình ảnh hoặc video nào được tải lên cho chiến dịch này.':
+        'No photos or videos have been uploaded for this campaign yet.',
+    'Đang tải lên…': 'Uploading…',
+    'Video chiến dịch': 'Campaign video',
+    'Trình phát video chiến dịch': 'Campaign video player',
+    'Xem video chiến dịch': 'Watch campaign video',
+    'Xóa video': 'Delete video',
+    'Xóa mục này khỏi thư viện?': 'Remove this item from the gallery?',
+    'Mục trước': 'Previous item',
+    'Mục tiếp theo': 'Next item',
+    'Xem mục': 'View item',
+    'Nhấn Esc để đóng.': 'Press Esc to close.',
+    'Hình ảnh & Video': 'Photos & Videos',
+    'Hình ảnh & video chiến dịch': 'Campaign photos & videos',
+    'Hình ảnh & video đính kèm': 'Attached photos & videos',
+    'Tải lên ảnh (PNG, JPG tối đa 5 MB) hoặc video giới thiệu chiến dịch (MP4, WebM, MOV tối đa 25 MB).':
+        'Upload photos (PNG, JPG max 5 MB) or campaign intro videos (MP4, WebM, MOV max 25 MB).',
+    'Chưa có ảnh hoặc video nào được chọn': 'No photos or videos selected yet',
+    'Nhấn vào đây để tải ảnh bìa, ảnh hoạt động hoặc video minh họa cho chiến dịch':
+        'Click here to upload cover photos, activity photos, or showcase videos for your campaign',
+    'Hủy chọn mục này': 'Remove selected item',
+    'Không thể sửa nội dung hoặc thao tác điều phối ở trạng thái chiến dịch hiện tại.':
+        'Campaign details and coordination actions cannot be modified in the current campaign status.',
+    'Không thể chỉnh sửa đội tình nguyện ở trạng thái chiến dịch hiện tại.':
+        'Volunteer team cannot be edited in the current campaign status.',
+    'Không thể sửa đăng ký hoặc đội tình nguyện ở trạng thái chiến dịch hiện tại.':
+        'Applications and volunteer team cannot be edited in the current campaign status.',
 };

@@ -14,18 +14,19 @@ public interface CampaignGalleryRepository extends JpaRepository<CampaignGallery
         UUID getCampaignId();
         UUID getProposalId();
         String getCaption();
+        String getContentType();
         int getSortOrder();
         java.time.Instant getCreatedAt();
     }
 
     // The list screen needs metadata only, not every image's byte array.
     @Query(
-        "SELECT g.id as id, g.campaignId as campaignId, g.proposalId as proposalId, g.caption as caption, g.sortOrder as sortOrder, g.createdAt as createdAt FROM CampaignGalleryImage g WHERE g.campaignId=:id ORDER BY g.sortOrder, g.createdAt DESC, g.id"
+        "SELECT g.id as id, g.campaignId as campaignId, g.proposalId as proposalId, g.caption as caption, g.contentType as contentType, g.sortOrder as sortOrder, g.createdAt as createdAt FROM CampaignGalleryImage g WHERE g.campaignId=:id ORDER BY g.sortOrder, g.createdAt DESC, g.id"
     )
     List<Metadata> campaignMetadata(UUID id);
 
     @Query(
-        "SELECT g.id as id, g.campaignId as campaignId, g.proposalId as proposalId, g.caption as caption, g.sortOrder as sortOrder, g.createdAt as createdAt FROM CampaignGalleryImage g WHERE g.proposalId=:id ORDER BY g.sortOrder, g.createdAt DESC, g.id"
+        "SELECT g.id as id, g.campaignId as campaignId, g.proposalId as proposalId, g.caption as caption, g.contentType as contentType, g.sortOrder as sortOrder, g.createdAt as createdAt FROM CampaignGalleryImage g WHERE g.proposalId=:id ORDER BY g.sortOrder, g.createdAt DESC, g.id"
     )
     List<Metadata> proposalMetadata(UUID id);
 

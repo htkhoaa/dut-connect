@@ -1,6 +1,8 @@
 import { tr, useLanguage } from '../../../shared/lib/i18n';
 import { catalogLabel } from '../../../shared/lib/catalogLabels';
 import { Button } from '../../../shared/components/Button';
+import { Icon } from '../../../shared/components/Icon';
+import { isVideoContentType } from '../../../shared/components/ApiVideo';
 import { modes } from '../presentation';
 import type { Category, FormValues, OrganizationOption } from '../types';
 import type { PendingPlanImage } from './planTypes';
@@ -48,7 +50,7 @@ export function PlanReview({
                 <dd>
                     {values.startDate} → {values.endDate}
                 </dd>
-                <dt>{tr('Hình ảnh')}</dt>
+                <dt>{tr('Hình ảnh & Video')}</dt>
                 <dd>{pendingImages.length}</dd>
             </dl>
             <p className="whitespace-pre-wrap break-words text-sm text-text-secondary">
@@ -94,14 +96,33 @@ export function PlanReview({
             )}
             {pendingImages.length > 0 && (
                 <div className="flex gap-2 overflow-x-auto">
-                    {pendingImages.map((image) => (
-                        <img
-                            key={image.id}
-                            src={image.previewUrl}
-                            alt={image.caption || tr('Hình ảnh chiến dịch')}
-                            className="h-24 w-32 shrink-0 rounded-lg object-cover"
-                        />
-                    ))}
+                    {pendingImages.map((image) =>
+                        isVideoContentType(image.contentType || image.file.type) ? (
+                            <div
+                                key={image.id}
+                                className="relative h-24 w-32 shrink-0 overflow-hidden rounded-lg bg-slate-900"
+                            >
+                                <video
+                                    src={image.previewUrl}
+                                    muted
+                                    playsInline
+                                    preload="metadata"
+                                    className="h-full w-full object-cover"
+                                />
+                                <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded bg-slate-950/75 px-1.5 py-0.5 text-[9px] font-bold text-white">
+                                    <Icon name="video" size={10} />
+                                    <span>VIDEO</span>
+                                </span>
+                            </div>
+                        ) : (
+                            <img
+                                key={image.id}
+                                src={image.previewUrl}
+                                alt={image.caption || tr('Hình ảnh chiến dịch')}
+                                className="h-24 w-32 shrink-0 rounded-lg object-cover"
+                            />
+                        ),
+                    )}
                 </div>
             )}
             <div className="flex gap-3">

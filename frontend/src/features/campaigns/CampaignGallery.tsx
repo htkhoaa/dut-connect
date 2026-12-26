@@ -1,5 +1,6 @@
 import { ImageViewer } from '../../shared/components/ImageViewer';
 import { ApiImage } from '../../shared/components/ApiImage';
+import { ApiVideo, isVideoContentType } from '../../shared/components/ApiVideo';
 import { useState, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLanguage, tr } from '../../shared/lib/i18n';
@@ -18,10 +19,20 @@ export interface GalleryItem {
     sortOrder: number;
     createdAt: string;
     imageUrl: string;
+    contentType?: string;
 }
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_TYPES = new Set(['image/png', 'image/jpeg']);
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_VIDEO_SIZE = 25 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg']);
+const ALLOWED_VIDEO_TYPES = new Set(['video/mp4', 'video/webm', 'video/quicktime']);
+const ACCEPT_MEDIA = 'image/png,image/jpeg,video/mp4,video/webm,video/quicktime';
+
+function isValidGalleryFile(file: File): boolean {
+    if (ALLOWED_IMAGE_TYPES.has(file.type)) return file.size <= MAX_IMAGE_SIZE;
+    if (ALLOWED_VIDEO_TYPES.has(file.type)) return file.size <= MAX_VIDEO_SIZE;
+    return false;
+}
 
 export function CampaignGallery({
     campaignId,
@@ -32,7 +43,7 @@ export function CampaignGallery({
 }) {
     useLanguage();
     const qc = useQueryClient();
-    const [selectedImage, setSelectedImage] = useState<GalleryItem | null>(null);
+    const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<GalleryItem | null>(null);
     const [showAll, setShowAll] = useState(false);
     const [fileError, setFileError] = useState('');
@@ -62,6 +73,7 @@ export function CampaignGallery({
                         formData,
                         {
                             headers: { 'Content-Type': 'multipart/form-data' },
+                            timeout: 120_000,
                         },
                     );
                     uploadedCount += 1;
@@ -93,7 +105,7 @@ export function CampaignGallery({
         },
         onSuccess: () => {
             void qc.invalidateQueries({ queryKey: ['campaign-gallery', campaignId] });
-            if (selectedImage) setSelectedImage(null);
+            if (selectedItem) setSelectedItem(null);
         },
     });
 
@@ -107,7 +119,7 @@ export function CampaignGallery({
         const valid: File[] = [];
         const invalidNames: string[] = [];
         for (const file of picked) {
-            if (!ALLOWED_TYPES.has(file.type) || file.size > MAX_FILE_SIZE) {
+            if (!isValidGalleryFile(file)) {
                 invalidNames.push(file.name);
             } else {
                 valid.push(file);
@@ -116,7 +128,7 @@ export function CampaignGallery({
 
         if (invalidNames.length > 0) {
             setFileError(
-                `${tr('Chọn ảnh PNG hoặc JPEG không quá 5 MB.')} (${invalidNames.join(', ')})`,
+                `${tr('Chọn ảnh PNG/JPEG (tối đa 5 MB) hoặc video MP4/WebM/MOV (tối đa 25 MB).')} (${invalidNames.join(', ')})`,
             );
         }
 
@@ -128,30 +140,34 @@ export function CampaignGallery({
     };
 
     const items = query.data ?? [];
-    const currentIndex = selectedImage ? items.findIndex((x) => x.id === selectedImage.id) : -1;
+    const currentIndex = selectedItem ? items.findIndex((x) => x.id === selectedItem.id) : -1;
 
     const showPrev = () => {
         if (items.length <= 1) return;
         const prevIndex = currentIndex <= 0 ? items.length - 1 : currentIndex - 1;
-        setSelectedImage(items[prevIndex]);
+        setSelectedItem(items[prevIndex]);
     };
 
     const showNext = () => {
         if (items.length <= 1) return;
         const nextIndex = currentIndex >= items.length - 1 ? 0 : currentIndex + 1;
-        setSelectedImage(items[nextIndex]);
+        setSelectedItem(items[nextIndex]);
     };
 
     useEffect(() => {
-        if (!selectedImage) return;
+        if (!selectedItem) return;
         const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                setSelectedItem(null);
+                return;
+            }
+            if (e.target instanceof HTMLVideoElement) return;
             if (e.key === 'ArrowLeft') showPrev();
             else if (e.key === 'ArrowRight') showNext();
-            else if (e.key === 'Escape') setSelectedImage(null);
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [selectedImage, currentIndex, items]);
+    }, [selectedItem, currentIndex, items]);
 
     if (query.isPending) return <LoadingState />;
     if (query.isError)
@@ -160,9 +176,104 @@ export function CampaignGallery({
         );
     if (items.length === 0 && !canManage) return null;
 
+    const videoCount = items.filter((item) => isVideoContentType(item.contentType)).length;
+    const photoCount = items.length - videoCount;
+    const countLabel =
+        photoCount > 0 && videoCount > 0
+            ? `${photoCount} ${tr('hình ảnh')} · ${videoCount} ${tr('video')}`
+            : videoCount > 0
+              ? `${videoCount} ${tr('video')}`
+              : `${photoCount} ${tr('hình ảnh')}`;
+
     const useBento = !showAll && items.length >= 3;
     const visibleItems = useBento ? items.slice(0, 5) : items;
     const remainingCount = useBento ? Math.max(0, items.length - 5) : 0;
+
+    const renderMediaTile = (
+        item: GalleryItem,
+        {
+            containerClass,
+            deletePosClass,
+            deleteIconSize = 15,
+            isOverflowTile = false,
+            scaleClass = 'group-hover:scale-105',
+        }: {
+            containerClass: string;
+            deletePosClass: string;
+            deleteIconSize?: number;
+            isOverflowTile?: boolean;
+            scaleClass?: string;
+        },
+    ) => {
+        const isVideo = isVideoContentType(item.contentType);
+        return (
+            <div
+                key={item.id}
+                className={`group relative overflow-hidden rounded-2xl border border-border bg-surface-muted shadow-xs ${containerClass}`}
+            >
+                <button
+                    type="button"
+                    onClick={() => setSelectedItem(item)}
+                    aria-label={isVideo ? tr('Xem video chiến dịch') : tr('Xem ảnh chiến dịch')}
+                    className="block h-full w-full"
+                >
+                    {isVideo ? (
+                        <ApiVideo
+                            src={item.imageUrl}
+                            muted
+                            playsInline
+                            preload="metadata"
+                            className={`h-full w-full bg-slate-900 object-cover transition-transform duration-500 ${scaleClass}`}
+                        />
+                    ) : (
+                        <ApiImage
+                            src={item.imageUrl}
+                            alt={tr('Hình ảnh chiến dịch')}
+                            loading="lazy"
+                            className={`h-full w-full object-cover transition-transform duration-500 ${scaleClass}`}
+                        />
+                    )}
+                    {isVideo && !isOverflowTile && (
+                        <>
+                            <span className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-white/25 bg-slate-950/70 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-white backdrop-blur-xs">
+                                <Icon name="video" size={11} />
+                                <span>VIDEO</span>
+                            </span>
+                            <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/20 transition-colors group-hover:bg-slate-950/35">
+                                <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-slate-950/70 text-white shadow-lg backdrop-blur-xs transition-transform duration-200 group-hover:scale-110 group-hover:bg-primary/90">
+                                    <Icon name="play" size={20} className="translate-x-0.5" />
+                                </span>
+                            </span>
+                        </>
+                    )}
+                    {isOverflowTile && (
+                        <span className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/60 text-white backdrop-blur-[2px] transition-colors group-hover:bg-slate-950/70">
+                            <span className="text-2xl font-extrabold tabular-nums">
+                                +{remainingCount}
+                            </span>
+                            <span className="mt-0.5 text-xs font-semibold">
+                                {tr('Xem tất cả')}
+                            </span>
+                        </span>
+                    )}
+                </button>
+                {canManage && !isOverflowTile && (
+                    <button
+                        type="button"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            setDeleteTarget(item);
+                        }}
+                        aria-label={isVideo ? tr('Xóa video') : tr('Xóa ảnh')}
+                        className={`absolute ${deletePosClass} inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900/75 text-white opacity-100 transition-opacity hover:bg-danger sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100`}
+                        title={isVideo ? tr('Xóa video') : tr('Xóa ảnh')}
+                    >
+                        <Icon name="trash" size={deleteIconSize} />
+                    </button>
+                )}
+            </div>
+        );
+    };
 
     return (
         <div className="overflow-hidden rounded-3xl border border-primary-muted/60 bg-surface p-5 shadow-sm sm:p-6">
@@ -174,11 +285,11 @@ export function CampaignGallery({
                     </span>
                     <div>
                         <h2 className="text-lg font-bold tracking-tight text-text-primary">
-                            {tr('Thư viện ảnh')}
+                            {tr('Thư viện ảnh & video')}
                         </h2>
                         {items.length > 0 && (
                             <p className="text-xs font-medium text-text-secondary tabular-nums">
-                                {items.length} {tr('hình ảnh')}
+                                {countLabel}
                             </p>
                         )}
                     </div>
@@ -200,7 +311,7 @@ export function CampaignGallery({
                                 ref={fileInputRef}
                                 type="file"
                                 multiple
-                                accept="image/png,image/jpeg"
+                                accept={ACCEPT_MEDIA}
                                 className="hidden"
                                 onChange={(e) => {
                                     if (e.target.files?.length) {
@@ -218,8 +329,8 @@ export function CampaignGallery({
                                 <Icon name="upload" size={15} />
                                 <span>
                                     {uploadProgress
-                                        ? `${tr('Đang tải ảnh…')} (${uploadProgress.done}/${uploadProgress.total})`
-                                        : tr('Chọn ảnh tải lên')}
+                                        ? `${tr('Đang tải lên…')} (${uploadProgress.done}/${uploadProgress.total})`
+                                        : tr('Chọn ảnh / video tải lên')}
                                 </span>
                             </Button>
                         </>
@@ -243,74 +354,22 @@ export function CampaignGallery({
             {/* Showcase Gallery Grid */}
             {items.length === 0 ? (
                 <p className="py-6 text-center text-sm text-text-secondary">
-                    {tr('Chưa có hình ảnh nào được tải lên cho chiến dịch này.')}
+                    {tr('Chưa có hình ảnh hoặc video nào được tải lên cho chiến dịch này.')}
                 </p>
             ) : items.length === 1 ? (
-                <div className="group relative aspect-16/9 overflow-hidden rounded-2xl border border-border bg-surface-muted shadow-xs">
-                    <button
-                        type="button"
-                        onClick={() => setSelectedImage(items[0])}
-                        aria-label={tr('Xem ảnh chiến dịch')}
-                        className="block h-full w-full"
-                    >
-                        <ApiImage
-                            src={items[0].imageUrl}
-                            alt={tr('Hình ảnh chiến dịch')}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                    </button>
-                    {canManage && (
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                setDeleteTarget(items[0]);
-                            }}
-                            aria-label={tr('Xóa ảnh')}
-                            className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900/75 text-white opacity-100 transition-opacity hover:bg-danger sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
-                            title={tr('Xóa ảnh')}
-                        >
-                            <Icon name="trash" size={15} />
-                        </button>
-                    )}
-                </div>
+                renderMediaTile(items[0], {
+                    containerClass: 'aspect-16/9',
+                    deletePosClass: 'right-3 top-3',
+                    scaleClass: 'group-hover:scale-[1.03]',
+                })
             ) : items.length === 2 ? (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {items.map((item) => (
-                        <div
-                            key={item.id}
-                            className="group relative aspect-4/3 overflow-hidden rounded-2xl border border-border bg-surface-muted shadow-xs"
-                        >
-                            <button
-                                type="button"
-                                onClick={() => setSelectedImage(item)}
-                                aria-label={tr('Xem ảnh chiến dịch')}
-                                className="block h-full w-full"
-                            >
-                                <ApiImage
-                                    src={item.imageUrl}
-                                    alt={tr('Hình ảnh chiến dịch')}
-                                    loading="lazy"
-                                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                />
-                            </button>
-                            {canManage && (
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        setDeleteTarget(item);
-                                    }}
-                                    aria-label={tr('Xóa ảnh')}
-                                    className="absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900/75 text-white opacity-100 transition-opacity hover:bg-danger sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
-                                    title={tr('Xóa ảnh')}
-                                >
-                                    <Icon name="trash" size={15} />
-                                </button>
-                            )}
-                        </div>
-                    ))}
+                    {items.map((item) =>
+                        renderMediaTile(item, {
+                            containerClass: 'aspect-4/3',
+                            deletePosClass: 'right-2.5 top-2.5',
+                        }),
+                    )}
                 </div>
             ) : (
                 <div
@@ -323,76 +382,43 @@ export function CampaignGallery({
                     {visibleItems.map((item, idx) => {
                         const isFeatured = useBento && idx === 0;
                         const isOverflowTile = useBento && remainingCount > 0 && idx === 4;
-                        return (
-                            <div
-                                key={item.id}
-                                className={`group relative overflow-hidden rounded-2xl border border-border bg-surface-muted shadow-xs ${
-                                    isFeatured
-                                        ? 'col-span-2 row-span-2 min-h-[220px] sm:min-h-[300px]'
-                                        : 'aspect-4/3'
-                                }`}
-                            >
-                                <button
-                                    type="button"
-                                    onClick={() => setSelectedImage(item)}
-                                    aria-label={tr('Xem ảnh chiến dịch')}
-                                    className="block h-full w-full"
-                                >
-                                    <ApiImage
-                                        src={item.imageUrl}
-                                        alt={tr('Hình ảnh chiến dịch')}
-                                        loading="lazy"
-                                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                    />
-                                    {isOverflowTile && (
-                                        <span className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/60 text-white backdrop-blur-[2px] transition-colors group-hover:bg-slate-950/70">
-                                            <span className="text-2xl font-extrabold tabular-nums">
-                                                +{remainingCount}
-                                            </span>
-                                            <span className="mt-0.5 text-xs font-semibold">
-                                                {tr('Xem tất cả')}
-                                            </span>
-                                        </span>
-                                    )}
-                                </button>
-                                {canManage && !isOverflowTile && (
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setDeleteTarget(item);
-                                        }}
-                                        aria-label={tr('Xóa ảnh')}
-                                        className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900/75 text-white opacity-100 transition-opacity hover:bg-danger sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
-                                        title={tr('Xóa ảnh')}
-                                    >
-                                        <Icon name="trash" size={14} />
-                                    </button>
-                                )}
-                            </div>
-                        );
+                        return renderMediaTile(item, {
+                            containerClass: isFeatured
+                                ? 'col-span-2 row-span-2 min-h-[220px] sm:min-h-[300px]'
+                                : 'aspect-4/3',
+                            deletePosClass: 'right-2 top-2',
+                            deleteIconSize: 14,
+                            isOverflowTile,
+                        });
                     })}
                 </div>
             )}
 
-            {selectedImage && (
+            {selectedItem && (
                 <ImageViewer
-                    key={selectedImage.id}
-                    src={selectedImage.imageUrl}
-                    caption={tr('Thư viện ảnh')}
-                    onClose={() => setSelectedImage(null)}
+                    key={selectedItem.id}
+                    src={selectedItem.imageUrl}
+                    contentType={selectedItem.contentType}
+                    caption={tr('Thư viện ảnh & video')}
+                    onClose={() => setSelectedItem(null)}
                     onPrevious={items.length > 1 ? showPrev : undefined}
                     onNext={items.length > 1 ? showNext : undefined}
                     position={`${currentIndex + 1} / ${items.length}`}
-                    thumbnails={items.map((x) => ({ id: x.id, src: x.imageUrl }))}
+                    thumbnails={items.map((x) => ({
+                        id: x.id,
+                        src: x.imageUrl,
+                        contentType: x.contentType,
+                    }))}
                     activeIndex={currentIndex}
-                    onSelectIndex={(idx) => setSelectedImage(items[idx])}
+                    onSelectIndex={(idx) => setSelectedItem(items[idx])}
                 />
             )}
             <ConfirmDialog
                 open={deleteTarget !== null}
-                title={tr('Xóa ảnh')}
-                message={tr('Xóa ảnh này khỏi thư viện?')}
+                title={
+                    isVideoContentType(deleteTarget?.contentType) ? tr('Xóa video') : tr('Xóa ảnh')
+                }
+                message={tr('Xóa mục này khỏi thư viện?')}
                 confirmLabel={tr('Xóa')}
                 busy={deleteMutation.isPending}
                 onClose={() => setDeleteTarget(null)}
