@@ -524,7 +524,8 @@
         min-height: 100dvh;
     }
 
-    .public-shell::before {
+    .public-shell::before,
+    .workspace-shell::before {
         content: '';
         position: fixed;
         inset: 0;
@@ -534,6 +535,17 @@
         background-position: center;
         background-image:
             linear-gradient(115deg, rgb(248 250 252 / 0.9), rgb(248 250 252 / 0.82)),
+            url('/images/dut-campus-garden.jpeg');
+    }
+
+    .workspace-shell::before {
+        background-image:
+            radial-gradient(
+                ellipse 80% 35% at 50% 0%,
+                rgb(37 99 235 / 0.08),
+                transparent 65%
+            ),
+            linear-gradient(125deg, rgb(248 250 252 / 0.92), rgb(241 245 249 / 0.86)),
             url('/images/dut-campus-garden.jpeg');
     }
 
@@ -555,15 +567,6 @@
         background-image:
             linear-gradient(115deg, rgb(248 250 252 / 0.9), rgb(248 250 252 / 0.82)),
             url('/images/dut-campus-classrooms.jpg');
-    }
-
-    .workspace-shell {
-        background-color: var(--color-background);
-        background-image: radial-gradient(
-            ellipse 80% 35% at 50% 0%,
-            rgb(37 99 235 / 0.045),
-            transparent 70%
-        );
     }
 
     /* ======================================================================

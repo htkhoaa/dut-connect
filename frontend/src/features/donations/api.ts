@@ -22,7 +22,7 @@ export async function detail(id: string) {
 
 export async function mine(page: number) {
     return (
-        await apiClient.get<PageResponse<Donation>>('/me/donations', { params: { page, size: 20 } })
+        await apiClient.get<PageResponse<Donation>>('/me/donations', { params: { page, size: 6 } })
     ).data;
 }
 

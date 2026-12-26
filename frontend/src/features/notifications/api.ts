@@ -1,7 +1,7 @@
 import { apiClient } from '../../shared/api/client';
 import type { NotificationPage } from './types';
 
-export async function getNotifications(page = 0, size = 10) {
+export async function getNotifications(page = 0, size = 6) {
     return (await apiClient.get<NotificationPage>('/notifications', { params: { page, size } }))
         .data;
 }
@@ -22,9 +22,9 @@ export async function getUnreadNotifications(): Promise<NotificationPage> {
     return {
         content: items,
         totalElements: items.length,
-        totalPages: Math.ceil(items.length / 15),
+        totalPages: Math.ceil(items.length / 6),
         number: 0,
-        size: 15,
+        size: 6,
     };
 }
 

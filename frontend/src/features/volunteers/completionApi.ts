@@ -7,7 +7,7 @@ export async function completions(c: string, page: number) {
         await apiClient.get<PageResponse<Completion>>('/campaigns/' + c + '/completions', {
             params: {
                 page,
-                size: 20,
+                size: 6,
             },
         })
     ).data;
@@ -25,7 +25,7 @@ export async function saveCompletion(c: string, user: string, body: CompletionIn
 export async function history(page: number) {
     return (
         await apiClient.get<PageResponse<History>>('/me/volunteer-history', {
-            params: { page, size: 20 },
+            params: { page, size: 6 },
         })
     ).data;
 }

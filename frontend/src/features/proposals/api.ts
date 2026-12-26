@@ -17,7 +17,7 @@ export async function proposalList(
     return (
         await apiClient.get<PageResponse<ProposalSummary>>(
             admin ? '/admin/proposals' : '/proposals/mine',
-            { params: { page, size: 20, q, status: status || undefined } },
+            { params: { page, size: 6, q, status: status || undefined } },
         )
     ).data;
 }

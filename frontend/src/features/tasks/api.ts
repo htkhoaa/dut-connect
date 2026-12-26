@@ -7,7 +7,7 @@ export async function list(c: string, page: number, status: string) {
         await apiClient.get<PageResponse<Task>>('/campaigns/' + c + '/tasks', {
             params: {
                 page,
-                size: 20,
+                size: 6,
                 status: status || undefined,
             },
         })
@@ -31,7 +31,7 @@ export async function mine(page: number, status: string) {
         await apiClient.get<PageResponse<Task>>('/me/tasks', {
             params: {
                 page,
-                size: 20,
+                size: 6,
                 status: status || undefined,
             },
         })

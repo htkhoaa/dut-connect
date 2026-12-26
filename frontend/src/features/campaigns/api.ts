@@ -24,7 +24,7 @@ export async function campaignList(scope: 'public' | 'mine' | 'admin', filters: 
             {
                 params: {
                     ...filters,
-                    size: 20,
+                    size: 6,
                     status: filters.status || undefined,
                     categoryId: filters.categoryId || undefined,
                     organizationId: filters.organizationId || undefined,
@@ -55,7 +55,7 @@ export async function categories(page: number, admin = false) {
     return (
         await apiClient.get<PageResponse<Category>>(
             admin ? '/admin/campaign-categories' : '/campaign-categories',
-            { params: { page, size: 20 } },
+            { params: { page, size: 6 } },
         )
     ).data;
 }

@@ -8,7 +8,7 @@ export async function getUsers(page: number, name?: string, studentId?: string) 
         await apiClient.get<PageResponse<UserSummary>>('/admin/users', {
             params: {
                 page,
-                size: 20,
+                size: 6,
                 name: name || undefined,
                 studentId: studentId || undefined,
             },

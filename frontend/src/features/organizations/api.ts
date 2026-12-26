@@ -29,7 +29,7 @@ export async function listOrganizations(
               : '/organizations';
     return (
         await apiClient.get<PageResponse<OrganizationSummary>>(path, {
-            params: { page, size: 20, q, status: status || undefined },
+            params: { page, size: 6, q, status: status || undefined },
         })
     ).data;
 }
@@ -60,7 +60,7 @@ export async function editOrganization(id: string, values: OrganizationPatch) {
 export async function getMembers(id: string, page: number) {
     return (
         await apiClient.get<PageResponse<OrganizationMember>>('/organizations/' + id + '/members', {
-            params: { page, size: 20 },
+            params: { page, size: 6 },
         })
     ).data;
 }

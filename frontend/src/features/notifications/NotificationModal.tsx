@@ -22,7 +22,7 @@ export function NotificationModal({ open, onClose }: { open: boolean; onClose: (
     const list = useQuery({
         queryKey: ['notifications', 'modal', filterUnread, filterUnread ? 0 : page],
         queryFn: () =>
-            filterUnread ? api.getUnreadNotifications() : api.getNotifications(page, 15),
+            filterUnread ? api.getUnreadNotifications() : api.getNotifications(page, 6),
         enabled: open,
     });
     const refresh = () => void qc.invalidateQueries({ queryKey: ['notifications'] });
@@ -39,7 +39,7 @@ export function NotificationModal({ open, onClose }: { open: boolean; onClose: (
         }
     }, [open]);
     const items = filterUnread
-        ? list.data?.content.slice(page * 15, (page + 1) * 15)
+        ? list.data?.content.slice(page * 6, (page + 1) * 6)
         : list.data?.content;
     const actionError = markRead.error || markAll.error;
     if (!open) return null;

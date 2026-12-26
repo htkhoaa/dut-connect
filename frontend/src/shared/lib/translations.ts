@@ -1317,4 +1317,19 @@ export const english: Record<string, string> = {
     'Tải file Excel': 'Download Excel',
     'Tổng quỹ đã xác nhận': 'Confirmed funds raised',
     'Lượt ủng hộ thành công': 'Successful donations',
+    'Tổ chức & tài khoản': 'Organize & account',
+    'Theo dõi các hoạt động tình nguyện và khoản ủng hộ của bạn.':
+        'Track your volunteer activities and campaign donations.',
+    'Điều phối chiến dịch, đề xuất ý tưởng và cập nhật hồ sơ cá nhân.':
+        'Coordinate campaigns, propose ideas and update your personal profile.',
+    'Cần tùy chỉnh ngôn ngữ, ủng hộ ẩn danh hoặc xem hướng dẫn sử dụng?':
+        'Need to adjust language, anonymous donation defaults or view the guide?',
+    'Theo dõi trạng thái thanh toán, biên nhận và lịch sử các chiến dịch bạn đã tiếp sức.':
+        'Track payment statuses, receipts and your donation history across campaigns.',
+    'Tổng lượt đóng góp': 'Total donations',
+    'Đã xác nhận (trang này)': 'Confirmed (this page)',
+    'Giá trị xác nhận (trang này)': 'Confirmed amount (this page)',
+    'Số tiền ủng hộ': 'Donation amount',
+    'Đã xác nhận lúc:': 'Confirmed at:',
+    'Xem chi tiết giao dịch': 'View transaction details',
 };

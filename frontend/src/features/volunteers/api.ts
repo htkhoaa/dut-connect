@@ -20,7 +20,7 @@ export async function applications(
                     ...filters,
                     status: filters.status || undefined,
                     track: filters.track || undefined,
-                    size: 20,
+                    size: 6,
                     ...(mine ? { campaignId } : {}),
                 },
             },

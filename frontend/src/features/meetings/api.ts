@@ -7,7 +7,7 @@ export async function list(c: string, page: number) {
         await apiClient.get<PageResponse<Meeting>>('/campaigns/' + c + '/meetings', {
             params: {
                 page,
-                size: 20,
+                size: 6,
             },
         })
     ).data;

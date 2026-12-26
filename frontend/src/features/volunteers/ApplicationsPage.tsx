@@ -309,7 +309,7 @@ function Applications({
                     }
                 />
             ) : (
-                <div className={team ? 'grid gap-4 md:grid-cols-2' : 'space-y-4'}>
+                <div className={team || mine ? 'grid gap-4 md:grid-cols-2' : 'space-y-4'}>
                     {data.items.map((a) => {
                         const initial = (mine ? a.campaignTitle : a.fullName)
                             .trim()

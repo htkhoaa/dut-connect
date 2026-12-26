@@ -14,6 +14,7 @@ import { PageHeader } from '../../../shared/components/PageHeader';
 import { LoadingState } from '../../../shared/components/LoadingState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { Dialog } from '../../../shared/components/Dialog';
+import { Pagination } from '../../../shared/components/Pagination';
 import { errorMessage } from '../../../shared/api/errors';
 
 export interface PayoutCampaign {
@@ -47,6 +48,7 @@ const payoutStatusConfig: Record<string, { label: string; tone: BadgeTone }> = {
 export function AdminPayoutPage() {
     useLanguage();
     const queryClient = useQueryClient();
+    const [page, setPage] = useState(0);
     const [selected, setSelected] = useState<PayoutCampaign | null>(null);
     const [zoomQrCampaign, setZoomQrCampaign] = useState<PayoutCampaign | null>(null);
     const [amount, setAmount] = useState<string>('');
@@ -66,6 +68,11 @@ export function AdminPayoutPage() {
         queryFn: async () =>
             (await apiClient.get<PayoutCampaign[]>('/admin/campaign-payouts')).data,
     });
+
+    const pageSize = 6;
+    const totalPages = Math.ceil((data?.length ?? 0) / pageSize);
+    const safePage = totalPages > 0 ? Math.min(page, totalPages - 1) : 0;
+    const pagedData = data ? data.slice(safePage * pageSize, (safePage + 1) * pageSize) : [];
 
     const payoutMutation = useMutation({
         mutationFn: async ({
@@ -198,7 +205,7 @@ export function AdminPayoutPage() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border/40">
-                                    {data.map((item) => {
+                                    {pagedData.map((item) => {
                                         const statusCfg = payoutStatusConfig[item.payoutStatus] || {
                                             label: item.payoutStatus,
                                             tone: 'neutral' as const,
@@ -321,6 +328,16 @@ export function AdminPayoutPage() {
                     ),
                 )}
             </Card>
+
+            {totalPages > 1 && (
+                <Pagination
+                    page={safePage}
+                    totalPages={totalPages}
+                    hasNext={safePage + 1 < totalPages}
+                    hasPrevious={safePage > 0}
+                    onPageChange={setPage}
+                />
+            )}
 
             {/* MODAL XÁC NHẬN GIẢI NGÂN */}
             {selected && (
