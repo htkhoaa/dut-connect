@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLanguage, tr, renderText } from '../lib/i18n';
+import { Icon } from './Icon';
 
 export interface BannerItem {
     id: string;
@@ -38,7 +39,7 @@ export function FloatingNotificationContainer() {
             const newBanner: BannerItem = {
                 id,
                 type: isDonationRelated ? 'donation' : 'notification',
-                title: notif.title || tr('Thông báo mới 🔔'),
+                title: notif.title || tr('Thông báo mới'),
                 message: notif.body || notif.content || notif.message || '',
                 actionUrl:
                     notif.entityType === 'CAMPAIGN' && notif.entityId
@@ -81,19 +82,18 @@ export function FloatingNotificationContainer() {
     return (
         <aside
             aria-label={tr('Thông báo hệ thống')}
-            className="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full px-4 sm:px-0 pointer-events-none"
+            aria-live="polite"
+            className="pointer-events-none fixed right-5 top-5 z-50 flex w-full max-w-sm flex-col gap-3 px-4 sm:px-0"
         >
             {banners.map((item) => (
                 <div
                     key={item.id}
-                    className="pointer-events-auto relative overflow-hidden rounded-2xl border border-primary/25 bg-white/95 p-4 shadow-xl backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-top-3 hover:shadow-2xl hover:border-primary/40"
+                    role="status"
+                    className="ui-banner-enter pointer-events-auto relative overflow-hidden rounded-2xl border border-primary-muted bg-surface/95 p-4 shadow-xl backdrop-blur-md transition-shadow duration-200 hover:shadow-2xl"
                 >
-                    {/* Top gradient highlight strip */}
                     <div
-                        className={`absolute top-0 left-0 right-0 h-1 ${
-                            item.type === 'donation'
-                                ? 'bg-linear-to-r from-emerald-400 via-primary to-sky-400'
-                                : 'bg-linear-to-r from-primary to-amber-400'
+                        className={`absolute inset-x-0 top-0 h-1 ${
+                            item.type === 'donation' ? 'bg-success' : 'bg-primary'
                         }`}
                     />
 
@@ -101,33 +101,33 @@ export function FloatingNotificationContainer() {
                         <div
                             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                                 item.type === 'donation'
-                                    ? 'bg-emerald-100 text-emerald-700 font-extrabold text-sm'
-                                    : 'bg-primary-light text-primary font-bold text-sm'
+                                    ? 'bg-success-light text-success'
+                                    : 'bg-primary-light text-primary'
                             }`}
                         >
-                            {item.type === 'donation' ? '₫' : '🔔'}
+                            <Icon name={item.type === 'donation' ? 'wallet' : 'bell'} size={18} />
                         </div>
 
-                        <div className="flex-1 min-w-0 pr-4">
-                            <h4 className="text-xs font-bold text-text-primary tracking-tight">
+                        <div className="min-w-0 flex-1 pr-6">
+                            <h4 className="text-xs font-bold tracking-tight text-text-primary">
                                 {renderText(item.title)}
                             </h4>
-                            <p className="mt-1 text-xs text-text-secondary leading-relaxed line-clamp-3">
+                            <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-text-secondary">
                                 {renderText(item.message)}
                             </p>
-                            <span className="mt-1.5 block text-[10px] font-medium text-text-muted">
+                            <span className="mt-1.5 block text-[11px] font-medium text-text-secondary">
                                 {tr('Vừa xong · Realtime')}
                             </span>
                         </div>
 
-                        {/* Close button with clear hit area */}
                         <button
                             type="button"
                             onClick={() => remove(item.id)}
-                            className="absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-lg text-text-muted hover:bg-surface-muted hover:text-text-primary transition-colors text-xs font-bold"
+                            aria-label={tr('Đóng thông báo')}
                             title={tr('Đóng thông báo')}
+                            className="absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
                         >
-                            ✕
+                            <Icon name="close" size={15} />
                         </button>
                     </div>
                 </div>

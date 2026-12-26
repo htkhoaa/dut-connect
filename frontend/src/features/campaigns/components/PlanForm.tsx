@@ -22,6 +22,7 @@ import { Input } from '../../../shared/components/Input';
 import { Select } from '../../../shared/components/Select';
 import { Textarea } from '../../../shared/components/Textarea';
 import { Button } from '../../../shared/components/Button';
+import { Icon } from '../../../shared/components/Icon';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { LoadingState } from '../../../shared/components/LoadingState';
 
@@ -440,15 +441,15 @@ export function PlanForm({
             )}
 
             {draftRestored && (
-                <div className="flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-info-border bg-info-light px-4 py-3 text-sm text-text-primary">
                     <div className="flex items-center gap-2">
-                        <span>📝</span>
+                        <Icon name="file" size={16} className="text-info" />
                         <span>{tr('Đã khôi phục dữ liệu từ bản nháp bạn đã nhập trước đó.')}</span>
                     </div>
                     <button
                         type="button"
                         onClick={handleDiscardDraft}
-                        className="text-xs font-semibold text-rose-600 hover:underline"
+                        className="shrink-0 text-xs font-semibold text-danger hover:underline"
                     >
                         {tr('Xóa bản nháp')}
                     </button>
@@ -456,7 +457,10 @@ export function PlanForm({
             )}
 
             {draftMessage && (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                <div
+                    role="status"
+                    className="rounded-xl border border-success-border bg-success-light px-4 py-3 text-sm font-medium text-success"
+                >
                     {draftMessage}
                 </div>
             )}

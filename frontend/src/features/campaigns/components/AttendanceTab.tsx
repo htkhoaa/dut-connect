@@ -7,6 +7,7 @@ import { date } from '../../coordination/components';
 import { type Session } from '../../coordination/types';
 import { Card } from '../../../shared/components/Card';
 import { Button } from '../../../shared/components/Button';
+import { Icon } from '../../../shared/components/Icon';
 import { Dialog } from '../../../shared/components/Dialog';
 import { Pagination } from '../../../shared/components/Pagination';
 import { LoadingState } from '../../../shared/components/LoadingState';
@@ -85,14 +86,16 @@ export function AttendanceTab({
                             to="/attendance/checkin"
                             className="ui-button ui-button-secondary text-xs"
                         >
-                            📱 {tr('Nhập mã / Điểm danh')}
+                            <Icon name="qrCode" size={15} />
+                            <span>{tr('Nhập mã / Điểm danh')}</span>
                         </Link>
                         {canManage && (
                             <Link
                                 to={`/manage/campaigns/${campaignId}/attendance`}
                                 className="ui-button ui-button-primary text-xs"
                             >
-                                + {tr('Tạo buổi điểm danh')}
+                                <Icon name="plus" size={15} />
+                                <span>{tr('Tạo buổi điểm danh')}</span>
                             </Link>
                         )}
                     </div>
@@ -116,8 +119,12 @@ export function AttendanceTab({
                         >
                             <div className="space-y-1">
                                 <h3 className="text-base font-bold text-text-primary">{s.title}</h3>
-                                <p className="text-xs text-text-secondary">
-                                    📅 {renderText(date(s.startsAt))} – {renderText(date(s.endsAt))}
+                                <p className="flex items-center gap-1.5 text-xs text-text-secondary tabular-nums">
+                                    <Icon name="calendar" size={14} />
+                                    <span>
+                                        {renderText(date(s.startsAt))} –{' '}
+                                        {renderText(date(s.endsAt))}
+                                    </span>
                                 </p>
                             </div>
 
@@ -130,14 +137,16 @@ export function AttendanceTab({
                                             disabled={qrLoading}
                                             onClick={() => handleGenerateQr(s)}
                                         >
-                                            📱 {tr('Chiếu mã QR')}
+                                            <Icon name="qrCode" size={15} />
+                                            <span>{tr('Chiếu mã QR')}</span>
                                         </Button>
                                     ) : (
                                         <Link
                                             to="/attendance/checkin"
                                             className="ui-button ui-button-primary text-xs"
                                         >
-                                            ✓ {tr('Điểm danh ngay')}
+                                            <Icon name="check" size={15} />
+                                            <span>{tr('Điểm danh ngay')}</span>
                                         </Link>
                                     )}
                                 </div>

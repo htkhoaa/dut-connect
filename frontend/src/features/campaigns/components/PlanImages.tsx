@@ -1,6 +1,7 @@
 import type { ChangeEventHandler, Dispatch, RefObject, SetStateAction } from 'react';
 import { ApiImage } from '../../../shared/components/ApiImage';
 import { Button } from '../../../shared/components/Button';
+import { Icon } from '../../../shared/components/Icon';
 import { tr, useLanguage } from '../../../shared/lib/i18n';
 import type { PendingPlanImage, PlanGalleryImage } from './planTypes';
 
@@ -25,8 +26,8 @@ export function PlanImages({
         <div className="space-y-4 rounded-2xl border border-border bg-white p-5 shadow-2xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                 <div>
-                    <h3 className="text-base font-bold text-text-primary flex items-center gap-2">
-                        <span>📸</span>
+                    <h3 className="flex items-center gap-2 text-base font-bold text-text-primary">
+                        <Icon name="image" size={18} className="text-primary" />
                         <span>{tr('Hình ảnh chiến dịch (Ảnh bìa & Thư viện ảnh)')}</span>
                     </h3>
                     <p className="mt-1 text-xs text-text-secondary leading-relaxed">
@@ -47,10 +48,11 @@ export function PlanImages({
                     <Button
                         type="button"
                         variant="secondary"
-                        className="text-xs font-semibold px-3 py-2 rounded-xl"
+                        className="rounded-xl px-3 py-2 text-xs font-semibold"
                         onClick={() => fileInputRef.current?.click()}
                     >
-                        + {tr('Chọn ảnh tải lên')}
+                        <Icon name="upload" size={14} />
+                        <span>{tr('Chọn ảnh tải lên')}</span>
                     </Button>
                 </div>
             </div>
@@ -81,10 +83,11 @@ export function PlanImages({
                                         onDeleteImage(img.id);
                                     }
                                 }}
-                                className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-lg bg-black/60 text-white hover:bg-danger text-xs transition-colors"
+                                aria-label={tr('Xóa ảnh')}
+                                className="absolute right-1.5 top-1.5 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900/70 text-white transition-colors hover:bg-danger"
                                 title={tr('Xóa ảnh')}
                             >
-                                ✕
+                                <Icon name="close" size={14} />
                             </button>
                         </div>
                     ))}
@@ -111,10 +114,11 @@ export function PlanImages({
                                         prev.filter((p) => p.id !== item.id),
                                     );
                                 }}
-                                className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-lg bg-black/70 text-white hover:bg-danger text-xs transition-colors"
+                                aria-label={tr('Hủy chọn ảnh')}
+                                className="absolute right-1.5 top-1.5 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900/70 text-white transition-colors hover:bg-danger"
                                 title={tr('Hủy chọn ảnh')}
                             >
-                                ✕
+                                <Icon name="close" size={14} />
                             </button>
                             <div className="absolute inset-x-0 bottom-0 bg-white/95 p-1.5 border-t border-border">
                                 <input
@@ -136,20 +140,23 @@ export function PlanImages({
                     ))}
                 </div>
             ) : (
-                <div
+                <button
+                    type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border/80 bg-surface-muted/30 py-6 px-4 text-center cursor-pointer hover:bg-surface-muted/60 transition-colors"
+                    className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-surface-muted/40 px-4 py-7 text-center transition-colors hover:border-primary-muted hover:bg-primary-light/30"
                 >
-                    <span className="text-2xl">🖼️</span>
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-light text-primary">
+                        <Icon name="image" size={20} />
+                    </span>
                     <p className="text-xs font-semibold text-text-primary">
                         {tr('Chưa có ảnh nào được chọn')}
                     </p>
-                    <p className="text-[11px] text-text-secondary">
+                    <p className="text-xs text-text-secondary">
                         {tr(
                             'Nhấn vào đây để tải ảnh bìa hoặc ảnh hoạt động minh họa cho chiến dịch',
                         )}
                     </p>
-                </div>
+                </button>
             )}
         </div>
     );

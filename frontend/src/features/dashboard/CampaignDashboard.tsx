@@ -6,6 +6,7 @@ import { vnd } from '../campaigns/presentation';
 import type { ContributionMode } from '../campaigns/types';
 import { Card } from '../../shared/components/Card';
 import { Button } from '../../shared/components/Button';
+import { Icon } from '../../shared/components/Icon';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { errorMessage } from '../../shared/api/errors';
@@ -102,20 +103,25 @@ export function CampaignDashboard({
                             <Button
                                 variant="primary"
                                 onClick={() => setShowPoster(!showPoster)}
-                                className="font-semibold shadow-2xs"
+                                className="font-semibold"
                             >
-                                📢{' '}
-                                {renderText(
-                                    showPoster ? tr('Ẩn post kết quả') : tr('Tạo post kết quả'),
-                                )}
+                                <Icon name="megaphone" size={16} />
+                                <span>
+                                    {renderText(
+                                        showPoster
+                                            ? tr('Ẩn post kết quả')
+                                            : tr('Tạo post kết quả'),
+                                    )}
+                                </span>
                             </Button>
                             {hasManageAccess && (
                                 <Button
                                     variant="secondary"
                                     onClick={() => setShowThankYouModal(true)}
-                                    className="border-primary/50 text-primary hover:bg-primary/10 font-semibold shadow-2xs"
+                                    className="border-primary-muted text-primary hover:bg-primary-light font-semibold"
                                 >
-                                    💌 {tr('Gửi lời cảm ơn')}
+                                    <Icon name="mail" size={16} />
+                                    <span>{tr('Gửi lời cảm ơn')}</span>
                                 </Button>
                             )}
                         </>
@@ -124,9 +130,10 @@ export function CampaignDashboard({
                             variant="danger"
                             onClick={() => setConfirmEndOpen(true)}
                             disabled={transitionMutation.isPending}
-                            className="font-semibold shadow-2xs"
+                            className="font-semibold"
                         >
-                            🏁 {tr('Kết thúc chiến dịch')}
+                            <Icon name="flag" size={16} />
+                            <span>{tr('Kết thúc chiến dịch')}</span>
                         </Button>
                     ) : null}
                     <Button disabled={query.isFetching} onClick={() => void query.refetch()}>

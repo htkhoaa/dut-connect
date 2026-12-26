@@ -363,28 +363,38 @@ Xin chân thành cảm ơn sự chung tay đồng hành, tinh thần trách nhi�
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex rounded-xl bg-surface-muted p-1">
+                    <div
+                        role="tablist"
+                        aria-label={tr('Tạo post & Poster kết quả')}
+                        className="flex rounded-xl bg-surface-muted p-1"
+                    >
                         <button
                             type="button"
+                            role="tab"
+                            aria-selected={activeTab === 'poster'}
                             onClick={() => setActiveTab('poster')}
-                            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                                 activeTab === 'poster'
                                     ? 'bg-surface text-primary shadow-xs'
                                     : 'text-text-secondary hover:text-text-primary'
                             }`}
                         >
-                            🖼️ {tr('Poster Đồ Họa')}
+                            <Icon name="image" size={14} />
+                            <span>{tr('Poster Đồ Họa')}</span>
                         </button>
                         <button
                             type="button"
+                            role="tab"
+                            aria-selected={activeTab === 'social'}
                             onClick={() => setActiveTab('social')}
-                            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                                 activeTab === 'social'
                                     ? 'bg-surface text-primary shadow-xs'
                                     : 'text-text-secondary hover:text-text-primary'
                             }`}
                         >
-                            📝 {tr('Bài Đăng Mạng Xã Hội')}
+                            <Icon name="edit" size={14} />
+                            <span>{tr('Bài Đăng Mạng Xã Hội')}</span>
                         </button>
                     </div>
 
@@ -495,13 +505,14 @@ Xin chân thành cảm ơn sự chung tay đồng hành, tinh thần trách nhi�
                             className="text-xs font-semibold"
                         >
                             {copied ? (
-                                <span className="flex items-center gap-1.5 text-emerald-600">
+                                <span className="flex items-center gap-1.5 text-success">
                                     <Icon name="check" size={14} />
                                     {tr('Đã sao chép vào clipboard!')}
                                 </span>
                             ) : (
                                 <span className="flex items-center gap-1.5">
-                                    📋 {tr('Sao chép bài viết')}
+                                    <Icon name="copy" size={14} />
+                                    <span>{tr('Sao chép bài viết')}</span>
                                 </span>
                             )}
                         </Button>

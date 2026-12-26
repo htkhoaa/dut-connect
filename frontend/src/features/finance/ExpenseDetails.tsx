@@ -1,4 +1,5 @@
 import { AttachmentLink } from '../../shared/components/AttachmentLink';
+import { Icon } from '../../shared/components/Icon';
 import { tr } from '../../shared/lib/i18n';
 import { useLanguage, renderText } from '../../shared/lib/i18n';
 import type { PublicExpense } from './types';
@@ -63,10 +64,11 @@ export function ExpenseDetails({
                 e.hasReceipt && (
                     <div className="pt-1">
                         <AttachmentLink
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary-light"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary-light"
                             path={receiptUrl(e.id)}
                         >
-                            📄 {tr('Xem hóa đơn đính kèm')}
+                            <Icon name="file" size={14} />
+                            <span>{tr('Xem hóa đơn đính kèm')}</span>
                         </AttachmentLink>
                     </div>
                 ),

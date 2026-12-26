@@ -12,6 +12,7 @@ import * as api from './api';
 import { checkoutLink } from './types';
 import { Card } from '../../shared/components/Card';
 import { Button } from '../../shared/components/Button';
+import { Icon } from '../../shared/components/Icon';
 import { Input } from '../../shared/components/Input';
 import { FormField } from '../../shared/components/FormField';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
@@ -156,9 +157,9 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
 
     return (
         <Card className="border border-primary-muted/40 shadow-sm">
-            <div className="flex items-center gap-2.5 mb-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary font-bold text-xs">
-                    ₫
+            <div className="mb-3 flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-light text-accent">
+                    <Icon name="wallet" size={16} />
                 </span>
                 <h2 className="text-lg font-bold text-text-primary">
                     {tr('Tiếp sức cho chiến dịch')}
@@ -198,15 +199,15 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                     )}
                 </p>
             ) : isPaid ? (
-                <div className="space-y-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 text-center">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                        <span className="text-2xl">🎉</span>
+                <div className="space-y-4 rounded-2xl border border-success-border bg-success-light p-5 text-center">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface text-success shadow-2xs">
+                        <Icon name="checkCircle" size={24} />
                     </div>
                     <div>
-                        <h3 className="text-base font-bold text-emerald-900">
+                        <h3 className="text-base font-bold text-text-primary">
                             {tr('Ủng hộ thành công!')}
                         </h3>
-                        <p className="mt-1 text-xs text-emerald-700 leading-relaxed">
+                        <p className="mt-1 text-xs leading-relaxed text-text-secondary">
                             {tr(
                                 'Khoản đóng góp của bạn đã được ghi nhận tự động vào chiến dịch. Cảm ơn sự đồng hành của bạn!',
                             )}
@@ -225,23 +226,23 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                     </Button>
                 </div>
             ) : activeDonation && secondsLeft <= 0 ? (
-                <div className="space-y-4 rounded-2xl border border-amber-300 bg-amber-50/80 p-5 text-center animate-in fade-in">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-700 text-xl font-bold">
-                        ⏱️
+                <div className="ui-banner-enter space-y-4 rounded-2xl border border-warning-border bg-warning-light p-5 text-center">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface text-warning shadow-2xs">
+                        <Icon name="clock" size={22} />
                     </div>
                     <div>
-                        <h4 className="text-sm font-bold text-amber-900">
+                        <h4 className="text-sm font-bold text-text-primary">
                             {tr('Mã QR đã hết hạn')}
                         </h4>
-                        <p className="mt-1 text-xs text-amber-800 leading-relaxed">
+                        <p className="mt-1 text-xs leading-relaxed text-text-secondary">
                             {tr(
                                 'Thời gian thanh toán (10 phút) đã kết thúc. Vui lòng tạo mã QR mới để đảm bảo việc xử lý chính xác.',
                             )}
                         </p>
                     </div>
                     <Button
-                        variant="primary"
-                        className="w-full text-xs font-bold shadow-xs"
+                        variant="accent"
+                        className="w-full text-xs font-bold"
                         onClick={() => {
                             setActiveDonation(null);
                             setSecondsLeft(600);
@@ -252,30 +253,28 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                     </Button>
                 </div>
             ) : activeDonation ? (
-                <div className="space-y-4 rounded-2xl border-2 border-primary/30 bg-primary-light/20 p-4 text-center">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
-                            {activeDonation.isDirectPayos ? (
-                                <>
-                                    <span className="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-                                    {tr('Cổng PayOS Trực Tuyến')}
-                                </>
-                            ) : (
-                                <>⚡ {tr('Mã VietQR tiếp sức')}</>
-                            )}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
-                            <span className="relative flex h-2 w-2">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <div className="space-y-4 rounded-2xl border border-primary-muted bg-primary-light/40 p-4 text-center">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+                            <Icon name="qrCode" size={14} />
+                            <span>
+                                {activeDonation.isDirectPayos
+                                    ? tr('Cổng PayOS Trực Tuyến')
+                                    : tr('Mã VietQR tiếp sức')}
                             </span>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-warning-border bg-warning-light px-2.5 py-0.5 text-[11px] font-semibold text-warning">
+                            <span
+                                aria-hidden="true"
+                                className="h-2 w-2 rounded-full bg-warning"
+                            />
                             {tr('Đang chờ xác nhận')}
                         </span>
                     </div>
 
                     {activeDonation.vietQrUrl && (
                         <div className="flex justify-center py-1">
-                            <div className="rounded-2xl border border-border bg-white p-2.5 shadow-md">
+                            <div className="rounded-2xl border border-border bg-surface p-2.5 shadow-md">
                                 <img
                                     src={activeDonation.vietQrUrl || undefined}
                                     alt="Mã VietQR ủng hộ"
@@ -286,10 +285,10 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                     )}
 
                     {/* 10-Minute Expiry Countdown Bar */}
-                    <div className="flex items-center justify-center gap-2 rounded-xl bg-white/90 border border-amber-200/80 px-3 py-1.5 text-xs text-amber-900 shadow-2xs">
-                        <span>⏱️</span>
+                    <div className="flex items-center justify-center gap-2 rounded-xl border border-warning-border bg-surface px-3 py-2 text-xs text-text-primary shadow-2xs">
+                        <Icon name="clock" size={15} className="text-warning" />
                         <span>{tr('Mã QR hết hạn sau:')}</span>
-                        <span className="font-mono font-extrabold text-amber-700 text-sm">
+                        <span className="font-mono text-sm font-extrabold text-warning tabular-nums">
                             {Math.floor(secondsLeft / 60)
                                 .toString()
                                 .padStart(2, '0')}
@@ -302,29 +301,31 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                             href={activeDonation.checkoutUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="flex items-center justify-center gap-2 w-full rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white hover:bg-primary-hover transition-colors shadow-xs"
+                            className="ui-button ui-button-primary w-full text-xs font-bold"
                         >
-                            <span>💳</span> {tr('Mở trang thanh toán')} ↗
+                            <Icon name="creditCard" size={15} />
+                            <span>{tr('Mở trang thanh toán')}</span>
+                            <Icon name="externalLink" size={14} />
                         </a>
                     )}
 
-                    <div className="rounded-xl bg-white p-3 text-left text-xs space-y-2 border border-border/80">
-                        <div className="flex justify-between items-center">
+                    <div className="space-y-2 rounded-xl border border-border bg-surface p-3 text-left text-xs">
+                        <div className="flex items-center justify-between">
                             <span className="text-text-secondary">{tr('Số tiền:')}</span>
-                            <strong className="text-sm font-bold text-primary">
+                            <strong className="text-sm font-bold text-primary tabular-nums">
                                 {vnd(activeDonation.amount)}
                             </strong>
                         </div>
-                        <div className="flex justify-between items-center">
+                        <div className="flex items-center justify-between">
                             <span className="text-text-secondary">{tr('Ngân hàng:')}</span>
                             <span className="font-semibold text-text-primary">
                                 {activeDonation.bankName || '—'}
                             </span>
                         </div>
-                        <div className="flex justify-between items-center">
+                        <div className="flex items-center justify-between">
                             <span className="text-text-secondary">{tr('Số tài khoản:')}</span>
                             <div className="flex items-center gap-1.5">
-                                <span className="font-mono font-semibold text-text-primary select-all">
+                                <span className="select-all font-mono font-semibold text-text-primary">
                                     {activeDonation.accountNumber || ''}
                                 </span>
                                 <button
@@ -335,25 +336,31 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                                             'accountNumber',
                                         )
                                     }
-                                    className="rounded border border-border px-1.5 py-0.5 text-[10px] text-text-secondary hover:bg-surface-muted transition-colors"
+                                    className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
                                     title={tr('Sao chép số tài khoản')}
                                 >
-                                    {copiedField === 'accountNumber'
-                                        ? '✓ ' + tr('Đã chép')
-                                        : tr('Chép')}
+                                    <Icon
+                                        name={copiedField === 'accountNumber' ? 'check' : 'copy'}
+                                        size={12}
+                                    />
+                                    <span>
+                                        {copiedField === 'accountNumber'
+                                            ? tr('Đã chép')
+                                            : tr('Chép')}
+                                    </span>
                                 </button>
                             </div>
                         </div>
-                        <div className="flex justify-between items-center">
+                        <div className="flex items-center justify-between">
                             <span className="text-text-secondary">{tr('Chủ tài khoản:')}</span>
                             <span className="font-semibold text-text-primary">
                                 {activeDonation.accountName || '—'}
                             </span>
                         </div>
-                        <div className="flex justify-between items-center pt-1.5 border-t border-border">
+                        <div className="flex items-center justify-between border-t border-border pt-2">
                             <span className="text-text-secondary">{tr('Nội dung:')}</span>
                             <div className="flex items-center gap-1.5">
-                                <span className="rounded bg-surface-muted px-2 py-0.5 font-mono text-[11px] font-bold text-primary select-all">
+                                <span className="select-all rounded bg-surface-muted px-2 py-0.5 font-mono text-[11px] font-bold text-primary">
                                     DUT {activeDonation.orderCode}
                                 </span>
                                 <button
@@ -361,34 +368,43 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                                     onClick={() =>
                                         copyToClipboard(`DUT ${activeDonation.orderCode}`, 'memo')
                                     }
-                                    className="rounded border border-border px-1.5 py-0.5 text-[10px] text-text-secondary hover:bg-surface-muted transition-colors"
+                                    className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
                                     title={tr('Sao chép nội dung chuyển khoản')}
                                 >
-                                    {copiedField === 'memo' ? '✓ ' + tr('Đã chép') : tr('Chép')}
+                                    <Icon
+                                        name={copiedField === 'memo' ? 'check' : 'copy'}
+                                        size={12}
+                                    />
+                                    <span>
+                                        {copiedField === 'memo' ? tr('Đã chép') : tr('Chép')}
+                                    </span>
                                 </button>
                             </div>
                         </div>
                     </div>
 
                     {checkMessage && (
-                        <p className="text-xs font-medium text-amber-700 bg-amber-50 p-2 rounded-lg border border-amber-200">
+                        <p
+                            role="status"
+                            className="rounded-xl border border-warning-border bg-warning-light p-2.5 text-xs font-medium text-warning"
+                        >
                             {checkMessage}
                         </p>
                     )}
 
                     <div className="space-y-2 pt-1">
                         <Button
-                            className="w-full text-xs font-bold shadow-xs"
+                            className="w-full text-xs font-bold"
                             disabled={checking}
                             onClick={checkManual}
                         >
                             {checking ? tr('Đang kiểm tra…') : tr('Kiểm tra trạng thái thanh toán')}
                         </Button>
                         {user?.role === 'ADMIN' && (
-                            <button
-                                type="button"
+                            <Button
+                                variant="secondary"
                                 disabled={checking}
-                                className="w-full rounded-xl border border-amber-300 bg-amber-50 py-2 text-xs font-bold text-amber-800 hover:bg-amber-100 transition-colors shadow-2xs disabled:opacity-50"
+                                className="w-full border-warning-border bg-warning-light text-xs font-bold text-warning hover:bg-warning-light/80"
                                 onClick={async () => {
                                     setChecking(true);
                                     setCheckMessage(null);
@@ -414,13 +430,14 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                                     }
                                 }}
                             >
-                                ⚡ {tr('Xác nhận đã nhận tiền (Dành cho Quản trị viên)')}
-                            </button>
+                                <Icon name="shield" size={15} />
+                                <span>{tr('Xác nhận đã nhận tiền (Dành cho Quản trị viên)')}</span>
+                            </Button>
                         )}
-                        <div className="flex items-center justify-between text-xs px-1">
+                        <div className="flex items-center justify-between px-1 text-xs">
                             <button
                                 type="button"
-                                className="text-text-secondary hover:text-rose-600 hover:underline"
+                                className="text-text-secondary transition-colors hover:text-danger hover:underline"
                                 onClick={() => {
                                     setActiveDonation(null);
                                     setCheckMessage(null);
@@ -433,9 +450,10 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                                     href={activeDonation.checkoutUrl}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="font-semibold text-primary hover:underline"
+                                    className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
                                 >
-                                    {tr('Mở trang thanh toán')} ↗
+                                    <span>{tr('Mở trang thanh toán')}</span>
+                                    <Icon name="externalLink" size={12} />
                                 </a>
                             )}
                         </div>
@@ -478,13 +496,14 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                                     <button
                                         key={amt}
                                         type="button"
+                                        aria-pressed={f.watch('amount') === amt}
                                         onClick={() =>
                                             f.setValue('amount', amt, { shouldValidate: true })
                                         }
-                                        className={`rounded-lg border px-2 py-1.5 text-xs font-semibold transition-all ${
+                                        className={`rounded-lg border px-2 py-2 text-xs font-semibold tabular-nums transition-colors ${
                                             f.watch('amount') === amt
-                                                ? 'bg-primary text-white border-primary shadow-xs'
-                                                : 'border-border bg-white text-text-secondary hover:bg-surface-muted hover:text-text-primary'
+                                                ? 'border-primary bg-primary text-white shadow-xs'
+                                                : 'border-border bg-surface text-text-secondary hover:bg-surface-muted hover:text-text-primary'
                                         }`}
                                     >
                                         {vnd(amt)}
@@ -512,12 +531,16 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
 
                         <Button
                             type="submit"
-                            className="w-full font-bold shadow-xs"
+                            variant="accent"
+                            className="w-full font-bold"
                             disabled={mutation.isPending}
                         >
-                            {mutation.isPending
-                                ? tr('Đang tạo mã VietQR…')
-                                : tr('Tạo mã VietQR ủng hộ')}
+                            <Icon name="qrCode" size={16} />
+                            <span>
+                                {mutation.isPending
+                                    ? tr('Đang tạo mã VietQR…')
+                                    : tr('Tạo mã VietQR ủng hộ')}
+                            </span>
                         </Button>
                     </form>
 

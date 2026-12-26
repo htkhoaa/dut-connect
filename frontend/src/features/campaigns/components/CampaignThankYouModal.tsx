@@ -216,43 +216,49 @@ export function CampaignThankYouModal({ open, campaignId, campaignTitle, mode, o
             ) : (
                 <div className="space-y-5">
                     {/* Summary statistics bar */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div className="rounded-xl border border-primary/20 bg-primary/5 p-3.5">
-                            <div className="flex items-center gap-2">
-                                <span className="text-lg">💰</span>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div className="rounded-xl border border-primary-muted bg-primary-light/60 p-3.5">
+                            <div className="flex items-center gap-3">
+                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface text-primary shadow-2xs">
+                                    <Icon name="wallet" size={18} />
+                                </span>
                                 <div>
-                                    <p className="text-xs text-text-secondary font-medium">
+                                    <p className="text-xs font-medium text-text-secondary">
                                         {tr('Sinh viên ủng hộ tài chính')}
                                     </p>
-                                    <p className="text-xl font-bold text-primary">
+                                    <p className="text-xl font-bold text-primary tabular-nums">
                                         {data?.donorsCount ?? 0} {tr('bạn')}
                                     </p>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3.5">
-                            <div className="flex items-center gap-2">
-                                <span className="text-lg">🤝</span>
+                        <div className="rounded-xl border border-success-border bg-success-light/70 p-3.5">
+                            <div className="flex items-center gap-3">
+                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface text-success shadow-2xs">
+                                    <Icon name="users" size={18} />
+                                </span>
                                 <div>
-                                    <p className="text-xs text-text-secondary font-medium">
+                                    <p className="text-xs font-medium text-text-secondary">
                                         {tr('Tình nguyện viên tham gia')}
                                     </p>
-                                    <p className="text-xl font-bold text-emerald-700">
+                                    <p className="text-xl font-bold text-success tabular-nums">
                                         {data?.volunteersCount ?? 0} {tr('bạn')}
                                     </p>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3.5">
-                            <div className="flex items-center gap-2">
-                                <span className="text-lg">💌</span>
+                        <div className="rounded-xl border border-warning-border bg-warning-light/70 p-3.5">
+                            <div className="flex items-center gap-3">
+                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface text-warning shadow-2xs">
+                                    <Icon name="mail" size={18} />
+                                </span>
                                 <div>
-                                    <p className="text-xs text-text-secondary font-medium">
+                                    <p className="text-xs font-medium text-text-secondary">
                                         {tr('Tổng sinh viên sẽ tri ân')}
                                     </p>
-                                    <p className="text-xl font-bold text-amber-700">
+                                    <p className="text-xl font-bold text-warning tabular-nums">
                                         {totalCount} {tr('sinh viên')}
                                     </p>
                                 </div>
@@ -261,39 +267,54 @@ export function CampaignThankYouModal({ open, campaignId, campaignTitle, mode, o
                     </div>
 
                     {/* Navigation tabs */}
-                    <div className="flex flex-wrap gap-2 border-b border-border pb-3">
+                    <div
+                        role="tablist"
+                        aria-label={tr('Thư cảm ơn & Chứng chỉ')}
+                        className="flex flex-wrap gap-2 border-b border-border pb-3"
+                    >
                         <button
                             type="button"
+                            role="tab"
+                            aria-selected={tab === 'recipients'}
                             onClick={() => setTab('recipients')}
-                            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
                                 tab === 'recipients'
                                     ? 'bg-primary text-white shadow-2xs'
-                                    : 'bg-surface-muted text-text-secondary hover:bg-surface-muted/80'
+                                    : 'bg-surface-muted text-text-secondary hover:bg-border hover:text-text-primary'
                             }`}
                         >
-                            👥 {tr('Danh sách nhận tri ân')} ({totalCount})
+                            <Icon name="users" size={14} />
+                            <span>
+                                {tr('Danh sách nhận tri ân')} ({totalCount})
+                            </span>
                         </button>
                         <button
                             type="button"
+                            role="tab"
+                            aria-selected={tab === 'certificate'}
                             onClick={() => setTab('certificate')}
-                            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
                                 tab === 'certificate'
                                     ? 'bg-primary text-white shadow-2xs'
-                                    : 'bg-surface-muted text-text-secondary hover:bg-surface-muted/80'
+                                    : 'bg-surface-muted text-text-secondary hover:bg-border hover:text-text-primary'
                             }`}
                         >
-                            🎖️ {tr('Xem trước chứng chỉ DUT')}
+                            <Icon name="award" size={14} />
+                            <span>{tr('Xem trước chứng chỉ DUT')}</span>
                         </button>
                         <button
                             type="button"
+                            role="tab"
+                            aria-selected={tab === 'message'}
                             onClick={() => setTab('message')}
-                            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
                                 tab === 'message'
                                     ? 'bg-primary text-white shadow-2xs'
-                                    : 'bg-surface-muted text-text-secondary hover:bg-surface-muted/80'
+                                    : 'bg-surface-muted text-text-secondary hover:bg-border hover:text-text-primary'
                             }`}
                         >
-                            ✍️ {tr('Nội dung thư cảm ơn')}
+                            <Icon name="edit" size={14} />
+                            <span>{tr('Nội dung thư cảm ơn')}</span>
                         </button>
                     </div>
 
@@ -326,10 +347,11 @@ export function CampaignThankYouModal({ open, campaignId, campaignTitle, mode, o
                                     </button>
                                     <button
                                         type="button"
+                                        aria-pressed={recipientFilter === 'VOLUNTEER'}
                                         onClick={() => setRecipientFilter('VOLUNTEER')}
-                                        className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                                        className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
                                             recipientFilter === 'VOLUNTEER'
-                                                ? 'bg-emerald-600 text-white'
+                                                ? 'bg-success text-white'
                                                 : 'bg-surface-muted text-text-secondary hover:bg-border'
                                         }`}
                                     >
@@ -417,28 +439,32 @@ export function CampaignThankYouModal({ open, campaignId, campaignTitle, mode, o
                     {tab === 'certificate' && (
                         <div className="space-y-4">
                             <div className="flex flex-wrap items-center justify-between gap-3 bg-surface-muted p-2.5 rounded-xl">
-                                <div className="flex gap-2">
+                                <div className="flex flex-wrap gap-2">
                                     <button
                                         type="button"
+                                        aria-pressed={certType === 'DONATION'}
                                         onClick={() => setCertType('DONATION')}
-                                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                                        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                                             certType === 'DONATION'
                                                 ? 'bg-primary text-white shadow-xs'
                                                 : 'text-text-secondary hover:text-text-primary'
                                         }`}
                                     >
-                                        💰 {tr('Mẫu: Chứng chỉ Ủng hộ tài chính')}
+                                        <Icon name="wallet" size={14} />
+                                        <span>{tr('Mẫu: Chứng chỉ Ủng hộ tài chính')}</span>
                                     </button>
                                     <button
                                         type="button"
+                                        aria-pressed={certType === 'VOLUNTEER'}
                                         onClick={() => setCertType('VOLUNTEER')}
-                                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                                        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                                             certType === 'VOLUNTEER'
-                                                ? 'bg-emerald-600 text-white shadow-xs'
+                                                ? 'bg-success text-white shadow-xs'
                                                 : 'text-text-secondary hover:text-text-primary'
                                         }`}
                                     >
-                                        🤝 {tr('Mẫu: Chứng chỉ Tham gia tình nguyện')}
+                                        <Icon name="award" size={14} />
+                                        <span>{tr('Mẫu: Chứng chỉ Tham gia tình nguyện')}</span>
                                     </button>
                                 </div>
 
@@ -462,8 +488,8 @@ export function CampaignThankYouModal({ open, campaignId, campaignTitle, mode, o
                                         className="w-full aspect-[16/11] max-h-[380px] overflow-hidden flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
                                         dangerouslySetInnerHTML={{ __html: previewQuery.data.svg }}
                                     />
-                                    <div className="bg-surface-muted/60 p-2.5 text-center text-xs text-text-secondary border-t border-border flex items-center justify-center gap-1.5">
-                                        <Icon name="check" size={14} className="text-emerald-600" />
+                                    <div className="flex items-center justify-center gap-1.5 border-t border-border bg-surface-muted/60 p-2.5 text-center text-xs text-text-secondary">
+                                        <Icon name="checkCircle" size={14} className="text-success" />
                                         <span>
                                             {tr(
                                                 'Mỗi sinh viên sẽ nhận được chứng chỉ cá nhân hóa với họ tên, MSSV, đóng góp cụ thể và con dấu đỏ Trường ĐH Bách khoa.',
@@ -479,30 +505,38 @@ export function CampaignThankYouModal({ open, campaignId, campaignTitle, mode, o
                     {tab === 'message' && (
                         <div className="space-y-3">
                             <div>
-                                <label className="block text-xs font-semibold text-text-secondary mb-1">
+                                <label
+                                    htmlFor="thankyou-subject"
+                                    className="mb-1 block text-xs font-semibold text-text-secondary"
+                                >
                                     {tr('Tiêu đề email cảm ơn (Tùy chọn)')}
                                 </label>
                                 <input
+                                    id="thankyou-subject"
                                     type="text"
                                     value={customSubject}
                                     onChange={(e) => setCustomSubject(e.target.value)}
                                     placeholder={`[DUT Connect] Thư cảm ơn & Chứng nhận tham gia: ${campaignTitle}`}
-                                    className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-text-primary focus:border-primary focus:outline-none"
+                                    className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-text-primary focus:border-primary focus:ring-3 focus:ring-primary/20"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold text-text-secondary mb-1">
+                                <label
+                                    htmlFor="thankyou-message"
+                                    className="mb-1 block text-xs font-semibold text-text-secondary"
+                                >
                                     {tr('Lời nhắn riêng từ Ban Tổ chức (Tùy chọn)')}
                                 </label>
                                 <textarea
+                                    id="thankyou-message"
                                     rows={4}
                                     value={customMessage}
                                     onChange={(e) => setCustomMessage(e.target.value)}
                                     placeholder={tr(
                                         'Nhập thêm lời nhắn gửi, lời chúc hoặc ghi chú đặc biệt từ Ban Tổ chức gửi đến các bạn sinh viên...',
                                     )}
-                                    className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-text-primary focus:border-primary focus:outline-none"
+                                    className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-text-primary focus:border-primary focus:ring-3 focus:ring-primary/20"
                                 />
                             </div>
 
@@ -574,7 +608,10 @@ export function CampaignThankYouModal({ open, campaignId, campaignTitle, mode, o
                                     </span>
                                 ) : (
                                     <span className="flex items-center gap-1.5">
-                                        💌 {tr('Gửi thư cảm ơn & Chứng chỉ')} ({totalCount})
+                                        <Icon name="mail" size={15} />
+                                        <span>
+                                            {tr('Gửi thư cảm ơn & Chứng chỉ')} ({totalCount})
+                                        </span>
                                     </span>
                                 )}
                             </Button>

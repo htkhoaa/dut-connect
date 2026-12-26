@@ -8,6 +8,7 @@ import { taskStatuses } from '../../coordination/types';
 import { Card } from '../../../shared/components/Card';
 import { Button } from '../../../shared/components/Button';
 import { Badge } from '../../../shared/components/Badge';
+import { Icon } from '../../../shared/components/Icon';
 import { Pagination } from '../../../shared/components/Pagination';
 import { LoadingState } from '../../../shared/components/LoadingState';
 import { EmptyState } from '../../../shared/components/EmptyState';
@@ -80,7 +81,8 @@ export function TasksTab({ campaignId, canManage }: { campaignId: string; canMan
                         to={`/manage/campaigns/${campaignId}/tasks`}
                         className="ui-button ui-button-primary text-xs"
                     >
-                        + {tr('Tạo nhiệm vụ mới')}
+                        <Icon name="plus" size={15} />
+                        <span>{tr('Tạo nhiệm vụ mới')}</span>
                     </Link>
                 )}
             </div>
@@ -92,14 +94,16 @@ export function TasksTab({ campaignId, canManage }: { campaignId: string; canMan
                 {['', 'TODO', 'IN_PROGRESS', 'DONE', 'VERIFIED'].map((st) => (
                     <button
                         key={st}
+                        type="button"
+                        aria-pressed={status === st}
                         onClick={() => {
                             setStatus(st);
                             setPage(0);
                         }}
-                        className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
+                        className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                             status === st
                                 ? 'bg-primary text-white shadow-xs'
-                                : 'bg-surface-muted text-text-secondary hover:bg-border'
+                                : 'bg-surface-muted text-text-secondary hover:bg-border hover:text-text-primary'
                         }`}
                     >
                         {st === ''
@@ -142,9 +146,12 @@ export function TasksTab({ campaignId, canManage }: { campaignId: string; canMan
                                                     : tr('Ban Hậu cần')}
                                             </span>
                                             {t.dueAt && (
-                                                <span>
-                                                    ⏰ {tr('Hạn chót: ')}
-                                                    {renderText(date(t.dueAt))}
+                                                <span className="inline-flex items-center gap-1 tabular-nums">
+                                                    <Icon name="clock" size={13} />
+                                                    <span>
+                                                        {tr('Hạn chót: ')}
+                                                        {renderText(date(t.dueAt))}
+                                                    </span>
                                                 </span>
                                             )}
                                         </div>
@@ -165,7 +172,8 @@ export function TasksTab({ campaignId, canManage }: { campaignId: string; canMan
                                                     })
                                                 }
                                             >
-                                                ▶️ {tr('Bắt đầu làm')}
+                                                <Icon name="arrow" size={14} />
+                                                <span>{tr('Bắt đầu làm')}</span>
                                             </Button>
                                         )}
                                         {isAssigned &&
@@ -183,7 +191,8 @@ export function TasksTab({ campaignId, canManage }: { campaignId: string; canMan
                                                         })
                                                     }
                                                 >
-                                                    ✓ {tr('Báo cáo hoàn thành')}
+                                                    <Icon name="check" size={14} />
+                                                    <span>{tr('Báo cáo hoàn thành')}</span>
                                                 </Button>
                                             )}
                                         {canManage && (

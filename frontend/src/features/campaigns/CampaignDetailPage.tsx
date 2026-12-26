@@ -17,7 +17,7 @@ import { errorMessage } from '../../shared/api/errors';
 import { Card } from '../../shared/components/Card';
 import { Badge } from '../../shared/components/Badge';
 import { Button } from '../../shared/components/Button';
-import { Icon } from '../../shared/components/Icon';
+import { Icon, type IconName } from '../../shared/components/Icon';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
@@ -91,12 +91,12 @@ export function CampaignDetailPage() {
     const canAccessCoordination =
         c.content.contributionMode !== 'DONATION_ONLY' && (isAcceptedVolunteer || isManager);
 
-    const tabs: { key: TabKey; label: string; icon: string }[] = [
-        { key: 'description', label: tr('Mô tả'), icon: '📄' },
-        { key: 'team', label: tr('Đội tình nguyện'), icon: '👥' },
-        { key: 'meetings', label: tr('Lịch họp'), icon: '📅' },
-        { key: 'tasks', label: tr('Nhiệm vụ'), icon: '✓' },
-        { key: 'attendance', label: tr('Điểm danh'), icon: '📱' },
+    const tabs: { key: TabKey; label: string; icon: IconName }[] = [
+        { key: 'description', label: tr('Mô tả'), icon: 'file' },
+        { key: 'team', label: tr('Đội tình nguyện'), icon: 'users' },
+        { key: 'meetings', label: tr('Lịch họp'), icon: 'calendar' },
+        { key: 'tasks', label: tr('Nhiệm vụ'), icon: 'check' },
+        { key: 'attendance', label: tr('Điểm danh'), icon: 'qrCode' },
     ];
 
     return (
@@ -139,6 +139,14 @@ export function CampaignDetailPage() {
                         {renderText(displayName(c.organizerName))}
                     </p>
                 </div>
+                <button
+                    type="button"
+                    onClick={() => setShowCover(true)}
+                    className="absolute bottom-4 right-4 z-10 inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-slate-900/60 px-3 py-2 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-slate-900/80"
+                >
+                    <Icon name="image" size={15} />
+                    <span>{tr('Xem ảnh bìa')}</span>
+                </button>
             </section>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -155,27 +163,30 @@ export function CampaignDetailPage() {
                             {['OPEN', 'ACTIVE'].includes(c.status) ? (
                                 <Button
                                     variant="secondary"
-                                    className="border-danger/40 text-danger hover:bg-danger/10 text-xs font-semibold py-1.5 px-3"
+                                    className="border-danger-border text-danger hover:bg-danger-light text-xs font-semibold py-1.5 px-3"
                                     onClick={() => setShowEndModal(true)}
                                     disabled={transitionMutation.isPending}
                                 >
-                                    🏁 {tr('Kết thúc chiến dịch')}
+                                    <Icon name="flag" size={15} />
+                                    <span>{tr('Kết thúc chiến dịch')}</span>
                                 </Button>
                             ) : c.status === 'COMPLETED' ? (
                                 <>
                                     <Button
                                         variant="primary"
-                                        className="text-xs font-semibold py-1.5 px-3 shadow-xs"
+                                        className="text-xs font-semibold py-1.5 px-3"
                                         onClick={() => setShowResultModal(true)}
                                     >
-                                        📢 {tr('Tạo post kết quả')}
+                                        <Icon name="megaphone" size={15} />
+                                        <span>{tr('Tạo post kết quả')}</span>
                                     </Button>
                                     <Button
                                         variant="secondary"
-                                        className="border-primary/50 text-primary hover:bg-primary/10 text-xs font-semibold py-1.5 px-3 shadow-xs"
+                                        className="border-primary-muted text-primary hover:bg-primary-light text-xs font-semibold py-1.5 px-3"
                                         onClick={() => setShowThankYouModal(true)}
                                     >
-                                        💌 {tr('Gửi lời cảm ơn')}
+                                        <Icon name="mail" size={15} />
+                                        <span>{tr('Gửi lời cảm ơn')}</span>
                                     </Button>
                                 </>
                             ) : null}
@@ -191,11 +202,6 @@ export function CampaignDetailPage() {
                 </div>
             </div>
 
-            <div className="flex justify-end">
-                <Button variant="secondary" onClick={() => setShowCover(true)}>
-                    {tr('Xem ảnh bìa')}
-                </Button>
-            </div>
             {showCover && (
                 <ImageViewer
                     src={
@@ -247,19 +253,25 @@ export function CampaignDetailPage() {
                                         : tr('Thành viên chính thức (Chỉ xem)')}
                                 </span>
                             </div>
-                            <div className="flex flex-wrap gap-1.5">
+                            <div
+                                role="tablist"
+                                aria-label={tr('Không gian điều phối chiến dịch')}
+                                className="flex flex-wrap gap-1.5"
+                            >
                                 {tabs.map((tab) => (
                                     <button
                                         key={tab.key}
                                         type="button"
+                                        role="tab"
+                                        aria-selected={activeTab === tab.key}
                                         onClick={() => setActiveTab(tab.key)}
-                                        className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all ${
+                                        className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-colors ${
                                             activeTab === tab.key
                                                 ? 'bg-primary text-white shadow-xs'
                                                 : 'text-text-secondary hover:bg-surface-muted hover:text-text-primary'
                                         }`}
                                     >
-                                        <span>{tab.icon}</span>
+                                        <Icon name={tab.icon} size={15} />
                                         <span>{tab.label}</span>
                                     </button>
                                 ))}
@@ -359,14 +371,14 @@ export function CampaignDetailPage() {
 
                 <aside className="min-w-0 space-y-5">
                     {c.status === 'COMPLETED' ? (
-                        <div className="rounded-2xl border border-emerald-300 bg-emerald-50/90 p-5 text-center shadow-xs">
-                            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 font-bold text-lg">
-                                ✓
+                        <div className="rounded-2xl border border-success-border bg-success-light p-5 text-center shadow-xs">
+                            <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface text-success shadow-2xs">
+                                <Icon name="checkCircle" size={22} />
                             </span>
-                            <h3 className="text-base font-bold text-emerald-950 mt-2">
+                            <h3 className="mt-2.5 text-base font-bold text-text-primary">
                                 {tr('Chiến dịch đã kết thúc')}
                             </h3>
-                            <p className="mt-1 text-xs text-emerald-800 leading-relaxed">
+                            <p className="mt-1 text-xs leading-relaxed text-text-secondary">
                                 {tr(
                                     'Chiến dịch hiện đã hoàn thành và ngừng tiếp nhận đóng góp. Chân thành cảm ơn sự chung tay tiếp sức của bạn!',
                                 )}
@@ -375,17 +387,19 @@ export function CampaignDetailPage() {
                                 <div className="mt-4 flex flex-col gap-2">
                                     <Button
                                         variant="primary"
-                                        className="w-full text-xs font-semibold shadow-xs"
+                                        className="w-full text-xs font-semibold"
                                         onClick={() => setShowResultModal(true)}
                                     >
-                                        📢 {tr('Tạo post kết quả')}
+                                        <Icon name="megaphone" size={15} />
+                                        <span>{tr('Tạo post kết quả')}</span>
                                     </Button>
                                     <Button
                                         variant="secondary"
-                                        className="w-full text-xs font-semibold border-primary/50 text-primary hover:bg-primary/10 shadow-xs"
+                                        className="w-full border-primary-muted text-xs font-semibold text-primary hover:bg-primary-light"
                                         onClick={() => setShowThankYouModal(true)}
                                     >
-                                        💌 {tr('Gửi lời cảm ơn')}
+                                        <Icon name="mail" size={15} />
+                                        <span>{tr('Gửi lời cảm ơn')}</span>
                                     </Button>
                                 </div>
                             )}

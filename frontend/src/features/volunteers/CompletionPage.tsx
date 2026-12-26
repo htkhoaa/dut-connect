@@ -12,6 +12,7 @@ import { completionStatuses, tracks } from '../coordination/types';
 import { errorMessage, apiError } from '../../shared/api/errors';
 import { Card } from '../../shared/components/Card';
 import { Button } from '../../shared/components/Button';
+import { Icon } from '../../shared/components/Icon';
 import { Input } from '../../shared/components/Input';
 import { Textarea } from '../../shared/components/Textarea';
 import { Select } from '../../shared/components/Select';
@@ -142,7 +143,8 @@ function Completions({ c }: { c: string }) {
                                                 })
                                             }
                                         >
-                                            📜 {tr('Xuất chứng nhận PDF')}
+                                            <Icon name="award" size={15} />
+                                            <span>{tr('Xuất chứng nhận PDF')}</span>
                                         </Button>
                                     )}
                                 </div>

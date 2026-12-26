@@ -5,7 +5,7 @@ export function Input({ className = '', ...props }: ComponentProps<'input'>) {
     useLanguage();
     return (
         <input
-            className={`w-full rounded-lg border border-border bg-surface px-3 py-2.5 focus:outline-2 focus:outline-offset-2 focus:outline-primary ${className}`}
+            className={`w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-base sm:text-sm text-text-primary transition-colors hover:border-primary-muted focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60 ${className}`.trim()}
             {...props}
         />
     );

@@ -139,17 +139,36 @@ export function AuthPage({ admin = false }: { admin?: boolean }) {
             <div className="auth-layout">
                 <div className="auth-art">
                     <img src={dutPhotography.tower.src} alt="" />
+                    <div className="auth-art-copy">
+                        <span className="eyebrow mb-4 text-white/90">
+                            <Icon name="leaf" size={16} />
+                            DUT CONNECT
+                        </span>
+                        <h2>
+                            {tr('Một cộng đồng.')}
+                            <br />
+                            {tr('Vạn điều tốt đẹp.')}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-white/85">
+                            {tr(
+                                'Mang thời gian, kỹ năng và sự sẻ chia của bạn đến những chiến dịch ý nghĩa.',
+                            )}
+                        </p>
+                    </div>
                 </div>
                 <div className="auth-form">
                     <span className="icon-tile mb-5">
-                        <Icon name="users" size={25} />
+                        <Icon name="users" size={24} />
                     </span>
                     <h1 className="mb-2 text-3xl font-bold">{tr('Đăng nhập DUT Connect')}</h1>
                     <p className="mb-6 text-sm text-text-secondary">
                         {tr('Sử dụng tài khoản Microsoft do DUT cấp để tiếp tục.')}
                     </p>
                     {new URLSearchParams(location.search).get('oauth_error') && (
-                        <p role="alert" className="mb-4 text-danger">
+                        <p
+                            role="alert"
+                            className="mb-4 rounded-xl border border-danger-border bg-danger-light px-3.5 py-2.5 text-sm font-medium text-danger"
+                        >
                             {tr(
                                 'Đăng nhập Microsoft thất bại. Vui lòng kiểm tra tài khoản DUT hoặc liên hệ quản trị viên.',
                             )}
@@ -160,7 +179,7 @@ export function AuthPage({ admin = false }: { admin?: boolean }) {
                             type="button"
                             variant="secondary"
                             onClick={startMicrosoftLogin}
-                            className="w-full"
+                            className="min-h-12 w-full text-sm font-semibold shadow-sm hover:border-primary"
                         >
                             <span className="grid h-5 w-5 grid-cols-2 gap-0.5" aria-hidden="true">
                                 <i className="bg-[#f25022]" />
@@ -179,6 +198,11 @@ export function AuthPage({ admin = false }: { admin?: boolean }) {
                             )}
                         </p>
                     )}
+                    <p className="mt-6 border-t border-border pt-4 text-xs leading-relaxed text-text-secondary">
+                        {tr(
+                            'Tài khoản dùng để đăng ký tình nguyện, theo dõi nhiệm vụ và các khoản đóng góp của bạn.',
+                        )}
+                    </p>
                 </div>
             </div>
         );
@@ -231,7 +255,7 @@ export function AuthPage({ admin = false }: { admin?: boolean }) {
                                             }
                                             autoComplete={field.autocomplete}
                                             maxLength={field.max}
-                                            className={field.name === 'password' ? 'pr-16!' : ''}
+                                            className={field.name === 'password' ? 'pr-16' : ''}
                                             aria-invalid={!!form.formState.errors[field.name]}
                                             aria-describedby={field.name + '-error'}
                                             {...form.register(field.name)}
@@ -240,7 +264,7 @@ export function AuthPage({ admin = false }: { admin?: boolean }) {
                                             field.name === 'password' && (
                                                 <button
                                                     type="button"
-                                                    className="absolute right-3 top-3 text-xs font-medium text-primary"
+                                                    className="absolute inset-y-1.5 right-1.5 inline-flex items-center rounded-lg px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary-light"
                                                     aria-label={
                                                         showPassword
                                                             ? 'Ẩn mật khẩu'

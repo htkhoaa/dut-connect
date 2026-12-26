@@ -8,8 +8,18 @@ import { Button } from '../../shared/components/Button';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { errorMessage } from '../../shared/api/errors';
-import { Icon } from '../../shared/components/Icon';
+import { Icon, type IconName } from '../../shared/components/Icon';
 import { PageHeader } from '../../shared/components/PageHeader';
+
+const shortcuts: readonly [string, string, IconName][] = [
+    ['/admin/proposals', 'Duyệt đề xuất', 'file'],
+    ['/admin/organizations', 'Xác minh tổ chức', 'shield'],
+    ['/admin/expenses', 'Duyệt chi phí', 'file'],
+    ['/admin/payouts', 'Giải ngân quyên góp', 'wallet'],
+    ['/admin/users', 'Quản lý người dùng', 'users'],
+    ['/admin/categories', 'Danh mục', 'grid'],
+];
+
 export function AdminDashboardPage() {
     useLanguage();
     const query = useAdminDashboard();
@@ -33,22 +43,61 @@ export function AdminDashboardPage() {
                         disabled={query.isFetching}
                         onClick={() => void query.refetch()}
                     >
-                        {tr('Làm mới tổng quan')}
+                        <Icon name="refresh" size={16} />
+                        <span>{tr('Làm mới tổng quan')}</span>
                     </Button>
                 }
             />
             <MetricGrid
                 items={[
-                    [tr('Chiến dịch đang hoạt động'), d.activeCampaigns],
-                    [tr('Chiến dịch đã hoàn thành'), d.completedCampaigns],
-                    [tr('Đề xuất chờ duyệt'), d.pendingProposals],
-                    [tr('Tổ chức chờ xác minh'), d.pendingOrganizationVerifications],
-                    [tr('Tổ chức đã xác minh'), d.verifiedOrganizations],
-                    [tr('Sinh viên được chấp nhận'), d.uniqueAcceptedVolunteers],
-                    [tr('Giờ tình nguyện đã xác minh'), d.verifiedVolunteerHours],
-                    [tr('Đóng góp đã xác nhận'), vnd(d.successfulDonationVolume)],
-                    [tr('Chiến dịch đang gây quỹ'), d.activeFundraisingCampaigns],
-                    [tr('Chi phí chờ duyệt'), d.pendingExpenses],
+                    [tr('Chiến dịch đang hoạt động'), d.activeCampaigns, { icon: 'flag' }],
+                    [
+                        tr('Chiến dịch đã hoàn thành'),
+                        d.completedCampaigns,
+                        { icon: 'checkCircle', highlight: 'success' },
+                    ],
+                    [
+                        tr('Đề xuất chờ duyệt'),
+                        d.pendingProposals,
+                        {
+                            icon: 'file',
+                            highlight: d.pendingProposals > 0 ? 'warning' : undefined,
+                        },
+                    ],
+                    [
+                        tr('Tổ chức chờ xác minh'),
+                        d.pendingOrganizationVerifications,
+                        {
+                            icon: 'shield',
+                            highlight:
+                                d.pendingOrganizationVerifications > 0 ? 'warning' : undefined,
+                        },
+                    ],
+                    [tr('Tổ chức đã xác minh'), d.verifiedOrganizations, { icon: 'building' }],
+                    [tr('Sinh viên được chấp nhận'), d.uniqueAcceptedVolunteers, { icon: 'users' }],
+                    [
+                        tr('Giờ tình nguyện đã xác minh'),
+                        d.verifiedVolunteerHours,
+                        { icon: 'clock' },
+                    ],
+                    [
+                        tr('Đóng góp đã xác nhận'),
+                        vnd(d.successfulDonationVolume),
+                        { icon: 'wallet', highlight: 'primary' },
+                    ],
+                    [
+                        tr('Chiến dịch đang gây quỹ'),
+                        d.activeFundraisingCampaigns,
+                        { icon: 'heart' },
+                    ],
+                    [
+                        tr('Chi phí chờ duyệt'),
+                        d.pendingExpenses,
+                        {
+                            icon: 'alert',
+                            highlight: d.pendingExpenses > 0 ? 'warning' : undefined,
+                        },
+                    ],
                 ]}
             />
             <p className="text-xs leading-relaxed text-text-secondary">
@@ -57,20 +106,28 @@ export function AdminDashboardPage() {
                 )}
             </p>
             <Card>
-                <h2 className="mb-4 text-lg font-semibold">{tr('Lối tắt quản trị')}</h2>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <h2 className="mb-4 text-lg font-bold text-text-primary">
+                    {tr('Lối tắt quản trị')}
+                </h2>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {renderText(
-                        [
-                            ['/admin/proposals', tr('Duyệt đề xuất')],
-                            ['/admin/organizations', 'Duyệt tổ chức'],
-                        ].map(([path, label]) => (
+                        shortcuts.map(([path, label, icon]) => (
                             <Link
                                 key={path}
-                                className="flex items-center justify-between rounded-xl border border-border p-4 text-sm font-medium hover:bg-primary-light"
+                                className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 text-sm font-semibold text-text-primary transition-colors hover:border-primary-muted hover:bg-primary-light hover:text-primary"
                                 to={path}
                             >
-                                {renderText(label)}
-                                <Icon name="arrow" size={17} />
+                                <span className="flex items-center gap-3">
+                                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                                        <Icon name={icon} size={17} />
+                                    </span>
+                                    <span>{renderText(tr(label))}</span>
+                                </span>
+                                <Icon
+                                    name="arrow"
+                                    size={16}
+                                    className="text-text-secondary transition-colors group-hover:text-primary"
+                                />
                             </Link>
                         )),
                     )}

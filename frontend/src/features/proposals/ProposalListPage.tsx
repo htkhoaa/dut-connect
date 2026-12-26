@@ -11,6 +11,8 @@ import { Input } from '../../shared/components/Input';
 import { Select } from '../../shared/components/Select';
 import { Button } from '../../shared/components/Button';
 import { Badge } from '../../shared/components/Badge';
+import { Icon } from '../../shared/components/Icon';
+import { PageHeader } from '../../shared/components/PageHeader';
 import { Table } from '../../shared/components/Table';
 import { Pagination } from '../../shared/components/Pagination';
 import { LoadingState } from '../../shared/components/LoadingState';
@@ -33,21 +35,21 @@ export function ProposalListPage({ admin = false }: { admin?: boolean }) {
         }
     }, [query]);
     return (
-        <div className="space-y-5">
-            <div className="flex flex-wrap justify-between gap-3">
-                <h1 className="text-3xl font-semibold">
-                    {renderText(admin ? tr('Duyệt đề xuất') : tr('Đề xuất của tôi'))}
-                </h1>
-                {renderText(
-                    !admin && (
+        <div className="space-y-6">
+            <PageHeader
+                eyebrow={admin ? tr('QUẢN TRỊ HỆ THỐNG') : tr('KHÔNG GIAN QUẢN LÝ')}
+                title={admin ? tr('Duyệt đề xuất') : tr('Đề xuất của tôi')}
+                actions={
+                    !admin ? (
                         <Link className="ui-button ui-button-primary" to="/proposals/new">
-                            {tr('Tạo đề xuất')}
+                            <Icon name="plus" size={16} />
+                            <span>{tr('Tạo đề xuất')}</span>
                         </Link>
-                    ),
-                )}
-            </div>
+                    ) : undefined
+                }
+            />
             <form
-                className="flex flex-wrap gap-3"
+                className="filter-panel flex flex-wrap gap-3"
                 onSubmit={form.handleSubmit((v) => {
                     const result = z.string().trim().max(200).safeParse(v.q);
                     if (result.success) {

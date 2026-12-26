@@ -15,6 +15,7 @@ import { errorMessage } from '../../shared/api/errors';
 import { Card } from '../../shared/components/Card';
 import { Badge } from '../../shared/components/Badge';
 import { Button } from '../../shared/components/Button';
+import { Icon } from '../../shared/components/Icon';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { ErrorState } from '../../shared/components/ErrorState';
@@ -122,15 +123,15 @@ function CampaignWorkspace({ campaignId }: { campaignId: string }) {
                 </Card>
             ) : c.status === 'ACTIVE' || c.status === 'COMPLETED' ? (
                 <Card>
-                    <div className="flex items-start gap-3 rounded-xl border border-sky-200 bg-sky-50/60 p-4 text-sm text-sky-800">
-                        <span className="text-xl">🔒</span>
+                    <div className="flex items-start gap-3 rounded-xl border border-info-border bg-info-light p-4 text-sm text-text-primary">
+                        <Icon name="lock" size={18} className="mt-0.5 text-info" />
                         <div>
-                            <p className="font-semibold">
+                            <p className="font-semibold text-text-primary">
                                 {c.status === 'COMPLETED'
                                     ? tr('Chiến dịch đã hoàn thành')
                                     : tr('Chiến dịch đang hoạt động')}
                             </p>
-                            <p className="mt-1 text-xs text-sky-700">
+                            <p className="mt-1 text-xs text-text-secondary">
                                 {c.status === 'COMPLETED'
                                     ? tr('Chiến dịch đã kết thúc, không thể chỉnh sửa nội dung.')
                                     : tr(
@@ -145,7 +146,7 @@ function CampaignWorkspace({ campaignId }: { campaignId: string }) {
             <Card>
                 <div className="flex items-start gap-4">
                     <div className="icon-tile">
-                        <span aria-hidden="true">✓</span>
+                        <Icon name="shield" size={22} />
                     </div>
                     <div>
                         <h2 className="text-xl font-semibold">{tr('Quản trị viên chiến dịch')}</h2>

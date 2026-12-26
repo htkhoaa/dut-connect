@@ -95,15 +95,15 @@ export function QrCheckinPage() {
                 </div>
 
                 {initialized && !user ? (
-                    <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center space-y-4">
-                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
-                            <span className="text-xl">⚠️</span>
+                    <div className="mt-6 space-y-4 rounded-2xl border border-warning-border bg-warning-light p-6 text-center">
+                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface text-warning shadow-2xs">
+                            <Icon name="alert" size={22} />
                         </div>
                         <div>
-                            <h2 className="text-base font-bold text-amber-900">
+                            <h2 className="text-base font-bold text-text-primary">
                                 {tr('Cần đăng nhập để điểm danh')}
                             </h2>
-                            <p className="mt-1 text-xs text-amber-700 leading-relaxed">
+                            <p className="mt-1 text-xs leading-relaxed text-text-secondary">
                                 {tr(
                                     'Bạn cần đăng nhập tài khoản sinh viên DUT Connect trên thiết bị này để hệ thống xác nhận điểm danh cho bạn.',
                                 )}
@@ -118,9 +118,9 @@ export function QrCheckinPage() {
                         </Link>
                     </div>
                 ) : successData ? (
-                    <div className="mt-6 rounded-2xl border border-success/30 bg-success/5 p-6 text-center space-y-4">
-                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-success text-white">
-                            <span className="text-xl font-bold">✓</span>
+                    <div className="mt-6 space-y-4 rounded-2xl border border-success-border bg-success-light p-6 text-center">
+                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface text-success shadow-2xs">
+                            <Icon name="checkCircle" size={24} />
                         </div>
                         <div>
                             <h2 className="text-lg font-bold text-success">

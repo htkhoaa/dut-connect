@@ -5,8 +5,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../../../shared/api/client';
 import { vnd } from '../../campaigns/presentation';
 import { Card } from '../../../shared/components/Card';
-import { Badge } from '../../../shared/components/Badge';
+import { Badge, type BadgeTone } from '../../../shared/components/Badge';
 import { Button } from '../../../shared/components/Button';
+import { Icon } from '../../../shared/components/Icon';
+import { PageHeader } from '../../../shared/components/PageHeader';
 import { LoadingState } from '../../../shared/components/LoadingState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { Dialog } from '../../../shared/components/Dialog';
@@ -32,13 +34,10 @@ export interface PayoutCampaign {
     version: number;
 }
 
-const payoutStatusConfig: Record<
-    string,
-    { label: string; tone: 'neutral' | 'danger' | 'success' }
-> = {
+const payoutStatusConfig: Record<string, { label: string; tone: BadgeTone }> = {
     PENDING_FUNDS: { label: 'Đang quyên góp', tone: 'neutral' },
-    GOAL_REACHED: { label: 'Đã đạt mục tiêu', tone: 'neutral' },
-    READY_FOR_PAYOUT: { label: 'Đã kết thúc - Chờ giải ngân', tone: 'danger' },
+    GOAL_REACHED: { label: 'Đã đạt mục tiêu', tone: 'info' },
+    READY_FOR_PAYOUT: { label: 'Đã kết thúc - Chờ giải ngân', tone: 'warning' },
     PAID_OUT: { label: 'Đã giải ngân', tone: 'success' },
 };
 
@@ -132,22 +131,19 @@ export function AdminPayoutPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
-                <div>
-                    <p className="eyebrow mb-1 text-primary">{tr('QUẢN TRỊ HỆ THỐNG')}</p>
-                    <h1 className="text-3xl font-bold">
-                        {tr('Quản lý giải ngân quyên góp (Payout)')}
-                    </h1>
-                    <p className="mt-1 text-sm text-text-secondary">
-                        {tr(
-                            'Theo dõi số tiền quyên góp thực tế và xác nhận chuyển tiền giải ngân cho người đại diện chiến dịch.',
-                        )}
-                    </p>
-                </div>
-                <Button variant="secondary" onClick={() => void refetch()} disabled={isPending}>
-                    {tr('Làm mới danh sách')}
-                </Button>
-            </div>
+            <PageHeader
+                eyebrow={tr('QUẢN TRỊ HỆ THỐNG')}
+                title={tr('Quản lý giải ngân quyên góp (Payout)')}
+                description={tr(
+                    'Theo dõi số tiền quyên góp thực tế và xác nhận chuyển tiền giải ngân cho người đại diện chiến dịch.',
+                )}
+                actions={
+                    <Button variant="secondary" onClick={() => void refetch()} disabled={isPending}>
+                        <Icon name="refresh" size={16} />
+                        <span>{tr('Làm mới danh sách')}</span>
+                    </Button>
+                }
+            />
 
             <Card>
                 {renderText(
@@ -221,29 +217,30 @@ export function AdminPayoutPage() {
                                                         </span>
                                                     )}
                                                 </td>
-                                                <td className="py-3.5 px-3 whitespace-nowrap font-medium text-text-secondary">
+                                                <td className="whitespace-nowrap px-3 py-3.5 font-medium text-text-secondary tabular-nums">
                                                     {item.fundraisingGoal &&
                                                     BigInt(item.fundraisingGoal) > 0n
                                                         ? vnd(item.fundraisingGoal)
                                                         : tr('Không đặt')}
                                                 </td>
-                                                <td className="py-3.5 px-3 whitespace-nowrap font-bold text-primary">
+                                                <td className="whitespace-nowrap px-3 py-3.5 font-bold text-primary tabular-nums">
                                                     {vnd(item.currentBalance)}
                                                 </td>
-                                                <td className="py-3.5 px-3 whitespace-nowrap">
+                                                <td className="whitespace-nowrap px-3 py-3.5">
                                                     <Badge tone={statusCfg.tone}>
                                                         {renderText(tr(statusCfg.label))}
                                                     </Badge>
                                                 </td>
-                                                <td className="py-3.5 px-3 text-right whitespace-nowrap">
+                                                <td className="whitespace-nowrap px-3 py-3.5 text-right">
                                                     {item.payoutStatus === 'PAID_OUT' ? (
                                                         <div className="inline-flex items-center gap-2">
-                                                            <span className="text-xs text-success font-semibold">
-                                                                ✓ {tr('Đã giải ngân')}
+                                                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-success">
+                                                                <Icon name="checkCircle" size={14} />
+                                                                <span>{tr('Đã giải ngân')}</span>
                                                             </span>
                                                             {item.hasPayoutReceipt && (
                                                                 <AttachmentLink
-                                                                    className="rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary-light"
+                                                                    className="rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary-light"
                                                                     path={`/api/v1/campaigns/${item.id}/payout-receipt`}
                                                                 >
                                                                     {tr('Xem biên lai')}
@@ -273,7 +270,7 @@ export function AdminPayoutPage() {
                                                                 {tr('Giải ngân')}
                                                             </Button>
                                                             {!isEnded && (
-                                                                <span className="text-[10px] text-text-muted italic">
+                                                                <span className="text-[11px] italic text-text-secondary">
                                                                     {tr('Chờ kết thúc chiến dịch')}
                                                                 </span>
                                                             )}

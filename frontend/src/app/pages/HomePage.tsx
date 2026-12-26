@@ -15,6 +15,7 @@ import { EmptyState } from '../../shared/components/EmptyState';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { errorMessage } from '../../shared/api/errors';
 import { ActivityGallery } from '../../features/campaigns/ActivityGallery';
+
 const filters: CampaignFilters = {
     page: 0,
     q: '',
@@ -24,6 +25,7 @@ const filters: CampaignFilters = {
     contributionMode: '',
     sort: 'newest',
 };
+
 const ways: { icon: IconName; title: string; description: string }[] = [
     {
         icon: 'users',
@@ -44,6 +46,7 @@ const ways: { icon: IconName; title: string; description: string }[] = [
             'Tổ chức được xác minh, chi phí được duyệt và quá trình tham gia được ghi nhận rõ ràng.',
     },
 ];
+
 export function HomePage() {
     useLanguage();
     const user = useAuth((s) => s.user);
@@ -54,12 +57,16 @@ export function HomePage() {
         featured.filter((c) => c.contributionMode !== 'VOLUNTEER_ONLY').map((c) => c.id),
     );
     if (user?.role === 'ADMIN') return <Navigate to="/admin" replace />;
+
+    const openCampaignCount = campaigns.data?.totalElements;
+    const verifiedOrgCount = organizations.data?.totalElements;
+
     return (
         <div className="landing-page">
             <section className="landing-hero">
                 <div className="landing-hero-copy">
                     <span className="hero-kicker">
-                        <span className="h-2 w-2 rounded-full bg-primary" />
+                        <Icon name="shield" size={14} />
                         {tr('Cộng đồng sinh viên Bách khoa Đà Nẵng')}
                     </span>
                     <h1>
@@ -73,7 +80,7 @@ export function HomePage() {
                         )}
                     </p>
                     <div className="mt-7 flex flex-wrap gap-3">
-                        <Link to="/campaigns" className="button-link">
+                        <Link to="/campaigns" className="ui-button ui-button-accent">
                             {tr('Khám phá chiến dịch')}
                             <Icon name="arrow" size={18} />
                         </Link>
@@ -84,31 +91,43 @@ export function HomePage() {
                     <p className="mt-4 text-sm">
                         <Link
                             to="/guide"
-                            className="font-medium text-primary underline underline-offset-4"
+                            className="inline-flex items-center gap-1.5 font-semibold text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline"
                         >
-                            {tr('Hướng dẫn tham gia')} →
+                            <span>{tr('Hướng dẫn tham gia')}</span>
+                            <Icon name="arrow" size={15} />
                         </Link>
                     </p>
-                    <div className="hero-note">
-                        <span className="flex -space-x-2">
-                            {renderText(
-                                ['D', 'U', 'T'].map((letter) => (
-                                    <span key={letter} className="letter-avatar">
-                                        {renderText(letter)}
-                                    </span>
-                                )),
-                            )}
-                        </span>
-                        <div>
-                            <p className="text-sm font-semibold">
-                                {tr('Cùng nhau, chúng ta làm được nhiều hơn.')}
+
+                    {/* Live Impact & Trust Proof Strip */}
+                    <div className="mt-7 grid grid-cols-2 gap-3 border-t border-border pt-6 sm:grid-cols-3">
+                        <div className="rounded-xl bg-surface-muted/80 px-3.5 py-2.5">
+                            <p className="text-lg font-extrabold text-primary tabular-nums">
+                                {openCampaignCount != null ? openCampaignCount : '—'}
                             </p>
-                            <p className="mt-1 text-xs text-text-secondary">
-                                {tr('Một nền tảng · Nhiều cách để cống hiến')}
+                            <p className="text-xs font-medium text-text-secondary">
+                                {tr('Chiến dịch')}
+                            </p>
+                        </div>
+                        <div className="rounded-xl bg-surface-muted/80 px-3.5 py-2.5">
+                            <p className="text-lg font-extrabold text-text-primary tabular-nums">
+                                {verifiedOrgCount != null ? verifiedOrgCount : '—'}
+                            </p>
+                            <p className="text-xs font-medium text-text-secondary">
+                                {tr('Tổ chức')}
+                            </p>
+                        </div>
+                        <div className="col-span-2 rounded-xl bg-success-light/80 px-3.5 py-2.5 sm:col-span-1">
+                            <p className="flex items-center gap-1.5 text-sm font-bold text-success">
+                                <Icon name="checkCircle" size={16} />
+                                <span>100%</span>
+                            </p>
+                            <p className="text-xs font-medium text-text-secondary">
+                                {tr('Chi phí công khai')}
                             </p>
                         </div>
                     </div>
                 </div>
+
                 <div className="landing-hero-art">
                     <img
                         src={dutPhotography.main.src}
@@ -117,30 +136,32 @@ export function HomePage() {
                     />
                     <div className="floating-note">
                         <span className="icon-tile">
-                            <Icon name="heart" />
+                            <Icon name="shield" size={22} />
                         </span>
                         <div>
-                            <strong>{tr('Mỗi đóng góp đều có ý nghĩa')}</strong>
-                            <p>{tr('Bắt đầu từ một việc nhỏ hôm nay.')}</p>
+                            <strong>{tr('Minh bạch từng hành động')}</strong>
+                            <p>{tr('Một nền tảng · Nhiều cách để cống hiến')}</p>
                         </div>
-                        <Icon name="spark" className="text-primary" />
                     </div>
                     <div className="photo-pill">
-                        <Icon name="leaf" size={16} />
+                        <Icon name="leaf" size={15} />
                         {tr('Tuổi trẻ Bách khoa · Sống có ích')}
                     </div>
                 </div>
             </section>
+
             <section aria-label={tr('Cách đóng góp')} className="contribution-grid">
                 {renderText(
                     ways.map((item) => (
                         <Card key={item.title} className="contribution-card">
                             <span className="icon-tile">
-                                <Icon name={item.icon} size={24} />
+                                <Icon name={item.icon} size={22} />
                             </span>
                             <div>
-                                <h2 className="font-semibold">{renderText(item.title)}</h2>
-                                <p className="mt-2 text-sm text-text-secondary">
+                                <h2 className="text-base font-bold text-text-primary">
+                                    {renderText(item.title)}
+                                </h2>
+                                <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
                                     {renderText(item.description)}
                                 </p>
                             </div>
@@ -148,6 +169,7 @@ export function HomePage() {
                     )),
                 )}
             </section>
+
             <section>
                 <div className="section-heading">
                     <div>
@@ -159,7 +181,7 @@ export function HomePage() {
                     </div>
                     <Link to="/campaigns" className="ui-button ui-button-secondary">
                         {tr('Xem tất cả')}
-                        <Icon name="arrow" size={17} />
+                        <Icon name="arrow" size={16} />
                     </Link>
                 </div>
                 {renderText(
@@ -194,7 +216,9 @@ export function HomePage() {
                     ),
                 )}
             </section>
+
             <ActivityGallery />
+
             <section className="community-banner">
                 <div className="community-banner-art">
                     <img
@@ -215,14 +239,15 @@ export function HomePage() {
                             'Dạy một buổi học, hỗ trợ một kỹ năng, cùng làm một dự án. Hãy tìm cách đóng góp phù hợp với bạn và để hành trình sinh viên trở nên ý nghĩa hơn.',
                         )}
                     </p>
-                    <Link to={user ? '/me/profile' : '/login'} className="button-link">
+                    <Link to={user ? '/me/profile' : '/login'} className="ui-button ui-button-primary">
                         {renderText(
                             user ? tr('Hoàn thiện hồ sơ của bạn') : tr('Đăng nhập để bắt đầu'),
                         )}
-                        <Icon name="arrow" size={17} />
+                        <Icon name="arrow" size={16} />
                     </Link>
                 </div>
             </section>
+
             <section>
                 <div className="section-heading">
                     <div>
@@ -234,7 +259,7 @@ export function HomePage() {
                     </div>
                     <Link to="/organizations" className="ui-button ui-button-secondary">
                         {tr('Khám phá')}
-                        <Icon name="arrow" size={17} />
+                        <Icon name="arrow" size={16} />
                     </Link>
                 </div>
                 {renderText(
@@ -260,9 +285,10 @@ export function HomePage() {
                     ),
                 )}
             </section>
+
             <section className="join-banner">
                 <div>
-                    <span className="eyebrow">{tr('BẮT ĐẦU TỪ HÔM NAY')}</span>
+                    <span className="eyebrow text-white/90">{tr('BẮT ĐẦU TỪ HÔM NAY')}</span>
                     <h2>{tr('Sẵn sàng viết tiếp câu chuyện của bạn?')}</h2>
                     <p>
                         {tr(
@@ -272,7 +298,7 @@ export function HomePage() {
                 </div>
                 <Link to={user ? '/campaigns' : '/login'} className="ui-button join-button">
                     {renderText(user ? tr('Tìm chiến dịch phù hợp') : tr('Đăng nhập'))}
-                    <Icon name="arrow" size={18} />
+                    <Icon name="arrow" size={17} />
                 </Link>
             </section>
         </div>

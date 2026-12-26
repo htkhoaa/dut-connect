@@ -7,6 +7,7 @@ import { date } from '../../coordination/components';
 import { meetingTypes } from '../../coordination/types';
 import { Card } from '../../../shared/components/Card';
 import { Badge } from '../../../shared/components/Badge';
+import { Icon } from '../../../shared/components/Icon';
 import { Pagination } from '../../../shared/components/Pagination';
 import { LoadingState } from '../../../shared/components/LoadingState';
 import { EmptyState } from '../../../shared/components/EmptyState';
@@ -48,7 +49,8 @@ export function MeetingsTab({ campaignId, canManage }: { campaignId: string; can
                         to={`/manage/campaigns/${campaignId}/meetings`}
                         className="ui-button ui-button-primary text-xs"
                     >
-                        + {tr('Tạo lịch họp mới')}
+                        <Icon name="plus" size={15} />
+                        <span>{tr('Tạo lịch họp mới')}</span>
                     </Link>
                 )}
             </div>
@@ -72,9 +74,12 @@ export function MeetingsTab({ campaignId, canManage }: { campaignId: string; can
                                         >
                                             {renderText(meetingTypes[m.meetingType])}
                                         </Badge>
-                                        <span>
-                                            📅 {renderText(date(m.startsAt))} –{' '}
-                                            {renderText(date(m.endsAt))}
+                                        <span className="inline-flex items-center gap-1.5 tabular-nums">
+                                            <Icon name="calendar" size={14} />
+                                            <span>
+                                                {renderText(date(m.startsAt))} –{' '}
+                                                {renderText(date(m.endsAt))}
+                                            </span>
                                         </span>
                                     </div>
                                 </div>
@@ -85,21 +90,23 @@ export function MeetingsTab({ campaignId, canManage }: { campaignId: string; can
                                         rel="noreferrer"
                                         className="ui-button ui-button-primary text-xs font-semibold"
                                     >
-                                        🔗 {tr('Tham gia cuộc họp')}
+                                        <Icon name="link" size={15} />
+                                        <span>{tr('Tham gia cuộc họp')}</span>
                                     </a>
                                 )}
                             </div>
 
                             {m.description && (
-                                <p className="whitespace-pre-wrap text-sm text-text-secondary leading-relaxed bg-surface-muted/50 p-3 rounded-xl">
+                                <p className="whitespace-pre-wrap text-sm text-text-secondary leading-relaxed bg-surface-muted/60 p-3 rounded-xl">
                                     {m.description}
                                 </p>
                             )}
 
                             {m.location && (
-                                <p className="text-xs text-text-secondary">
-                                    📍 <strong>{tr('Địa điểm: ')}</strong>
-                                    {m.location}
+                                <p className="flex items-center gap-1.5 text-xs text-text-secondary">
+                                    <Icon name="pin" size={14} className="text-primary" />
+                                    <strong>{tr('Địa điểm: ')}</strong>
+                                    <span>{m.location}</span>
                                 </p>
                             )}
 

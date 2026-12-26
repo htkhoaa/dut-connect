@@ -79,8 +79,15 @@ export function OrganizationListPage({ scope = 'public' }: { scope?: Organizatio
                     })}
                     className="filter-panel mb-6 flex flex-wrap gap-3"
                 >
-                    <div className="min-w-0 flex-1">
+                    <div className="relative min-w-0 flex-1">
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-text-secondary"
+                        >
+                            <Icon name="search" size={18} />
+                        </span>
                         <Input
+                            className="pl-11"
                             aria-label={tr('Tìm kiếm tổ chức')}
                             placeholder={tr('Tìm theo tên')}
                             maxLength={200}
@@ -130,7 +137,7 @@ export function OrganizationListPage({ scope = 'public' }: { scope?: Organizatio
                 />
             ) : (
                 <>
-                    <p className="mb-3 text-sm text-text-secondary">
+                    <p className="mb-3 text-sm font-medium text-text-secondary tabular-nums">
                         {renderText(list.data.totalElements)} {tr('tổ chức')}
                     </p>
                     {list.data.items.length === 0 ? (

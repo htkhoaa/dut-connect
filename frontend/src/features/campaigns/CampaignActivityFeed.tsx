@@ -34,14 +34,13 @@ export function CampaignActivityFeed({ campaignId }: { campaignId: string }) {
     const items = query.data ?? [];
 
     return (
-        <div className="rounded-2xl border border-border bg-white p-5 shadow-xs">
-            {/* Header with live pulse */}
-            <div className="flex items-center justify-between mb-4 border-b border-border/60 pb-3">
+        <div className="rounded-2xl border border-border bg-surface p-5 shadow-xs">
+            <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
                 <div className="flex items-center gap-2">
-                    <span className="relative flex h-2.5 w-2.5">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
-                    </span>
+                    <span
+                        aria-hidden="true"
+                        className="inline-flex h-2.5 w-2.5 rounded-full bg-success"
+                    />
                     <h3 className="text-sm font-bold text-text-primary">
                         {tr('Nhịp đập chiến dịch')}
                     </h3>
@@ -67,9 +66,9 @@ export function CampaignActivityFeed({ campaignId }: { campaignId: string }) {
                     {items.map((item) => (
                         <div key={item.id} className="pt-2.5 first:pt-0 flex items-start gap-3">
                             <span
-                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg mt-0.5 ${
+                                className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
                                     item.type === 'DONATION'
-                                        ? 'bg-rose-50 text-rose-600'
+                                        ? 'bg-accent-light text-accent'
                                         : 'bg-primary-light text-primary'
                                 }`}
                             >

@@ -5,6 +5,9 @@ import type { UserSummary } from '../../auth/types';
 import { errorMessage } from '../../../shared/api/errors';
 import { Button } from '../../../shared/components/Button';
 import { Badge } from '../../../shared/components/Badge';
+import { Icon } from '../../../shared/components/Icon';
+import { Input } from '../../../shared/components/Input';
+import { PageHeader } from '../../../shared/components/PageHeader';
 import { accountStatuses } from '../../auth/status';
 import { Table } from '../../../shared/components/Table';
 import { Pagination } from '../../../shared/components/Pagination';
@@ -25,22 +28,23 @@ export function UsersPage() {
     const users = useUsers(page, nameQuery, studentIdQuery);
     const change = useChangeStatus();
     return (
-        <>
-            <h1 className="mb-3 text-3xl font-semibold">{tr('Quản lý người dùng')}</h1>
-            <p className="mb-4 text-text-secondary">
-                {renderText(users.data?.totalElements ?? 0)} {tr('tài khoản')}
-            </p>
+        <div className="space-y-6">
+            <PageHeader
+                eyebrow={tr('QUẢN TRỊ HỆ THỐNG')}
+                title={tr('Quản lý người dùng')}
+                description={`${users.data?.totalElements ?? 0} ${tr('tài khoản')}`}
+            />
 
             {/* Filter by name and student ID */}
-            <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="filter-panel grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
                     <label
                         htmlFor="users-name"
-                        className="block text-xs font-semibold text-text-secondary mb-1"
+                        className="mb-1.5 block text-xs font-semibold text-text-secondary"
                     >
                         {tr('Tìm theo họ tên')}
                     </label>
-                    <input
+                    <Input
                         id="users-name"
                         type="text"
                         value={nameFilter}
@@ -49,17 +53,16 @@ export function UsersPage() {
                             setPage(0);
                         }}
                         placeholder={tr('Nhập họ và tên…')}
-                        className="w-full rounded-xl border border-border bg-white px-3.5 py-2 text-sm focus:border-primary focus:outline-none shadow-2xs"
                     />
                 </div>
                 <div>
                     <label
                         htmlFor="users-student-id"
-                        className="block text-xs font-semibold text-text-secondary mb-1"
+                        className="mb-1.5 block text-xs font-semibold text-text-secondary"
                     >
                         {tr('Tìm theo mã sinh viên')}
                     </label>
-                    <input
+                    <Input
                         id="users-student-id"
                         type="text"
                         value={studentIdFilter}
@@ -68,21 +71,22 @@ export function UsersPage() {
                             setPage(0);
                         }}
                         placeholder={tr('Nhập mã sinh viên…')}
-                        className="w-full rounded-xl border border-border bg-white px-3.5 py-2 text-sm focus:border-primary focus:outline-none shadow-2xs font-mono"
+                        className="font-mono"
                     />
                 </div>
                 {(nameFilter || studentIdFilter) && (
                     <div className="flex items-end">
                         <Button
                             variant="secondary"
-                            className="text-xs h-[38px] w-full sm:w-auto"
+                            className="w-full text-xs sm:w-auto"
                             onClick={() => {
                                 setNameFilter('');
                                 setStudentIdFilter('');
                                 setPage(0);
                             }}
                         >
-                            ✕ {tr('Xóa bộ lọc')}
+                            <Icon name="close" size={14} />
+                            <span>{tr('Xóa bộ lọc')}</span>
                         </Button>
                     </div>
                 )}
@@ -212,6 +216,6 @@ export function UsersPage() {
                     );
                 }}
             />
-        </>
+        </div>
     );
 }

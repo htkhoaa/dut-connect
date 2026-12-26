@@ -16,6 +16,7 @@ import { errorMessage } from '../../shared/api/errors';
 import { Card } from '../../shared/components/Card';
 import { Badge } from '../../shared/components/Badge';
 import { Button } from '../../shared/components/Button';
+import { Icon } from '../../shared/components/Icon';
 import { Textarea } from '../../shared/components/Textarea';
 import { FormField } from '../../shared/components/FormField';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
@@ -106,8 +107,11 @@ function ProposalDetail({ id }: { id: string }) {
                 )}
                 {galleryQuery.data && galleryQuery.data.length > 0 && (
                     <div className="mt-5 border-t border-border pt-4">
-                        <h3 className="text-sm font-bold text-text-primary mb-3">
-                            📸 {tr('Hình ảnh đề xuất đính kèm')} ({galleryQuery.data.length})
+                        <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-text-primary">
+                            <Icon name="image" size={16} className="text-primary" />
+                            <span>
+                                {tr('Hình ảnh đề xuất đính kèm')} ({galleryQuery.data.length})
+                            </span>
                         </h3>
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                             {galleryQuery.data.map((img) => (

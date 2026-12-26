@@ -11,6 +11,7 @@ import { Field, WorkspaceLinks, Roster, date, local, instant } from '../coordina
 import { errorMessage, apiError } from '../../shared/api/errors';
 import { Card } from '../../shared/components/Card';
 import { Button } from '../../shared/components/Button';
+import { Icon } from '../../shared/components/Icon';
 import { Input } from '../../shared/components/Input';
 import { Select } from '../../shared/components/Select';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
@@ -119,7 +120,8 @@ function Attendance({ c }: { c: string }) {
                                         disabled={qrLoading || !mutable}
                                         onClick={() => handleShowQr(s)}
                                     >
-                                        📱 {tr('Mã QR điểm danh')}
+                                        <Icon name="qrCode" size={15} />
+                                        <span>{tr('Mã QR điểm danh')}</span>
                                     </Button>
                                     {renderText(
                                         mutable && (
@@ -209,7 +211,8 @@ function Attendance({ c }: { c: string }) {
                                     link.click();
                                 }}
                             >
-                                💾 {tr('Tải mã QR')}
+                                <Icon name="download" size={15} />
+                                <span>{tr('Tải mã QR')}</span>
                             </Button>
                         </div>
                     </div>

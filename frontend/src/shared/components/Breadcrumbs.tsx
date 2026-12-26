@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { tr, useLanguage } from '../lib/i18n';
+import { Icon } from './Icon';
 
 type Crumb = { label: string; to?: string };
 const pages: Record<string, string> = {
@@ -113,8 +114,8 @@ export function Breadcrumbs() {
                     </Link>
                 </li>
                 {crumbs.map((c, i) => (
-                    <li key={i} className="flex items-center gap-2">
-                        <span aria-hidden="true">/</span>
+                    <li key={i} className="flex items-center gap-1.5">
+                        <Icon name="chevronRight" size={14} className="text-text-secondary/70" />
                         {c.to ? (
                             <Link className="hover:text-primary hover:underline" to={c.to}>
                                 {tr(c.label)}

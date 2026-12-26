@@ -44,7 +44,10 @@ export function CampaignCard({
                     {renderText(catalogLabel(c.categoryName))}
                 </p>
                 <h2>
-                    <Link to={path} className="hover:text-primary">
+                    <Link
+                        to={path}
+                        className="transition-colors hover:text-primary"
+                    >
                         {renderText(displayName(c.title))}
                     </Link>
                 </h2>
@@ -69,7 +72,7 @@ export function CampaignCard({
                     <span className="soft-tag">{renderText(modes[c.contributionMode])}</span>
                 </div>
                 <div className="mt-auto space-y-3 border-t border-border pt-4">
-                    <p className="flex items-center gap-2 text-xs text-text-secondary">
+                    <p className="flex items-center gap-2 text-xs text-text-secondary tabular-nums">
                         <Icon name="calendar" size={15} />
                         {renderText(
                             new Date(c.startDate + 'T00:00:00').toLocaleDateString(locale()),
@@ -81,8 +84,10 @@ export function CampaignCard({
                         c.targetVolunteerCount != null &&
                             c.contributionMode !== 'DONATION_ONLY' && (
                                 <p className="flex items-center gap-2 text-sm">
-                                    <Icon name="users" size={16} />
-                                    <strong>{renderText(c.targetVolunteerCount)}</strong>
+                                    <Icon name="users" size={16} className="text-text-secondary" />
+                                    <strong className="tabular-nums">
+                                        {renderText(c.targetVolunteerCount)}
+                                    </strong>
                                     <span className="text-text-secondary">
                                         {tr('vị trí tình nguyện')}
                                     </span>

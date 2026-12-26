@@ -56,11 +56,16 @@ export function OrganizationCard({ organization: o }: { organization: Organizati
                         {renderText(organizationStatuses[o.status].label)}
                     </Badge>
                 </div>
-                <p className="mb-2 mt-6 text-xs font-semibold text-primary">
+                <p className="mb-1.5 mt-4 text-xs font-semibold text-primary">
                     {renderText(catalogLabel(o.organizationTypeName))}
                 </p>
-                <h2 className="text-lg font-semibold leading-relaxed">
-                    <Link to={'/organizations/' + o.id}>{renderText(displayName(o.name))}</Link>
+                <h2 className="text-lg font-bold leading-snug">
+                    <Link
+                        to={'/organizations/' + o.id}
+                        className="transition-colors hover:text-primary"
+                    >
+                        {renderText(displayName(o.name))}
+                    </Link>
                 </h2>
                 {renderText(
                     isDemoName(o.name) && (

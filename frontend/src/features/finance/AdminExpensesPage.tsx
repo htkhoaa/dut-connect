@@ -10,6 +10,8 @@ import { ExpenseRejectionForm } from './ExpenseRejectionForm';
 import { Button } from '../../shared/components/Button';
 import { Card } from '../../shared/components/Card';
 import { Badge } from '../../shared/components/Badge';
+import { Icon } from '../../shared/components/Icon';
+import { PageHeader } from '../../shared/components/PageHeader';
 import { Select } from '../../shared/components/Select';
 import { Pagination } from '../../shared/components/Pagination';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
@@ -35,8 +37,21 @@ export function AdminExpensesPage() {
     };
     return (
         <div className="space-y-6">
-            <h1 className="text-3xl font-semibold">{tr('Duyệt chi phí')}</h1>
-            <div className="flex flex-wrap gap-3">
+            <PageHeader
+                eyebrow={tr('QUẢN TRỊ HỆ THỐNG')}
+                title={tr('Duyệt chi phí')}
+                actions={
+                    <Button
+                        variant="secondary"
+                        disabled={busy || list.isFetching}
+                        onClick={() => void list.refetch()}
+                    >
+                        <Icon name="refresh" size={16} />
+                        <span>{tr('Làm mới chi phí')}</span>
+                    </Button>
+                }
+            />
+            <div className="filter-panel flex flex-wrap items-center gap-3">
                 <Select
                     disabled={busy}
                     className="sm:max-w-xs"
@@ -58,9 +73,6 @@ export function AdminExpensesPage() {
                         )),
                     )}
                 </Select>
-                <Button disabled={busy || list.isFetching} onClick={() => void list.refetch()}>
-                    {tr('Làm mới chi phí')}
-                </Button>
             </div>
             {renderText(review.isError && <ErrorState message={errorMessage(review.error)} />)}
             {renderText(

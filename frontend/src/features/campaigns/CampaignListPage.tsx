@@ -110,12 +110,14 @@ export function CampaignListPage({ scope = 'public' }: { scope?: 'public' | 'min
                     })}
                 >
                     <div className="relative min-w-0 flex-1">
-                        <Icon
-                            name="search"
-                            className="pointer-events-none absolute left-3.5 top-3.5 text-text-secondary"
-                        />
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-text-secondary"
+                        >
+                            <Icon name="search" size={18} />
+                        </span>
                         <Input
-                            className="pl-11!"
+                            className="pl-11"
                             aria-label={tr('Tìm kiếm chiến dịch')}
                             placeholder={tr('Tên chiến dịch, hoạt động bạn quan tâm…')}
                             maxLength={200}
@@ -184,8 +186,14 @@ export function CampaignListPage({ scope = 'public' }: { scope?: 'public' | 'min
                 ),
             )}
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="status-tabs" aria-label={tr('Trạng thái chiến dịch')}>
+                <div
+                    className="status-tabs"
+                    role="group"
+                    aria-label={tr('Trạng thái chiến dịch')}
+                >
                     <button
+                        type="button"
+                        aria-pressed={filters.status === ''}
                         className={filters.status === '' ? 'is-active' : ''}
                         onClick={() => change('status', '')}
                     >
@@ -197,6 +205,8 @@ export function CampaignListPage({ scope = 'public' }: { scope?: 'public' | 'min
                             .map(([value, p]) => (
                                 <button
                                     key={value}
+                                    type="button"
+                                    aria-pressed={filters.status === value}
                                     className={filters.status === value ? 'is-active' : ''}
                                     onClick={() =>
                                         change('status', value as CampaignFilters['status'])
@@ -209,7 +219,7 @@ export function CampaignListPage({ scope = 'public' }: { scope?: 'public' | 'min
                 </div>
                 {renderText(
                     list.data && (
-                        <p className="text-xs text-text-secondary">
+                        <p className="text-xs font-medium text-text-secondary tabular-nums">
                             {renderText(list.data.totalElements)} {tr('chiến dịch')}
                         </p>
                     ),

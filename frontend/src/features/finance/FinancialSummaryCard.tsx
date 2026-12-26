@@ -4,6 +4,7 @@ import { useFinancialSummary } from './hooks';
 import { vnd } from '../campaigns/presentation';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { ErrorState } from '../../shared/components/ErrorState';
+import { Icon } from '../../shared/components/Icon';
 import { errorMessage } from '../../shared/api/errors';
 import { fundraisingPercent, formatPercent } from '../../shared/lib/fundraising';
 
@@ -36,13 +37,13 @@ export function FinancialSummaryCard({ campaignId }: { campaignId: string }) {
 
     if (query.isPending)
         return (
-            <div className="rounded-2xl border border-border bg-white p-6 shadow-xs">
+            <div className="rounded-2xl border border-border bg-surface p-6 shadow-xs">
                 <LoadingState />
             </div>
         );
     if (query.isError)
         return (
-            <div className="rounded-2xl border border-border bg-white p-6 shadow-xs">
+            <div className="rounded-2xl border border-border bg-surface p-6 shadow-xs">
                 <ErrorState
                     message={errorMessage(query.error)}
                     onRetry={() => void query.refetch()}
@@ -63,15 +64,15 @@ export function FinancialSummaryCard({ campaignId }: { campaignId: string }) {
     const barWidthPercent = percentRaw > 0 ? Math.max(1.5, Math.min(100, percentRaw)) : 0;
 
     return (
-        <div className="relative overflow-hidden rounded-3xl border border-primary-muted/60 bg-linear-to-br from-primary-light/40 via-white to-sky-50/50 p-6 sm:p-7 shadow-xs">
+        <div className="relative overflow-hidden rounded-2xl border border-primary-muted/70 bg-linear-to-br from-primary-light/60 via-surface to-surface p-6 sm:p-7 shadow-xs">
             {/* Top row */}
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                <div className="flex items-center gap-2.5">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white shadow-2xs font-bold text-sm">
-                        ₫
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white shadow-2xs">
+                        <Icon name="wallet" size={19} />
                     </span>
                     <div>
-                        <h2 className="text-base font-bold text-text-primary tracking-tight">
+                        <h2 className="text-base font-bold tracking-tight text-text-primary">
                             {tr('Tiếp sức gây quỹ chiến dịch')}
                         </h2>
                         <p className="text-xs text-text-secondary">
@@ -82,17 +83,18 @@ export function FinancialSummaryCard({ campaignId }: { campaignId: string }) {
             </div>
 
             {recentDonationNotice && (
-                <div className="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-emerald-300 bg-emerald-100/80 px-4 py-2 text-xs font-bold text-emerald-900 shadow-sm animate-fade-in">
+                <div
+                    role="status"
+                    className="ui-banner-enter mb-4 flex items-center justify-between gap-2 rounded-xl border border-success-border bg-success-light px-4 py-2.5 text-xs font-semibold text-success"
+                >
                     <div className="flex items-center gap-2">
-                        <span className="text-base">✓</span>
+                        <Icon name="checkCircle" size={16} />
                         <span>
                             {tr('Giao dịch mới vừa được ghi nhận:')}{' '}
-                            <span className="text-emerald-700 font-extrabold">
-                                {recentDonationNotice}
-                            </span>
+                            <span className="font-bold">{recentDonationNotice}</span>
                         </span>
                     </div>
-                    <span className="text-[10px] text-emerald-600 uppercase tracking-wider">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-success">
                         {tr('Realtime')}
                     </span>
                 </div>
@@ -100,18 +102,18 @@ export function FinancialSummaryCard({ campaignId }: { campaignId: string }) {
 
             {/* Raised Amount & Target Highlight */}
             <div className="my-5 flex flex-wrap items-baseline justify-between gap-3">
-                <div className="flex items-baseline gap-2">
-                    <span className="text-3xl sm:text-4xl font-extrabold text-primary tracking-tight">
+                <div className="flex flex-wrap items-baseline gap-2 tabular-nums">
+                    <span className="text-3xl font-extrabold tracking-tight text-primary sm:text-4xl">
                         {renderText(vnd(d.verifiedDonations))}
                     </span>
                     {goalNum > 0 && (
-                        <span className="text-base sm:text-lg font-medium text-text-secondary">
+                        <span className="text-base font-medium text-text-secondary sm:text-lg">
                             / {renderText(vnd(d.fundraisingGoal))}
                         </span>
                     )}
                 </div>
                 {goalNum > 0 && (
-                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+                    <span className="inline-flex items-center rounded-full border border-primary-muted bg-primary-light px-3 py-1 text-xs font-bold text-primary tabular-nums">
                         {percentDisplay} {tr('mục tiêu')}
                     </span>
                 )}
@@ -120,9 +122,17 @@ export function FinancialSummaryCard({ campaignId }: { campaignId: string }) {
             {/* Progress Bar */}
             {goalNum > 0 && (
                 <div className="mb-6">
-                    <div className="h-3 w-full overflow-hidden rounded-full bg-border/60">
+                    <div
+                        role="progressbar"
+                        aria-label={tr('Tiến độ gây quỹ')}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.round(barWidthPercent)}
+                        aria-valuetext={percentDisplay}
+                        className="h-3 w-full overflow-hidden rounded-full bg-muted"
+                    >
                         <div
-                            className="h-full rounded-full bg-linear-to-r from-primary to-sky-500 transition-all duration-700 ease-out"
+                            className="h-full rounded-full bg-linear-to-r from-primary to-secondary transition-all duration-700 ease-out"
                             style={{ width: `${barWidthPercent}%` }}
                         />
                     </div>
@@ -130,28 +140,28 @@ export function FinancialSummaryCard({ campaignId }: { campaignId: string }) {
             )}
 
             {/* Quick Stat Pill Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-border/50">
-                <div className="rounded-2xl bg-white/80 border border-border/60 p-3 shadow-2xs">
-                    <p className="text-[11px] font-semibold text-text-secondary">
+            <div className="grid grid-cols-2 gap-3 border-t border-border pt-4 sm:grid-cols-3">
+                <div className="rounded-xl border border-border bg-surface p-3.5 shadow-2xs">
+                    <p className="text-xs font-medium text-text-secondary">
                         {tr('Đã quyên góp')}
                     </p>
-                    <p className="text-base font-bold text-primary mt-0.5 truncate">
+                    <p className="mt-1 truncate text-base font-bold text-primary tabular-nums">
                         {renderText(vnd(d.verifiedDonations))}
                     </p>
                 </div>
-                <div className="rounded-2xl bg-white/80 border border-border/60 p-3 shadow-2xs">
-                    <p className="text-[11px] font-semibold text-text-secondary">
+                <div className="rounded-xl border border-border bg-surface p-3.5 shadow-2xs">
+                    <p className="text-xs font-medium text-text-secondary">
                         {tr('Mục tiêu chiến dịch')}
                     </p>
-                    <p className="text-base font-bold text-text-primary mt-0.5 truncate">
+                    <p className="mt-1 truncate text-base font-bold text-text-primary tabular-nums">
                         {renderText(vnd(d.fundraisingGoal))}
                     </p>
                 </div>
-                <div className="col-span-2 sm:col-span-1 rounded-2xl bg-white/80 border border-border/60 p-3 shadow-2xs">
-                    <p className="text-[11px] font-semibold text-text-secondary">
+                <div className="col-span-2 rounded-xl border border-border bg-surface p-3.5 shadow-2xs sm:col-span-1">
+                    <p className="text-xs font-medium text-text-secondary">
                         {tr('Lượt tiếp sức thành công')}
                     </p>
-                    <p className="text-base font-bold text-emerald-600 mt-0.5">
+                    <p className="mt-1 text-base font-bold text-success tabular-nums">
                         {renderText(d.successfulDonationCount)} {tr('lượt')}
                     </p>
                 </div>
