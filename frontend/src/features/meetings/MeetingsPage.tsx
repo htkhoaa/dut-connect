@@ -1,4 +1,4 @@
-import { useLanguage, tr, renderText } from '../../shared/lib/i18n';
+import { useLanguage, tr, renderText, locale } from '../../shared/lib/i18n';
 import type { MeetingInput } from '../coordination/types';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -11,11 +11,14 @@ import { Field, WorkspaceLinks, date, local, instant } from '../coordination/com
 import { meetingTypes, type Meeting } from '../coordination/types';
 import * as api from './api';
 import { errorMessage, apiError } from '../../shared/api/errors';
-import { Card } from '../../shared/components/Card';
+import { Badge } from '../../shared/components/Badge';
 import { Button } from '../../shared/components/Button';
+import { Icon } from '../../shared/components/Icon';
 import { Input } from '../../shared/components/Input';
 import { Textarea } from '../../shared/components/Textarea';
 import { Select } from '../../shared/components/Select';
+import { PageHeader } from '../../shared/components/PageHeader';
+import { Dialog } from '../../shared/components/Dialog';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import { Pagination } from '../../shared/components/Pagination';
 import { ErrorState } from '../../shared/components/ErrorState';
@@ -40,100 +43,172 @@ function Meetings({ c, student }: { c: string; student: boolean }) {
     const mutation = useCoordinationMutation((v: Meeting) => api.remove(v.id, v.version));
     const manager = !!campaign.data && (!!campaign.data.ownRole || user?.role === 'ADMIN');
     const mutable = manager && ['OPEN', 'ACTIVE'].includes(campaign.data?.status || '');
+
     return (
         <div className="space-y-6">
-            <h1 className="text-3xl font-semibold">{tr('Lịch họp')}</h1>
-            {renderText(!student && manager && <WorkspaceLinks id={c} />)}
-            <p>{renderText(campaign.data?.content.title)}</p>
-            {renderText(
-                mutable && <Button onClick={() => setEdit(true)}>{tr('Tạo lịch họp')}</Button>,
+            <PageHeader
+                eyebrow={student ? tr('ĐỘI TÌNH NGUYỆN') : tr('KHÔNG GIAN CHIẾN DỊCH')}
+                title={tr('Lịch họp')}
+                description={campaign.data?.content.title}
+                actions={
+                    mutable ? (
+                        <Button variant="primary" onClick={() => setEdit(true)}>
+                            <Icon name="plus" size={16} />
+                            <span>{tr('Tạo lịch họp')}</span>
+                        </Button>
+                    ) : undefined
+                }
+            />
+
+            {!student && manager && (
+                <WorkspaceLinks id={c} mode={campaign.data?.content.contributionMode} />
             )}
-            {renderText(
-                feedback && (
-                    <p role="status" className="text-success">
-                        {renderText(feedback)}
-                    </p>
-                ),
+
+            {feedback && (
+                <div
+                    role="status"
+                    className="flex items-center gap-2 rounded-xl border border-success-border bg-success-light px-4 py-3 text-sm font-semibold text-success"
+                >
+                    <Icon name="checkCircle" size={16} />
+                    <span>{renderText(feedback)}</span>
+                </div>
             )}
-            {renderText(
-                q.isPending ? (
-                    <LoadingState />
-                ) : q.isError ? (
-                    <ErrorState message={errorMessage(q.error)} />
-                ) : (
-                    <>
-                        {!q.data.items.length && <EmptyState message={tr('Chưa có lịch họp.')} />}
-                        {q.data.items.map((v) => (
-                            <Card key={v.id}>
-                                <h2 className="break-words text-xl font-semibold">
-                                    {renderText(v.title)}
-                                </h2>
-                                <p>
-                                    {renderText(meetingTypes[v.meetingType])} ·{' '}
-                                    {renderText(date(v.startsAt))} – {renderText(date(v.endsAt))}
-                                </p>
-                                <p className="whitespace-pre-wrap break-words">
-                                    {renderText(v.description)}
-                                </p>
-                                {renderText(
-                                    v.location && (
-                                        <p className="break-words">
-                                            {tr('Địa điểm:')}
-                                            {renderText(v.location)}
+
+            {mutation.isError && <ErrorState message={errorMessage(mutation.error)} />}
+
+            {q.isPending ? (
+                <LoadingState />
+            ) : q.isError ? (
+                <ErrorState message={errorMessage(q.error)} />
+            ) : !q.data.items.length ? (
+                <EmptyState message={tr('Chưa có lịch họp nào cho chiến dịch này.')} />
+            ) : (
+                <div className="space-y-4">
+                    {q.data.items.map((v) => {
+                        const start = new Date(v.startsAt);
+                        const isOnline = v.meetingType === 'ONLINE';
+                        return (
+                            <article
+                                key={v.id}
+                                className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 shadow-xs transition-shadow hover:shadow-md sm:flex-row"
+                            >
+                                {/* Date Badge */}
+                                <div className="flex shrink-0 items-center gap-3 sm:w-28 sm:flex-col sm:justify-center sm:rounded-2xl sm:border sm:border-primary-muted/60 sm:bg-primary-light/50 sm:p-3 sm:text-center">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                                        {start.toLocaleDateString(locale(), { month: 'short' })}
+                                    </span>
+                                    <span className="text-2xl font-extrabold leading-none text-text-primary tabular-nums sm:text-3xl">
+                                        {start.getDate()}
+                                    </span>
+                                    <span className="text-xs font-semibold text-text-secondary tabular-nums">
+                                        {start.toLocaleTimeString(locale(), {
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                        })}
+                                    </span>
+                                </div>
+
+                                <div className="min-w-0 flex-1 space-y-3">
+                                    <div className="flex flex-wrap items-start justify-between gap-2">
+                                        <h2 className="break-words text-lg font-bold text-text-primary">
+                                            {renderText(v.title)}
+                                        </h2>
+                                        <Badge tone={isOnline ? 'info' : 'success'}>
+                                            {renderText(meetingTypes[v.meetingType])}
+                                        </Badge>
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-text-secondary">
+                                        <span className="inline-flex items-center gap-1.5 tabular-nums">
+                                            <Icon name="clock" size={14} className="text-primary" />
+                                            <span>
+                                                {renderText(date(v.startsAt))} –{' '}
+                                                {renderText(date(v.endsAt))}
+                                            </span>
+                                        </span>
+                                        {v.location && (
+                                            <span className="inline-flex items-center gap-1.5">
+                                                <Icon name="pin" size={14} className="text-primary" />
+                                                <span className="break-words">
+                                                    {renderText(v.location)}
+                                                </span>
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    {v.description && (
+                                        <p className="whitespace-pre-wrap break-words rounded-xl bg-surface-muted/50 px-3.5 py-2.5 text-sm leading-relaxed text-text-secondary">
+                                            {renderText(v.description)}
                                         </p>
-                                    ),
-                                )}
-                                {renderText(
-                                    v.meetingUrl && (
-                                        <a
-                                            className="ui-button ui-button-primary"
-                                            href={v.meetingUrl}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                        >
-                                            {tr('Tham gia cuộc họp')}
-                                        </a>
-                                    ),
-                                )}
-                                {renderText(
-                                    mutable && (
-                                        <div className="mt-4 flex gap-3">
-                                            <Button onClick={() => setEdit(v)}>
-                                                {tr('Chỉnh sửa')}
-                                            </Button>
-                                            <Button onClick={() => setRemove(v)}>
-                                                {tr('Xóa')}
-                                            </Button>
+                                    )}
+
+                                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                                        <div>
+                                            {v.meetingUrl && (
+                                                <a
+                                                    className="ui-button ui-button-primary text-xs"
+                                                    href={v.meetingUrl}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                >
+                                                    <Icon name="externalLink" size={14} />
+                                                    <span>{tr('Tham gia cuộc họp')}</span>
+                                                </a>
+                                            )}
                                         </div>
-                                    ),
-                                )}
-                            </Card>
-                        ))}
-                        <Pagination {...q.data} onPageChange={setPage} />
-                    </>
-                ),
+                                        {mutable && (
+                                            <div className="flex items-center gap-2">
+                                                <Button
+                                                    variant="secondary"
+                                                    className="text-xs"
+                                                    onClick={() => setEdit(v)}
+                                                >
+                                                    <Icon name="edit" size={14} />
+                                                    <span>{tr('Chỉnh sửa')}</span>
+                                                </Button>
+                                                <Button
+                                                    variant="secondary"
+                                                    className="border-danger/30 text-xs text-danger hover:bg-danger-light"
+                                                    onClick={() => setRemove(v)}
+                                                >
+                                                    <Icon name="trash" size={14} />
+                                                    <span>{tr('Xóa')}</span>
+                                                </Button>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </article>
+                        );
+                    })}
+                    <Pagination {...q.data} onPageChange={setPage} />
+                </div>
             )}
-            {renderText(
-                edit && (
-                    <Card>
-                        <MeetingForm
-                            key={edit === true ? 'new' : edit.id}
-                            c={c}
-                            value={edit === true ? undefined : edit}
-                            onClose={() => setEdit(null)}
-                            onSaved={() => {
-                                setFeedback(tr('Đã lưu lịch họp.'));
-                                setEdit(null);
-                            }}
-                        />
-                    </Card>
-                ),
+
+            {edit && (
+                <Dialog
+                    open
+                    title={edit === true ? tr('Tạo lịch họp mới') : tr('Chỉnh sửa lịch họp')}
+                    onClose={() => setEdit(null)}
+                    className="max-w-xl max-h-[90vh] overflow-y-auto"
+                >
+                    <MeetingForm
+                        key={edit === true ? 'new' : edit.id}
+                        c={c}
+                        value={edit === true ? undefined : edit}
+                        onClose={() => setEdit(null)}
+                        onSaved={() => {
+                            setFeedback(tr('Đã lưu lịch họp.'));
+                            setEdit(null);
+                        }}
+                    />
+                </Dialog>
             )}
-            {renderText(mutation.isError && <ErrorState message={errorMessage(mutation.error)} />)}
+
             <ConfirmDialog
                 open={!!remove}
                 title={tr('Xóa lịch họp?')}
-                message={tr('Lịch họp này sẽ bị xóa.')}
+                message={tr('Lịch họp này sẽ bị xóa vĩnh viễn.')}
                 confirmLabel={tr('Xóa')}
                 busy={mutation.isPending}
                 onClose={() => setRemove(null)}
@@ -246,50 +321,44 @@ function MeetingForm({
     });
     return (
         <form noValidate onSubmit={submit} className="space-y-4">
-            <h2 className="text-xl font-semibold">
-                {renderText(value ? tr('Chỉnh sửa lịch họp') : tr('Tạo lịch họp'))}
-            </h2>
-            <Field label={tr('Tiêu đề')} error={f.formState.errors.title?.message}>
+            <Field label={tr('Tiêu đề *')} error={f.formState.errors.title?.message}>
                 <Input autoFocus maxLength={200} {...f.register('title')} />
-            </Field>
-            <Field label={tr('Mô tả')} error={f.formState.errors.description?.message}>
-                <Textarea maxLength={10000} {...f.register('description')} />
             </Field>
             <Field label={tr('Hình thức họp')}>
                 <Select {...f.register('meetingType')}>
                     {renderText(
-                        Object.entries(meetingTypes).map(([type, label]) => (
-                            <option key={type} value={type}>
+                        Object.entries(meetingTypes).map(([typeKey, label]) => (
+                            <option key={typeKey} value={typeKey}>
                                 {renderText(label)}
                             </option>
                         )),
                     )}
                 </Select>
             </Field>
-            {renderText(
-                (['startsAt', 'endsAt'] as const).map((k) => (
-                    <Field
-                        key={k}
-                        label={k === 'startsAt' ? tr('Bắt đầu') : tr('Kết thúc')}
-                        error={f.formState.errors[k]?.message}
-                    >
-                        <Input type="datetime-local" {...f.register(k)} />
-                    </Field>
-                )),
-            )}
+            <div className="grid gap-4 sm:grid-cols-2">
+                <Field label={tr('Bắt đầu *')} error={f.formState.errors.startsAt?.message}>
+                    <Input type="datetime-local" {...f.register('startsAt')} />
+                </Field>
+                <Field label={tr('Kết thúc *')} error={f.formState.errors.endsAt?.message}>
+                    <Input type="datetime-local" {...f.register('endsAt')} />
+                </Field>
+            </div>
             <Field label={tr('Địa điểm')} error={f.formState.errors.location?.message}>
-                <Input maxLength={300} {...f.register('location')} />
+                <Input maxLength={300} placeholder="VD: Phòng F102, ĐH Bách khoa" {...f.register('location')} />
             </Field>
             <Field label={tr('Liên kết cuộc họp')} error={f.formState.errors.meetingUrl?.message}>
-                <Input maxLength={1000} {...f.register('meetingUrl')} />
+                <Input maxLength={1000} placeholder="https://meet.google.com/..." {...f.register('meetingUrl')} />
             </Field>
-            {renderText(m.isError && <ErrorState message={errorMessage(m.error)} />)}
-            <div className="flex gap-3">
-                <Button type="submit" disabled={m.isPending}>
-                    {tr('Lưu lịch họp')}
+            <Field label={tr('Mô tả nội dung')} error={f.formState.errors.description?.message}>
+                <Textarea rows={3} maxLength={10000} {...f.register('description')} />
+            </Field>
+            {m.isError && <ErrorState message={errorMessage(m.error)} />}
+            <div className="flex justify-end gap-2.5 border-t border-border pt-3">
+                <Button type="button" variant="secondary" disabled={m.isPending} onClick={onClose}>
+                    {tr('Hủy')}
                 </Button>
-                <Button disabled={m.isPending} onClick={onClose}>
-                    {tr('Đóng')}
+                <Button type="submit" variant="primary" disabled={m.isPending}>
+                    {tr('Lưu lịch họp')}
                 </Button>
             </div>
         </form>

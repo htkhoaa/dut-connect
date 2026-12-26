@@ -53,6 +53,12 @@ public class Campaign {
     @Column(columnDefinition = "text")
     private String payoutNote;
 
+    @Column(name = "donation_qr_data", columnDefinition = "bytea")
+    private byte[] donationQrData;
+
+    @Column(name = "donation_qr_content_type", length = 100)
+    private String donationQrContentType;
+
     protected Campaign() {}
 
     public Campaign(Proposal proposal, String slug) {
@@ -65,6 +71,8 @@ public class Campaign {
         primaryContactUserId = proposal.proposerId();
         this.content = new CampaignContent(proposal.content().values());
         this.slug = slug;
+        this.donationQrData = proposal.donationQrData();
+        this.donationQrContentType = proposal.donationQrContentType();
         status = CampaignStatus.ACTIVE;
         createdAt = Instant.now();
         updatedAt = createdAt;
@@ -220,5 +228,29 @@ public class Campaign {
 
     public Instant updatedAt() {
         return updatedAt;
+    }
+
+    public byte[] donationQrData() {
+        return donationQrData;
+    }
+
+    public String donationQrContentType() {
+        return donationQrContentType;
+    }
+
+    public boolean hasDonationQr() {
+        return donationQrData != null && donationQrData.length > 0;
+    }
+
+    public void updateDonationQr(byte[] data, String contentType) {
+        if ("PAID_OUT".equals(payoutStatus)) {
+            throw new CampaignViolation(
+                "INVALID_STATE_TRANSITION",
+                "Payout was already confirmed"
+            );
+        }
+        this.donationQrData = data;
+        this.donationQrContentType = contentType;
+        touch();
     }
 }

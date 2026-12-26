@@ -10,13 +10,14 @@ import { useCoordinationQuery, useCoordinationMutation } from '../coordination/h
 import { Field, WorkspaceLinks, date } from '../coordination/components';
 import { completionStatuses, tracks } from '../coordination/types';
 import { errorMessage, apiError } from '../../shared/api/errors';
-import { Card } from '../../shared/components/Card';
 import { Button } from '../../shared/components/Button';
 import { Icon } from '../../shared/components/Icon';
 import { Input } from '../../shared/components/Input';
 import { Textarea } from '../../shared/components/Textarea';
 import { Select } from '../../shared/components/Select';
 import { Badge } from '../../shared/components/Badge';
+import { PageHeader } from '../../shared/components/PageHeader';
+import { Dialog } from '../../shared/components/Dialog';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import { Pagination } from '../../shared/components/Pagination';
 import { ErrorState } from '../../shared/components/ErrorState';
@@ -45,130 +46,164 @@ function Completions({ c }: { c: string }) {
         manager &&
         q.isSuccess &&
         ['OPEN', 'ACTIVE', 'COMPLETED'].includes(campaign.data?.status || '');
+
     return (
         <div className="space-y-6">
-            <h1 className="text-3xl font-semibold">{tr('Hoàn thành tình nguyện')}</h1>
-            {renderText(manager && <WorkspaceLinks id={c} />)}
-            <p>
-                {tr(
-                    'Điểm danh và hoàn thành là hai thông tin riêng. Số giờ chính thức cần được người quản lý xác minh.',
-                )}
-            </p>
-            {renderText(
-                feedback && (
-                    <p role="status" className="text-success">
-                        {renderText(feedback)}
-                    </p>
-                ),
+            <PageHeader
+                eyebrow={tr('KHÔNG GIAN CHIẾN DỊCH')}
+                title={tr('Xác minh hoàn thành')}
+                description={
+                    campaign.data?.content.title ||
+                    tr('Ghi nhận số giờ đóng góp chính thức và xuất chứng nhận cho tình nguyện viên.')
+                }
+            />
+
+            {manager && <WorkspaceLinks id={c} mode={campaign.data?.content.contributionMode} />}
+
+            {feedback && (
+                <div
+                    role="status"
+                    className="flex items-center gap-2 rounded-xl border border-success-border bg-success-light px-4 py-3 text-sm font-semibold text-success"
+                >
+                    <Icon name="checkCircle" size={16} />
+                    <span>{renderText(feedback)}</span>
+                </div>
             )}
-            {renderText(
-                q.isPending ? (
-                    <LoadingState />
-                ) : q.isError ? (
-                    <ErrorState message={errorMessage(q.error)} />
-                ) : (
-                    <>
-                        {!q.data.items.length && (
-                            <EmptyState message={tr('Chưa có tình nguyện viên được chấp nhận.')} />
-                        )}
+
+            {q.isPending ? (
+                <LoadingState />
+            ) : q.isError ? (
+                <ErrorState message={errorMessage(q.error)} />
+            ) : !q.data.items.length ? (
+                <EmptyState message={tr('Chưa có tình nguyện viên được chấp nhận.')} />
+            ) : (
+                <>
+                    <div className="grid gap-4 md:grid-cols-2">
                         {q.data.items.map((v) => (
-                            <Card key={v.userId}>
-                                <div className="flex flex-wrap justify-between gap-3">
-                                    <h2 className="break-words text-xl font-semibold">
-                                        {renderText(v.fullName)}
-                                    </h2>
-                                    <Badge tone={v.status === 'VERIFIED' ? 'success' : 'neutral'}>
-                                        {renderText(completionStatuses[v.status])}
-                                    </Badge>
-                                </div>
-                                <p className="break-words text-sm text-text-secondary">
-                                    {renderText(v.studentId)} ·{' '}
-                                    {renderText(tracks[v.assignedTrack])}
-                                </p>
-                                <p className="text-sm">
-                                    <span>{tr('Buổi có mặt: ')}</span>
-                                    <strong>
-                                        {renderText(v.presentSessions)} /{' '}
-                                        {renderText(v.totalSessions)}
-                                    </strong>
-                                </p>
-                                <p className="text-sm">
-                                    <span>
-                                        {renderText(
-                                            v.status === 'VERIFIED'
-                                                ? tr('Đã xác minh số giờ: ')
-                                                : tr('Đã ghi nhận số giờ: '),
-                                        )}
-                                    </span>
-                                    <strong>
-                                        {renderText(v.verifiedHours ?? tr('Chưa ghi nhận'))}
-                                    </strong>
-                                </p>
-                                {renderText(
-                                    v.note && (
-                                        <p className="whitespace-pre-wrap break-words text-xs text-text-secondary bg-surface-muted p-2 rounded-lg">
-                                            {renderText(v.note)}
-                                        </p>
-                                    ),
-                                )}
-                                {renderText(
-                                    v.verifiedAt && (
-                                        <p className="text-xs text-text-secondary">
-                                            {tr('Đã xác minh lúc: ')}
-                                            {renderText(date(v.verifiedAt))}
-                                        </p>
-                                    ),
-                                )}
-                                <div className="mt-3 flex flex-wrap gap-2">
-                                    {renderText(
-                                        mutable && v.status !== 'VERIFIED' && (
-                                            <Button onClick={() => setEdit(v)}>
-                                                {tr('Ghi nhận hoàn thành')}
-                                            </Button>
-                                        ),
-                                    )}
-                                    {v.status === 'VERIFIED' && (
-                                        <Button
-                                            variant="secondary"
-                                            onClick={() =>
-                                                exportVolunteerCertificate({
-                                                    fullName: v.fullName,
-                                                    studentId: v.studentId,
-                                                    campaignTitle:
-                                                        campaign.data?.content.title ||
-                                                        tr('Chiến dịch tình nguyện'),
-                                                    verifiedHours: v.verifiedHours || '0',
-                                                    verifiedAt: v.verifiedAt || undefined,
-                                                    organizerName: campaign.data?.organizerName,
-                                                })
+                            <article
+                                key={v.userId}
+                                className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 shadow-xs transition-shadow hover:shadow-md"
+                            >
+                                <div className="space-y-3">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-light text-sm font-extrabold text-primary">
+                                                {v.fullName.charAt(0).toUpperCase()}
+                                            </span>
+                                            <div className="min-w-0">
+                                                <h2 className="truncate text-base font-bold text-text-primary">
+                                                    {renderText(v.fullName)}
+                                                </h2>
+                                                <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-text-secondary">
+                                                    <span className="rounded-md bg-surface-muted px-2 py-0.5 font-mono font-semibold text-text-primary">
+                                                        {renderText(v.studentId)}
+                                                    </span>
+                                                    <span className="rounded-md bg-primary-light px-2 py-0.5 font-semibold text-primary">
+                                                        {renderText(tracks[v.assignedTrack])}
+                                                    </span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <Badge
+                                            tone={
+                                                v.status === 'VERIFIED'
+                                                    ? 'success'
+                                                    : v.status === 'COMPLETED'
+                                                      ? 'info'
+                                                      : 'neutral'
                                             }
                                         >
-                                            <Icon name="award" size={15} />
-                                            <span>{tr('Xuất chứng nhận PDF')}</span>
-                                        </Button>
+                                            {renderText(completionStatuses[v.status])}
+                                        </Badge>
+                                    </div>
+
+                                    <div className="flex items-center justify-between rounded-xl border border-border/80 bg-surface-muted/45 px-3.5 py-2.5 text-xs">
+                                        <span className="flex items-center gap-1.5 text-text-secondary">
+                                            <Icon name="clock" size={14} className="text-primary" />
+                                            <span>
+                                                {v.status === 'VERIFIED'
+                                                    ? tr('Số giờ đã xác minh')
+                                                    : tr('Số giờ ghi nhận')}
+                                            </span>
+                                        </span>
+                                        <strong className="text-sm font-extrabold text-primary tabular-nums">
+                                            {v.verifiedHours
+                                                ? `${v.verifiedHours} ${tr('giờ')}`
+                                                : tr('Chưa ghi nhận')}
+                                        </strong>
+                                    </div>
+
+                                    {v.note && (
+                                        <p className="whitespace-pre-wrap break-words rounded-xl bg-surface-muted/50 px-3 py-2 text-xs text-text-secondary">
+                                            {renderText(v.note)}
+                                        </p>
                                     )}
                                 </div>
-                            </Card>
+
+                                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3.5">
+                                    <span className="text-xs text-text-secondary">
+                                        {v.verifiedAt
+                                            ? `${tr('Xác minh lúc:')} ${date(v.verifiedAt)}`
+                                            : tr('Chờ xác minh hoàn thành')}
+                                    </span>
+                                    <div className="flex flex-wrap gap-2">
+                                        {mutable && v.status !== 'VERIFIED' && (
+                                            <Button
+                                                variant="primary"
+                                                className="text-xs"
+                                                onClick={() => setEdit(v)}
+                                            >
+                                                <Icon name="checkCircle" size={14} />
+                                                <span>{tr('Ghi nhận hoàn thành')}</span>
+                                            </Button>
+                                        )}
+                                        {v.status === 'VERIFIED' && (
+                                            <Button
+                                                variant="secondary"
+                                                className="text-xs"
+                                                onClick={() =>
+                                                    exportVolunteerCertificate({
+                                                        fullName: v.fullName,
+                                                        studentId: v.studentId,
+                                                        campaignTitle:
+                                                            campaign.data?.content.title ||
+                                                            tr('Chiến dịch tình nguyện'),
+                                                        verifiedHours: v.verifiedHours || '0',
+                                                        verifiedAt: v.verifiedAt || undefined,
+                                                        organizerName: campaign.data?.organizerName,
+                                                    })
+                                                }
+                                            >
+                                                <Icon name="award" size={14} />
+                                                <span>{tr('Xuất chứng nhận PDF')}</span>
+                                            </Button>
+                                        )}
+                                    </div>
+                                </div>
+                            </article>
                         ))}
-                        <Pagination {...q.data} onPageChange={setPage} />
-                    </>
-                ),
+                    </div>
+                    <Pagination {...q.data} onPageChange={setPage} />
+                </>
             )}
-            {renderText(
-                edit && (
-                    <Card>
-                        <CompletionForm
-                            key={edit.userId}
-                            c={c}
-                            value={edit}
-                            onClose={() => setEdit(null)}
-                            onSaved={() => {
-                                setEdit(null);
-                                setFeedback(tr('Đã lưu kết quả hoàn thành.'));
-                            }}
-                        />
-                    </Card>
-                ),
+
+            {edit && (
+                <Dialog
+                    open
+                    title={`${tr('Xác minh hoàn thành')} · ${edit.fullName}`}
+                    onClose={() => setEdit(null)}
+                >
+                    <CompletionForm
+                        key={edit.userId}
+                        c={c}
+                        value={edit}
+                        onClose={() => setEdit(null)}
+                        onSaved={() => {
+                            setEdit(null);
+                            setFeedback(tr('Đã lưu kết quả hoàn thành.'));
+                        }}
+                    />
+                </Dialog>
             )}
         </div>
     );
@@ -241,10 +276,6 @@ function CompletionForm({
                 });
             })}
         >
-            <h2 className="text-xl font-semibold">
-                {tr('Hoàn thành của')}
-                {renderText(value.fullName)}
-            </h2>
             <Field label={tr('Trạng thái hoàn thành')}>
                 <Select autoFocus {...f.register('status')}>
                     {renderText(
@@ -258,19 +289,19 @@ function CompletionForm({
                     )}
                 </Select>
             </Field>
-            <Field label={tr('Số giờ')} error={f.formState.errors.verifiedHours?.message}>
-                <Input inputMode="decimal" {...f.register('verifiedHours')} />
+            <Field label={tr('Số giờ đóng góp')} error={f.formState.errors.verifiedHours?.message}>
+                <Input inputMode="decimal" placeholder="VD: 12.5" {...f.register('verifiedHours')} />
             </Field>
             <Field label={tr('Ghi chú')} error={f.formState.errors.note?.message}>
-                <Textarea maxLength={1000} {...f.register('note')} />
+                <Textarea rows={3} maxLength={1000} {...f.register('note')} />
             </Field>
-            {renderText(m.isError && <ErrorState message={errorMessage(m.error)} />)}
-            <div className="flex gap-3">
-                <Button type="submit" disabled={m.isPending}>
-                    {tr('Lưu hoàn thành')}
+            {m.isError && <ErrorState message={errorMessage(m.error)} />}
+            <div className="flex justify-end gap-2.5 border-t border-border pt-3">
+                <Button type="button" variant="secondary" disabled={m.isPending} onClick={onClose}>
+                    {tr('Hủy')}
                 </Button>
-                <Button disabled={m.isPending} onClick={onClose}>
-                    {tr('Đóng')}
+                <Button type="submit" variant="primary" disabled={m.isPending}>
+                    {tr('Lưu hoàn thành')}
                 </Button>
             </div>
             <ConfirmDialog
@@ -282,9 +313,7 @@ function CompletionForm({
                 }
                 message={
                     confirm?.status === 'VERIFIED'
-                        ? tr(
-                              'Ghi nhận số giờ chính thức và là quyết định cuối cùng. Điểm danh không tự xác minh hoàn thành.',
-                          )
+                        ? tr('Ghi nhận số giờ chính thức và là quyết định cuối cùng.')
                         : tr('Ghi nhận hoàn thành, chưa xác minh kết quả chính thức.')
                 }
                 busy={m.isPending}

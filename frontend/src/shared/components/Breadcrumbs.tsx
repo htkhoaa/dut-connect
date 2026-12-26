@@ -29,14 +29,12 @@ const pages: Record<string, string> = {
     '/login': 'Đăng nhập',
     '/login-admin': 'Đăng nhập quản trị',
     '/payment/result': 'Kết quả thanh toán',
-    '/attendance/checkin': 'Điểm danh',
 };
 const campaignSections: Record<string, string> = {
     applications: 'Đăng ký tình nguyện',
     team: 'Đội tình nguyện',
     tasks: 'Nhiệm vụ',
     meetings: 'Lịch họp',
-    attendance: 'Điểm danh',
     completions: 'Xác minh hoàn thành',
     finance: 'Tài chính',
     reports: 'Báo cáo',

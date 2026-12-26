@@ -15,9 +15,6 @@ const AuthPage = lazy(() =>
 const SettingsPage = lazy(() =>
     import('../../features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })),
 );
-const QrCheckinPage = lazy(() =>
-    import('../../features/attendance/QrCheckinPage').then((m) => ({ default: m.QrCheckinPage })),
-);
 const AdminPayoutPage = lazy(() =>
     import('../../features/admin/payouts/AdminPayoutPage').then((m) => ({
         default: m.AdminPayoutPage,
@@ -91,9 +88,6 @@ const MeetingsPage = lazy(() =>
 const TasksPage = lazy(() =>
     import('../../features/tasks/TasksPage').then((m) => ({ default: m.TasksPage })),
 );
-const AttendancePage = lazy(() =>
-    import('../../features/attendance/AttendancePage').then((m) => ({ default: m.AttendancePage })),
-);
 const CompletionPage = lazy(() =>
     import('../../features/volunteers/CompletionPage').then((m) => ({ default: m.CompletionPage })),
 );
@@ -138,7 +132,6 @@ export const router = createBrowserRouter([
             { path: '/campaigns/:id', element: <CampaignDetailPage /> },
             { path: '/organizations', element: <OrganizationListPage /> },
             { path: '/organizations/:id', element: <OrganizationDetailPage /> },
-            { path: '/attendance/checkin', element: <QrCheckinPage /> },
             {
                 element: <RouteGuard />,
                 children: [
@@ -158,10 +151,6 @@ export const router = createBrowserRouter([
                     },
                     { path: '/manage/campaigns/:campaignId/tasks', element: <TasksPage /> },
                     { path: '/manage/campaigns/:campaignId/meetings', element: <MeetingsPage /> },
-                    {
-                        path: '/manage/campaigns/:campaignId/attendance',
-                        element: <AttendancePage />,
-                    },
                     {
                         path: '/manage/campaigns/:campaignId/completions',
                         element: <CompletionPage />,

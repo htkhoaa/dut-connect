@@ -70,7 +70,6 @@ export function CampaignDashboard({
             [tr('Nhiệm vụ đang thực hiện'), query.data.operations.tasks.IN_PROGRESS],
             [tr('Nhiệm vụ đã làm xong'), query.data.operations.tasks.DONE],
             [tr('Nhiệm vụ đã xác minh'), query.data.operations.tasks.VERIFIED],
-            [tr('Buổi điểm danh'), query.data.operations.attendanceSessionCount],
             [tr('Hoàn thành đã xác minh'), query.data.operations.verifiedCompletionCount],
             [tr('Số giờ đã xác minh'), query.data.operations.verifiedVolunteerHours],
         ];
@@ -125,19 +124,14 @@ export function CampaignDashboard({
                                 </Button>
                             )}
                         </>
-                    ) : hasManageAccess && currentVersion !== undefined ? (
-                        <Button
-                            variant="danger"
-                            onClick={() => setConfirmEndOpen(true)}
-                            disabled={transitionMutation.isPending}
-                            className="font-semibold"
-                        >
-                            <Icon name="flag" size={16} />
-                            <span>{tr('Kết thúc chiến dịch')}</span>
-                        </Button>
                     ) : null}
-                    <Button disabled={query.isFetching} onClick={() => void query.refetch()}>
-                        {tr('Làm mới tổng quan')}
+                    <Button
+                        variant="secondary"
+                        disabled={query.isFetching}
+                        onClick={() => void query.refetch()}
+                    >
+                        <Icon name="refresh" size={15} />
+                        <span>{tr('Làm mới tổng quan')}</span>
                     </Button>
                 </div>
             </div>

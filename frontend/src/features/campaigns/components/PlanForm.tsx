@@ -1,8 +1,8 @@
 import { PlanReview } from './PlanReview';
 import type { PendingPlanImage } from './planTypes';
 import { defaults, payload } from '../planValues';
-import { vietnameseBanks } from '../banks';
 import { PlanImages } from './PlanImages';
+import { ApiImage } from '../../../shared/components/ApiImage';
 import { useLanguage, tr, renderText } from '../../../shared/lib/i18n';
 import { catalogLabel } from '../../../shared/lib/catalogLabels';
 import { useEffect, useState, useRef } from 'react';
@@ -37,6 +37,7 @@ export function PlanForm({
     organizationName,
     modeLocked = false,
     proposalStatus,
+    hasExistingDonationQr = false,
 }: {
     kind?: 'proposal' | 'campaign';
     id?: string;
@@ -46,6 +47,7 @@ export function PlanForm({
     organizationName?: string;
     modeLocked?: boolean;
     proposalStatus?: ProposalStatus;
+    hasExistingDonationQr?: boolean;
 }) {
     useLanguage();
     const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
@@ -83,12 +85,70 @@ export function PlanForm({
     const [savingDraft, setSavingDraft] = useState(false);
     const [pendingImages, setPendingImages] = useState<PendingPlanImage[]>([]);
     const [uploadingImages, setUploadingImages] = useState(false);
+    const [qrFile, setQrFile] = useState<File | null>(null);
+    const [qrPreviewUrl, setQrPreviewUrl] = useState<string | null>(null);
+    const [hasUploadedQr, setHasUploadedQr] = useState(hasExistingDonationQr);
+    const [qrError, setQrError] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const qrInputRef = useRef<HTMLInputElement>(null);
     const navigate = useNavigate();
     const mutation = kind === 'proposal' ? proposal : campaign;
     const mode = form.watch('contributionMode');
     const organizer = form.watch('organizerType');
-    const selectedBank = form.watch('donationBankName');
+
+    useEffect(() => {
+        setHasUploadedQr(hasExistingDonationQr);
+    }, [hasExistingDonationQr]);
+
+    useEffect(() => {
+        return () => {
+            if (qrPreviewUrl) URL.revokeObjectURL(qrPreviewUrl);
+        };
+    }, [qrPreviewUrl]);
+
+    const handleQrSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const selected = e.target.files?.[0];
+        if (!selected) return;
+        if (!['image/png', 'image/jpeg'].includes(selected.type) || selected.size > 5 * 1024 * 1024) {
+            setQrError(tr('Chọn ảnh mã QR định dạng PNG hoặc JPEG không quá 5 MB.'));
+            if (qrInputRef.current) qrInputRef.current.value = '';
+            return;
+        }
+        if (qrPreviewUrl) URL.revokeObjectURL(qrPreviewUrl);
+        setQrFile(selected);
+        setQrPreviewUrl(URL.createObjectURL(selected));
+        setQrError(null);
+        if (qrInputRef.current) qrInputRef.current.value = '';
+    };
+
+    const uploadDonationQrFile = async (targetId: string): Promise<number | undefined> => {
+        if (!qrFile) return undefined;
+        setUploadingImages(true);
+        try {
+            const endpoint =
+                kind === 'campaign'
+                    ? `/campaigns/${targetId}/donation-qr`
+                    : `/proposals/${targetId}/donation-qr`;
+            const formData = new FormData();
+            formData.append('file', qrFile);
+            const res = await apiClient.post<{ version?: number } | undefined>(endpoint, formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            });
+            setHasUploadedQr(true);
+            setQrFile(null);
+            void qc.invalidateQueries({ queryKey: ['proposals'] });
+            void qc.invalidateQueries({ queryKey: ['proposal', targetId] });
+            void qc.invalidateQueries({ queryKey: ['campaign', targetId] });
+            return res.data?.version;
+        } catch (e) {
+            const msg = errorMessage(e);
+            setQrError(msg);
+            form.setError('root', { message: msg });
+            throw e;
+        } finally {
+            setUploadingImages(false);
+        }
+    };
 
     // Fetch existing gallery images for proposal or campaign if id exists
     const galleryQuery = useQuery({
@@ -219,11 +279,15 @@ export function PlanForm({
                 });
                 const targetId = savedId || result.id;
                 setSavedId(targetId);
-                setVersion(result.version);
+                let nextVersion = result.version;
+                if (qrFile) {
+                    const updatedVersion = await uploadDonationQrFile(targetId);
+                    if (updatedVersion !== undefined) nextVersion = updatedVersion;
+                }
                 if (pendingImages.length > 0) {
                     await uploadPendingFiles(targetId);
                 }
-                setVersion(result.version);
+                setVersion(nextVersion);
                 setDraftMessage(
                     tr(
                         storedLocally
@@ -286,34 +350,50 @@ export function PlanForm({
             }
             return;
         }
+        if (
+            parsed.data.contributionMode !== 'VOLUNTEER_ONLY' &&
+            !qrFile &&
+            !hasUploadedQr
+        ) {
+            setQrError(tr('Vui lòng tải lên ảnh mã QR nhận giải ngân.'));
+            if (wizard) setStep(1);
+            return;
+        }
         try {
+            const needsQrUploadBeforeSubmit =
+                kind === 'proposal' &&
+                !savedId &&
+                parsed.data.contributionMode !== 'VOLUNTEER_ONLY';
             let result = await mutation.mutateAsync({
                 content: payload(parsed.data, content),
                 version,
-                asDraft: false,
+                asDraft: needsQrUploadBeforeSubmit ? true : false,
             });
             const targetId = savedId || result.id;
             setSavedId(targetId);
-            setVersion(result.version);
+            let nextVersion = result.version;
+            if (qrFile) {
+                const updatedVersion = await uploadDonationQrFile(targetId);
+                if (updatedVersion !== undefined) nextVersion = updatedVersion;
+            }
             if (pendingImages.length > 0) {
                 await uploadPendingFiles(targetId);
             }
             if (
                 kind === 'proposal' &&
-                !id &&
-                savedId &&
                 'status' in result &&
                 result.status === 'DRAFT'
             ) {
                 result = await submitDraftProposal.mutateAsync({
                     id: targetId,
-                    version: result.version,
+                    version: nextVersion,
                 });
+                nextVersion = result.version;
             }
             localStorage.removeItem(draftStorageKey);
             setDraftRestored(false);
             form.reset(defaults(result.content));
-            setVersion(result.version);
+            setVersion(nextVersion);
             if (!id) navigate('/proposals/' + result.id);
         } catch (error) {
             form.setError('root', { message: errorMessage(error) });
@@ -390,9 +470,6 @@ export function PlanForm({
                 'targetLogisticsCount',
                 'volunteerRequirements',
                 'fundraisingGoal',
-                'donationBankName',
-                'donationAccountNumber',
-                'donationAccountHolder',
             ],
             [],
         ];
@@ -403,10 +480,20 @@ export function PlanForm({
                   groups[step]?.includes(issue.path[0] as keyof FormValues),
               );
         form.clearErrors();
+        setQrError(null);
         for (const issue of issues)
             form.setError(issue.path[0] as keyof FormValues, { message: tr(issue.message) });
         if (issues.length) {
             form.setFocus(issues[0].path[0] as keyof FormValues);
+            return;
+        }
+        if (
+            step === 1 &&
+            form.getValues('contributionMode') !== 'VOLUNTEER_ONLY' &&
+            !qrFile &&
+            !hasUploadedQr
+        ) {
+            setQrError(tr('Vui lòng tải lên ảnh mã QR nhận giải ngân.'));
             return;
         }
         setStep(Math.min(step + 1, 3));
@@ -724,82 +811,98 @@ export function PlanForm({
                                 </div>
 
                                 <div className="min-w-0 space-y-4 rounded-xl border border-border bg-white p-4 sm:p-5">
-                                    <div className="space-y-1">
-                                        <h4 className="text-sm font-bold text-text-primary">
-                                            {tr('Tài khoản nhận giải ngân')}
-                                        </h4>
-                                        <p className="text-xs leading-relaxed text-text-secondary">
-                                            {tr(
-                                                'Thông tin dùng để đối soát và giải ngân, không hiển thị công khai trên trang chiến dịch.',
-                                            )}
-                                        </p>
-                                    </div>
-                                    <FormField
-                                        id="plan-donationBankName"
-                                        label={tr('Ngân hàng *')}
-                                        error={form.formState.errors.donationBankName?.message}
-                                    >
-                                        <Select
-                                            id="plan-donationBankName"
-                                            {...form.register('donationBankName')}
-                                        >
-                                            <option value="">
-                                                {tr('Chọn ngân hàng nhận giải ngân')}
-                                            </option>
-                                            {selectedBank &&
-                                                !vietnameseBanks.includes(selectedBank) && (
-                                                    <option value={selectedBank}>
-                                                        {selectedBank}
-                                                    </option>
+                                    <div className="flex flex-wrap items-start justify-between gap-3">
+                                        <div className="space-y-1">
+                                            <h4 className="flex items-center gap-2 text-sm font-bold text-text-primary">
+                                                <Icon name="qrCode" size={16} className="text-primary" />
+                                                <span>{tr('Mã QR nhận giải ngân *')}</span>
+                                            </h4>
+                                            <p className="text-xs leading-relaxed text-text-secondary">
+                                                {tr(
+                                                    'Tải lên ảnh mã VietQR / QR ngân hàng của bạn để Quản trị viên quét chuyển khoản giải ngân khi chiến dịch hoàn thành. Ảnh này chỉ hiển thị cho bạn và Quản trị viên.',
                                                 )}
-                                            {vietnameseBanks.map((bank) => (
-                                                <option key={bank} value={bank}>
-                                                    {bank}
-                                                </option>
-                                            ))}
-                                        </Select>
-                                    </FormField>
-                                    <div className="grid min-w-0 gap-4 md:grid-cols-2">
-                                        <FormField
-                                            id="plan-donationAccountNumber"
-                                            label={tr('Số tài khoản *')}
-                                            error={
-                                                form.formState.errors.donationAccountNumber?.message
-                                            }
+                                            </p>
+                                        </div>
+                                        <input
+                                            ref={qrInputRef}
+                                            type="file"
+                                            accept="image/png,image/jpeg"
+                                            className="hidden"
+                                            onChange={handleQrSelected}
+                                        />
+                                        <Button
+                                            type="button"
+                                            variant={qrPreviewUrl || hasUploadedQr ? 'secondary' : 'primary'}
+                                            className="text-xs"
+                                            onClick={() => qrInputRef.current?.click()}
                                         >
-                                            <Input
-                                                id="plan-donationAccountNumber"
-                                                type="text"
-                                                placeholder={tr('Nhập số tài khoản ngân hàng')}
-                                                maxLength={64}
-                                                autoComplete="off"
-                                                spellCheck={false}
-                                                {...form.register('donationAccountNumber')}
-                                            />
-                                        </FormField>
-                                        <FormField
-                                            id="plan-donationAccountHolder"
-                                            label={tr('Chủ tài khoản *')}
-                                            error={
-                                                form.formState.errors.donationAccountHolder?.message
-                                            }
-                                        >
-                                            <Input
-                                                id="plan-donationAccountHolder"
-                                                type="text"
-                                                placeholder="NGUYEN VAN A"
-                                                maxLength={200}
-                                                autoComplete="off"
-                                                spellCheck={false}
-                                                {...form.register('donationAccountHolder')}
-                                            />
-                                        </FormField>
+                                            <Icon name="upload" size={14} />
+                                            <span>
+                                                {qrPreviewUrl || hasUploadedQr
+                                                    ? tr('Thay ảnh mã QR')
+                                                    : tr('Tải ảnh mã QR')}
+                                            </span>
+                                        </Button>
                                     </div>
-                                    <p className="text-xs leading-relaxed text-text-secondary">
-                                        {tr(
-                                            'Kiểm tra số tài khoản và nhập tên chủ tài khoản đúng như thông tin tại ngân hàng.',
-                                        )}
-                                    </p>
+
+                                    {qrPreviewUrl ? (
+                                        <div className="flex flex-wrap items-center gap-4 rounded-xl border border-primary-muted bg-primary-light/30 p-3">
+                                            <img
+                                                src={qrPreviewUrl}
+                                                alt={tr('Mã QR nhận giải ngân')}
+                                                className="h-36 w-36 rounded-xl border border-border bg-white object-contain p-1.5 shadow-2xs"
+                                            />
+                                            <div className="min-w-0 flex-1 space-y-1">
+                                                <p className="text-xs font-semibold text-success flex items-center gap-1.5">
+                                                    <Icon name="checkCircle" size={14} />
+                                                    <span>{tr('Đã chọn ảnh mã QR nhận giải ngân')}</span>
+                                                </p>
+                                                {qrFile && (
+                                                    <p className="truncate text-xs text-text-secondary">
+                                                        {qrFile.name}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ) : hasUploadedQr && savedId ? (
+                                        <div className="flex flex-wrap items-center gap-4 rounded-xl border border-success-border bg-success-light/40 p-3">
+                                            <ApiImage
+                                                src={
+                                                    kind === 'campaign'
+                                                        ? `/api/v1/campaigns/${savedId}/donation-qr`
+                                                        : `/api/v1/proposals/${savedId}/donation-qr`
+                                                }
+                                                alt={tr('Mã QR nhận giải ngân')}
+                                                className="h-36 w-36 rounded-xl border border-border bg-white object-contain p-1.5 shadow-2xs"
+                                            />
+                                            <p className="text-xs font-semibold text-success flex items-center gap-1.5">
+                                                <Icon name="checkCircle" size={14} />
+                                                <span>{tr('Đã tải lên mã QR nhận giải ngân')}</span>
+                                            </p>
+                                        </div>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={() => qrInputRef.current?.click()}
+                                            className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-surface-muted/40 px-4 py-7 text-center transition-colors hover:border-primary/50 hover:bg-primary-light/30"
+                                        >
+                                            <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary-light text-primary">
+                                                <Icon name="qrCode" size={22} />
+                                            </span>
+                                            <span className="text-sm font-semibold text-text-primary">
+                                                {tr('Nhấn để chọn ảnh mã QR ngân hàng của bạn')}
+                                            </span>
+                                            <span className="text-xs text-text-secondary">
+                                                {tr('Hỗ trợ PNG hoặc JPEG · Tối đa 5 MB')}
+                                            </span>
+                                        </button>
+                                    )}
+
+                                    {qrError && (
+                                        <p role="alert" className="text-xs font-semibold text-danger">
+                                            {qrError}
+                                        </p>
+                                    )}
                                 </div>
                             </section>
                         ),
@@ -821,6 +924,8 @@ export function PlanForm({
                         categories={categories.data}
                         organizations={organizations.data}
                         pendingImages={pendingImages}
+                        qrPreviewUrl={qrPreviewUrl}
+                        hasUploadedQr={hasUploadedQr}
                         onEditDetails={() => setStep(0)}
                         onEditResources={() => setStep(1)}
                     />

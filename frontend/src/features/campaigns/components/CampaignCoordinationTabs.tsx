@@ -2,4 +2,3 @@
 export { VolunteerTeamTab } from './VolunteerTeamTab';
 export { MeetingsTab } from './MeetingsTab';
 export { TasksTab } from './TasksTab';
-export { AttendanceTab } from './AttendanceTab';

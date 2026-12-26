@@ -5,7 +5,7 @@ export const adminItems: AdminItem[] = [
     { to: '/admin', label: 'Tổng quan', icon: 'grid' },
     { to: '/admin/proposals', label: 'Duyệt đề xuất', icon: 'file' },
     { to: '/admin/organizations', label: 'Xác minh tổ chức', icon: 'shield' },
-    { to: '/admin/payouts', label: 'Giải ngân quyên góp', icon: 'heart' },
+    { to: '/admin/payouts', label: 'Giải ngân quyên góp', icon: 'wallet' },
     { to: '/admin/users', label: 'Người dùng', icon: 'users' },
-    { to: '/admin/categories', label: 'Danh mục', icon: 'grid' },
+    { to: '/admin/categories', label: 'Danh mục', icon: 'folder' },
 ];

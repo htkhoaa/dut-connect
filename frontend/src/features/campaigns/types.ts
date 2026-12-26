@@ -75,6 +75,7 @@ export interface CampaignDetail {
     canManage: boolean;
     canAssignManagers: boolean;
     skills: SkillRequirement[];
+    hasDonationQr?: boolean;
 }
 export interface ProposalSummary {
     id: string;
@@ -100,6 +101,7 @@ export interface ProposalDetail {
     version: number;
     campaignId: string | null;
     canEdit: boolean;
+    hasDonationQr?: boolean;
 }
 export interface SkillRequirement {
     skillId: string;

@@ -1,34 +1,90 @@
 import { useLanguage, tr, renderText, locale } from '../../shared/lib/i18n';
-import { Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useApplications } from '../volunteers/hooks';
+import type { ContributionMode } from '../campaigns/types';
+import { Icon, type IconName } from '../../shared/components/Icon';
 import { Pagination } from '../../shared/components/Pagination';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { errorMessage } from '../../shared/api/errors';
 
-export function WorkspaceLinks({ id }: { id: string }) {
+const workspaceTabs: {
+    suffix: string;
+    label: string;
+    icon: IconName;
+    end?: boolean;
+    modes?: ContributionMode[];
+}[] = [
+    { suffix: '', label: 'Tổng quan', icon: 'grid', end: true },
+    {
+        suffix: '/applications',
+        label: 'Đăng ký',
+        icon: 'heart',
+        modes: ['VOLUNTEER_ONLY', 'HYBRID'],
+    },
+    {
+        suffix: '/team',
+        label: 'Đội tình nguyện',
+        icon: 'users',
+        modes: ['VOLUNTEER_ONLY', 'HYBRID'],
+    },
+    {
+        suffix: '/meetings',
+        label: 'Lịch họp',
+        icon: 'calendar',
+        modes: ['VOLUNTEER_ONLY', 'HYBRID'],
+    },
+    {
+        suffix: '/tasks',
+        label: 'Nhiệm vụ',
+        icon: 'check',
+        modes: ['VOLUNTEER_ONLY', 'HYBRID'],
+    },
+    {
+        suffix: '/completions',
+        label: 'Hoàn thành',
+        icon: 'award',
+        modes: ['VOLUNTEER_ONLY', 'HYBRID'],
+    },
+    {
+        suffix: '/finance',
+        label: 'Tài chính',
+        icon: 'wallet',
+        modes: ['DONATION_ONLY', 'HYBRID'],
+    },
+    { suffix: '/reports', label: 'Báo cáo', icon: 'file' },
+];
+
+export function WorkspaceLinks({ id, mode }: { id: string; mode?: ContributionMode }) {
     useLanguage();
+    const visible = mode
+        ? workspaceTabs.filter((tab) => !tab.modes || tab.modes.includes(mode))
+        : workspaceTabs;
+
     return (
-        <nav className="flex flex-wrap gap-2.5">
-            {renderText(
-                [
-                    ['', tr('Không gian quản lý')],
-                    ['/applications', tr('Đăng ký tình nguyện')],
-                    ['/completions', tr('Xác minh hoàn thành')],
-                    ['/finance', tr('Tài chính')],
-                    ['/reports', tr('Báo cáo')],
-                ].map(([suffix, label]) => (
-                    <Link
-                        className="ui-button ui-button-secondary text-xs"
-                        key={suffix}
-                        to={'/manage/campaigns/' + id + suffix}
-                    >
-                        {renderText(label)}
-                    </Link>
-                )),
-            )}
+        <nav
+            aria-label={tr('Điều hướng quản lý chiến dịch')}
+            className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-xs"
+        >
+            {visible.map((tab) => (
+                <NavLink
+                    key={tab.suffix}
+                    end={tab.end}
+                    to={'/manage/campaigns/' + id + tab.suffix}
+                    className={({ isActive }) =>
+                        `inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-150 ${
+                            isActive
+                                ? 'bg-primary text-white shadow-xs'
+                                : 'text-text-secondary hover:bg-surface-muted hover:text-text-primary'
+                        }`
+                    }
+                >
+                    <Icon name={tab.icon} size={14} />
+                    <span>{renderText(tr(tab.label))}</span>
+                </NavLink>
+            ))}
         </nav>
     );
 }
@@ -44,12 +100,14 @@ export function Field({
 }) {
     useLanguage();
     return (
-        <label className="block space-y-2">
-            <span className="block font-medium">{renderText(label)}</span>
+        <label className="block space-y-1.5">
+            <span className="block text-xs font-semibold text-text-primary">
+                {renderText(label)}
+            </span>
             {renderText(children)}
             {renderText(
                 error && (
-                    <span role="alert" className="block text-danger">
+                    <span role="alert" className="block text-xs font-medium text-danger">
                         {renderText(error)}
                     </span>
                 ),
@@ -76,17 +134,23 @@ export function Roster({
     if (q.isPending) return <LoadingState />;
     if (q.isError) return <ErrorState message={errorMessage(q.error)} />;
     return (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
             {renderText(
-                !q.data.items.length && <p>{tr('Chưa có tình nguyện viên được chấp nhận.')}</p>,
+                !q.data.items.length && (
+                    <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-text-secondary">
+                        {tr('Chưa có tình nguyện viên được chấp nhận.')}
+                    </p>
+                ),
             )}
-            {renderText(
-                q.data.items.map((u) => (
-                    <div className="break-words" key={u.userId}>
-                        {renderText(render(u))}
-                    </div>
-                )),
-            )}
+            <div className="max-h-60 space-y-2 overflow-y-auto pr-1">
+                {renderText(
+                    q.data.items.map((u) => (
+                        <div className="break-words" key={u.userId}>
+                            {renderText(render(u))}
+                        </div>
+                    )),
+                )}
+            </div>
             <Pagination {...q.data} onPageChange={setPage} />
         </div>
     );

@@ -1,8 +1,9 @@
-import { useLanguage, tr, renderText } from '../../shared/lib/i18n';
+import { useLanguage, tr } from '../../shared/lib/i18n';
 import { useParams, Link } from 'react-router-dom';
 import { useCampaign } from '../campaigns/hooks';
 import { useAuth } from '../auth/store';
 import { FinancialSummaryCard } from './FinancialSummaryCard';
+import { WorkspaceLinks } from '../coordination/components';
 import { PageHeader } from '../../shared/components/PageHeader';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { ErrorState } from '../../shared/components/ErrorState';
@@ -36,16 +37,18 @@ function CampaignFinance({ campaignId }: { campaignId: string }) {
         <div className="space-y-6">
             <PageHeader
                 eyebrow={tr('KHÔNG GIAN CHIẾN DỊCH')}
-                title={`${tr('Tài chính · ')}${renderText(c.content.title)}`}
+                title={tr('Tài chính chiến dịch')}
+                description={c.content.title}
                 actions={
                     <Link
                         className="ui-button ui-button-secondary"
-                        to={'/manage/campaigns/' + campaignId}
+                        to={'/campaigns/' + c.slug}
                     >
-                        {tr('Không gian chiến dịch')}
+                        {tr('Xem trang công khai →')}
                     </Link>
                 }
             />
+            <WorkspaceLinks id={campaignId} mode={c.content.contributionMode} />
             <FinancialSummaryCard campaignId={campaignId} />
         </div>
     );

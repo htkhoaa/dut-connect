@@ -95,7 +95,8 @@ public class CampaignReadService {
             role,
             canManage,
             false,
-            skills(c.id())
+            skills(c.id()),
+            c.hasDonationQr()
         );
     }
 

@@ -36,6 +36,12 @@ public class Proposal {
     @Version
     private Long version;
 
+    @Column(name = "donation_qr_data", columnDefinition = "bytea")
+    private byte[] donationQrData;
+
+    @Column(name = "donation_qr_content_type", length = 100)
+    private String donationQrContentType;
+
     protected Proposal() {}
 
     public Proposal(UUID proposer, CampaignContent content) {
@@ -177,5 +183,41 @@ public class Proposal {
 
     public Instant updatedAt() {
         return updatedAt;
+    }
+
+    public byte[] donationQrData() {
+        return donationQrData;
+    }
+
+    public String donationQrContentType() {
+        return donationQrContentType;
+    }
+
+    public boolean hasDonationQr() {
+        return donationQrData != null && donationQrData.length > 0;
+    }
+
+    public void updateDonationQr(byte[] data, String contentType) {
+        if (status == ProposalStatus.APPROVED || status == ProposalStatus.CANCELLED) {
+            throw new CampaignViolation(
+                "INVALID_STATE_TRANSITION",
+                "Proposal no longer accepts QR image changes"
+            );
+        }
+        this.donationQrData = data;
+        this.donationQrContentType = contentType;
+        touch();
+    }
+
+    public void clearDonationQr() {
+        if (status == ProposalStatus.APPROVED || status == ProposalStatus.CANCELLED) {
+            throw new CampaignViolation(
+                "INVALID_STATE_TRANSITION",
+                "Proposal no longer accepts QR image changes"
+            );
+        }
+        this.donationQrData = null;
+        this.donationQrContentType = null;
+        touch();
     }
 }

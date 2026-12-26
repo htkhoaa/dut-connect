@@ -103,19 +103,6 @@ export const planSchema = z
                     message: tr('Hạn gây quỹ là bắt buộc'),
                 });
             }
-            for (const name of [
-                'donationBankName',
-                'donationAccountNumber',
-                'donationAccountHolder',
-            ] as const) {
-                if (!v[name].trim()) {
-                    ctx.addIssue({
-                        code: 'custom',
-                        path: [name],
-                        message: tr('Thông tin tài khoản nhận ủng hộ là bắt buộc'),
-                    });
-                }
-            }
         }
         for (const name of ['applicationDeadline', 'fundraisingDeadline'] as const) {
             if (v[name] && Number.isNaN(new Date(v[name]).getTime())) {

@@ -35,10 +35,9 @@ import {
     VolunteerTeamTab,
     MeetingsTab,
     TasksTab,
-    AttendanceTab,
 } from './components/CampaignCoordinationTabs';
 
-type TabKey = 'description' | 'team' | 'meetings' | 'tasks' | 'attendance';
+type TabKey = 'description' | 'team' | 'meetings' | 'tasks';
 
 export function CampaignDetailPage() {
     useLanguage();
@@ -94,7 +93,6 @@ export function CampaignDetailPage() {
         { key: 'team', label: tr('Đội tình nguyện'), icon: 'users' },
         { key: 'meetings', label: tr('Lịch họp'), icon: 'calendar' },
         { key: 'tasks', label: tr('Nhiệm vụ'), icon: 'check' },
-        { key: 'attendance', label: tr('Điểm danh'), icon: 'qrCode' },
     ];
 
     return (
@@ -371,14 +369,6 @@ export function CampaignDetailPage() {
                         <TasksTab
                             campaignId={c.id}
                             canManage={c.canManage && ['OPEN', 'ACTIVE'].includes(c.status)}
-                        />
-                    )}
-
-                    {activeTab === 'attendance' && canAccessCoordination && (
-                        <AttendanceTab
-                            campaignId={c.id}
-                            canManage={c.canManage}
-                            canOperate={['OPEN', 'ACTIVE'].includes(c.status)}
                         />
                     )}
                 </div>

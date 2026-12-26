@@ -19,7 +19,7 @@ const paths: {
             'Chọn chiến dịch đang mở tuyển và đọc yêu cầu.',
             'Đăng nhập, hoàn thiện hồ sơ rồi gửi đăng ký.',
             'Theo dõi xét duyệt trong Đăng ký của tôi.',
-            'Khi được nhận, theo dõi nhiệm vụ, lịch họp và điểm danh.',
+            'Khi được nhận, theo dõi nhiệm vụ và lịch họp cùng đội tình nguyện.',
         ],
     },
     {

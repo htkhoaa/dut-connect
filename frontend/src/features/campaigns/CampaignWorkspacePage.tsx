@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useCampaign, useTransitionCampaign } from './hooks';
 import { useAuth } from '../auth/store';
-import { campaignStatuses } from './presentation';
+import { campaignStatuses, modes } from './presentation';
 import type { CampaignAction, CampaignStatus } from './types';
 import { PlanForm } from './components/PlanForm';
 import { CampaignSkills } from './components/CampaignSkills';
@@ -64,47 +64,74 @@ function CampaignWorkspace({ campaignId }: { campaignId: string }) {
         c.status !== 'CANCELLED';
 
     return (
-        <div className="campaign-workspace space-y-8">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="min-w-0">
-                    <p className="eyebrow mb-2 text-primary">{tr('KHÔNG GIAN CHIẾN DỊCH')}</p>
-                    <h1 className="break-words text-3xl font-bold">
-                        {renderText(displayName(c.content.title))}
-                    </h1>
-                    <div className="mt-3">
-                        <Badge tone={campaignStatuses[c.status].tone}>
-                            {renderText(campaignStatuses[c.status].label)}
-                        </Badge>
+        <div className="campaign-workspace space-y-6">
+            {/* Workspace Header */}
+            <div className="rounded-2xl border border-border bg-surface p-6 shadow-xs space-y-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="min-w-0 flex-1">
+                        <p className="eyebrow mb-2 text-primary">{tr('KHÔNG GIAN CHIẾN DỊCH')}</p>
+                        <h1 className="break-words text-2xl font-extrabold tracking-tight text-text-primary sm:text-3xl">
+                            {renderText(displayName(c.content.title))}
+                        </h1>
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                            <Badge tone={campaignStatuses[c.status].tone}>
+                                {renderText(campaignStatuses[c.status].label)}
+                            </Badge>
+                            <span className="inline-flex items-center rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-text-secondary">
+                                {renderText(modes[c.content.contributionMode])}
+                            </span>
+                        </div>
                     </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    {c.canManage &&
-                        commands[c.status]?.map((item) => (
-                            <Button
-                                key={item.command}
-                                variant={item.command === 'cancel' ? 'danger' : 'primary'}
-                                disabled={mutation.isPending}
-                                onClick={() =>
-                                    setAction({ command: item.command, version: c.version })
-                                }
-                            >
-                                {tr(item.label)}
-                            </Button>
-                        ))}
-                    <Button variant="secondary" onClick={() => void query.refetch()}>
-                        <Icon name="refresh" size={16} />
+                    <Button
+                        variant="secondary"
+                        disabled={query.isFetching}
+                        onClick={() => void query.refetch()}
+                        className="text-xs"
+                    >
+                        <Icon name="refresh" size={15} />
                         <span>{tr('Tải lại chiến dịch')}</span>
                     </Button>
                 </div>
-            </div>
 
-            <div className="flex flex-wrap gap-4 text-sm">
-                <Link className="ui-button ui-button-secondary" to={'/campaigns/' + c.slug}>
-                    {tr('Xem trang công khai →')}
-                </Link>
-                <Link className="ui-button ui-button-secondary" to="/manage/campaigns">
-                    {tr('← Chiến dịch tôi quản lý')}
-                </Link>
+                {/* Action Row: Navigation Links on Left + Campaign Transition CTA on Right */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                    <div className="flex flex-wrap items-center gap-2.5 text-sm">
+                        <Link className="ui-button ui-button-secondary" to="/manage/campaigns">
+                            {tr('← Chiến dịch tôi quản lý')}
+                        </Link>
+                        <Link
+                            className="ui-button ui-button-secondary"
+                            to={'/campaigns/' + c.slug}
+                        >
+                            {tr('Xem trang công khai →')}
+                        </Link>
+                    </div>
+                    {c.canManage && commands[c.status]?.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2">
+                            {commands[c.status].map((item) => (
+                                <Button
+                                    key={item.command}
+                                    variant={
+                                        item.command === 'cancel'
+                                            ? 'danger'
+                                            : item.command === 'complete'
+                                              ? 'accent'
+                                              : 'primary'
+                                    }
+                                    disabled={mutation.isPending}
+                                    onClick={() =>
+                                        setAction({ command: item.command, version: c.version })
+                                    }
+                                >
+                                    {item.command === 'complete' && (
+                                        <Icon name="checkCircle" size={16} />
+                                    )}
+                                    <span>{tr(item.label)}</span>
+                                </Button>
+                            ))}
+                        </div>
+                    )}
+                </div>
             </div>
 
             <CampaignNavigation id={c.id} mode={c.content.contributionMode} />
@@ -134,6 +161,7 @@ function CampaignWorkspace({ campaignId }: { campaignId: string }) {
                         categoryName={c.categoryName}
                         organizationName={c.organizerName}
                         modeLocked={c.status !== 'DRAFT'}
+                        hasExistingDonationQr={c.hasDonationQr}
                     />
                 </Card>
             ) : c.status === 'ACTIVE' || c.status === 'COMPLETED' ? (

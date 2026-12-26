@@ -437,9 +437,9 @@ export function AppLayout() {
                     </nav>
                 )}
 
-                {/* ADMIN HORIZONTAL SUB-NAVIGATION */}
+                {/* MOBILE ADMIN STRIP (visible below lg when inside /admin) */}
                 {isAdmin && isAdminRoute && (
-                    <div className="border-t border-border bg-surface-muted/90 backdrop-blur-xs">
+                    <div className="border-t border-border bg-surface-muted/90 backdrop-blur-xs lg:hidden">
                         <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-1.5 sm:px-6">
                             {adminItems.map((item) => (
                                 <NavLink
@@ -447,7 +447,7 @@ export function AppLayout() {
                                     to={item.to}
                                     end={item.to === '/admin'}
                                     className={({ isActive }) =>
-                                        `flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 ${
+                                        `flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ${
                                             isActive
                                                 ? 'bg-primary text-white shadow-xs'
                                                 : 'text-text-secondary hover:bg-surface hover:text-text-primary'
@@ -465,19 +465,101 @@ export function AppLayout() {
 
             {/* MAIN CONTENT AREA */}
             <FloatingNotificationContainer />
-            <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
-                <Breadcrumbs />
-                {renderText(
-                    logout.isError && (
-                        <p role="alert" className="mb-4 text-sm font-medium text-danger">
-                            {renderText(errorMessage(logout.error))}
-                        </p>
-                    ),
-                )}
-                <Suspense fallback={<LoadingState message={tr('Đang tải trang…')} />}>
-                    <Outlet />
-                </Suspense>
-            </main>
+            {isAdmin && isAdminRoute ? (
+                <div className="mx-auto flex w-full max-w-[1440px] flex-1 gap-6 px-4 py-6 sm:px-6">
+                    {/* DESKTOP VERTICAL ADMIN SIDEBAR */}
+                    <aside
+                        aria-label={tr('Quản trị hệ thống')}
+                        className="hidden w-64 shrink-0 lg:block"
+                    >
+                        <div className="sticky top-24 rounded-2xl border border-border bg-surface p-3 shadow-xs">
+                            <div className="mb-3 flex items-center gap-2.5 border-b border-border px-3 pb-3">
+                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-xs">
+                                    <Icon name="shield" size={18} />
+                                </span>
+                                <div className="min-w-0">
+                                    <p className="truncate text-xs font-bold uppercase tracking-wider text-primary">
+                                        {tr('Quản trị hệ thống')}
+                                    </p>
+                                    <p className="truncate text-[11px] text-text-secondary">
+                                        DUT Connect Admin
+                                    </p>
+                                </div>
+                            </div>
+                            <nav className="space-y-1">
+                                {adminItems.map((item) => (
+                                    <NavLink
+                                        key={item.to}
+                                        to={item.to}
+                                        end={item.to === '/admin'}
+                                        className={({ isActive }) =>
+                                            `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-150 ${
+                                                isActive
+                                                    ? 'bg-primary text-white shadow-xs'
+                                                    : 'text-text-secondary hover:bg-surface-muted hover:text-text-primary'
+                                            }`
+                                        }
+                                    >
+                                        {({ isActive }) => (
+                                            <>
+                                                <Icon
+                                                    name={item.icon}
+                                                    size={17}
+                                                    className={
+                                                        isActive
+                                                            ? 'text-white'
+                                                            : 'text-text-secondary transition-colors group-hover:text-primary'
+                                                    }
+                                                />
+                                                <span className="truncate">
+                                                    {renderText(tr(item.label))}
+                                                </span>
+                                            </>
+                                        )}
+                                    </NavLink>
+                                ))}
+                            </nav>
+                            <div className="mt-4 border-t border-border pt-3">
+                                <Link
+                                    to="/campaigns"
+                                    className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
+                                >
+                                    <span>{tr('Xem trang công khai')}</span>
+                                    <Icon name="externalLink" size={14} />
+                                </Link>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <main id="main-content" className="min-w-0 flex-1">
+                        <Breadcrumbs />
+                        {renderText(
+                            logout.isError && (
+                                <p role="alert" className="mb-4 text-sm font-medium text-danger">
+                                    {renderText(errorMessage(logout.error))}
+                                </p>
+                            ),
+                        )}
+                        <Suspense fallback={<LoadingState message={tr('Đang tải trang…')} />}>
+                            <Outlet />
+                        </Suspense>
+                    </main>
+                </div>
+            ) : (
+                <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+                    <Breadcrumbs />
+                    {renderText(
+                        logout.isError && (
+                            <p role="alert" className="mb-4 text-sm font-medium text-danger">
+                                {renderText(errorMessage(logout.error))}
+                            </p>
+                        ),
+                    )}
+                    <Suspense fallback={<LoadingState message={tr('Đang tải trang…')} />}>
+                        <Outlet />
+                    </Suspense>
+                </main>
+            )}
 
             <AppFooter hasUser={!!user} />
         </div>

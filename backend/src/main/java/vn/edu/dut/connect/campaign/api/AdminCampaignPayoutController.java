@@ -64,6 +64,7 @@ public class AdminCampaignPayoutController {
         Instant payoutTransferredAt,
         String payoutNote,
         boolean hasPayoutReceipt,
+        boolean hasDonationQr,
         long version
     ) {}
 
@@ -173,6 +174,7 @@ public class AdminCampaignPayoutController {
                     c.payoutTransferredAt(),
                     c.payoutNote(),
                     c.payoutReceiptData() != null,
+                    c.hasDonationQr(),
                     c.version()
                 );
             })
@@ -242,15 +244,60 @@ public class AdminCampaignPayoutController {
             );
         }
 
-        byte[] receiptBytes = null;
-        String contentType = null;
-        if (file != null && !file.isEmpty()) {
-            var uploaded = UploadedFiles.image(file);
-            receiptBytes = uploaded.bytes();
-            contentType = uploaded.contentType();
+        if (file == null || file.isEmpty()) {
+            throw new ApplicationFailure(
+                400,
+                "VALIDATION_ERROR",
+                "Vui lòng tải lên biên lai chuyển khoản thành công."
+            );
         }
+        var uploaded = UploadedFiles.image(file);
+        byte[] receiptBytes = uploaded.bytes();
+        String contentType = uploaded.contentType();
 
         campaign.confirmPayout(amount, receiptBytes, contentType, note);
+        campaigns.save(campaign);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/campaigns/{id}/donation-qr")
+    @Transactional(readOnly = true)
+    public ResponseEntity<byte[]> downloadDonationQr(@PathVariable UUID id, Authentication auth) {
+        access.manager(id, CurrentActor.id(auth));
+        Campaign campaign = campaigns
+            .find(id)
+            .orElseThrow(() -> ApplicationFailure.missing("Campaign not found"));
+        if (!campaign.hasDonationQr()) {
+            throw ApplicationFailure.missing("No donation QR uploaded for this campaign");
+        }
+        return ResponseEntity.ok()
+            .cacheControl(org.springframework.http.CacheControl.noStore())
+            .contentType(
+                MediaType.parseMediaType(
+                    campaign.donationQrContentType() != null
+                        ? campaign.donationQrContentType()
+                        : "image/jpeg"
+                )
+            )
+            .body(campaign.donationQrData());
+    }
+
+    @PostMapping(
+        value = "/campaigns/{id}/donation-qr",
+        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    @Transactional
+    public ResponseEntity<Void> uploadCampaignDonationQr(
+        @PathVariable UUID id,
+        @RequestParam("file") MultipartFile file,
+        Authentication auth
+    ) throws IOException {
+        access.manager(id, CurrentActor.id(auth));
+        Campaign campaign = campaigns
+            .lock(id)
+            .orElseThrow(() -> ApplicationFailure.missing("Campaign not found"));
+        var uploaded = UploadedFiles.image(file);
+        campaign.updateDonationQr(uploaded.bytes(), uploaded.contentType());
         campaigns.save(campaign);
         return ResponseEntity.noContent().build();
     }

@@ -105,6 +105,21 @@ function ProposalDetail({ id }: { id: string }) {
                         </Link>
                     ),
                 )}
+                {p.hasDonationQr && p.content.contributionMode !== 'VOLUNTEER_ONLY' && (
+                    <div className="mt-5 border-t border-border pt-4">
+                        <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-text-primary">
+                            <Icon name="qrCode" size={16} className="text-primary" />
+                            <span>{tr('Mã QR nhận giải ngân')}</span>
+                        </h3>
+                        <div className="inline-block rounded-2xl border border-border bg-surface p-2.5 shadow-xs">
+                            <ApiImage
+                                src={`/api/v1/proposals/${p.id}/donation-qr`}
+                                alt={tr('Mã QR nhận giải ngân')}
+                                className="h-44 w-44 rounded-xl object-contain"
+                            />
+                        </div>
+                    </div>
+                )}
                 {galleryQuery.data && galleryQuery.data.length > 0 && (
                     <div className="mt-5 border-t border-border pt-4">
                         <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-text-primary">
@@ -172,6 +187,7 @@ function ProposalDetail({ id }: { id: string }) {
                             categoryName={p.categoryName}
                             organizationName={p.organizationName || undefined}
                             proposalStatus={p.status}
+                            hasExistingDonationQr={p.hasDonationQr}
                         />
                         {renderText(
                             p.status === 'REJECTED' && (

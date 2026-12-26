@@ -293,7 +293,6 @@ export function exportCampaignPdfReport(
         <tr><td>Phân công nhóm Kỹ thuật (Technical)</td><td>${op.assignedTracks?.TECHNICAL ?? 0}</td></tr>
         <tr><td>Phân công nhóm Hậu cần (Logistics)</td><td>${op.assignedTracks?.LOGISTICS ?? 0}</td></tr>
         <tr><td>Nhiệm vụ đã làm xong (gồm đã xác minh) / tổng nhiệm vụ</td><td>${(op.tasks?.DONE ?? 0) + (op.tasks?.VERIFIED ?? 0)} / ${(op.tasks?.TODO ?? 0) + (op.tasks?.IN_PROGRESS ?? 0) + (op.tasks?.DONE ?? 0) + (op.tasks?.VERIFIED ?? 0)}</td></tr>
-        <tr><td>Số buổi điểm danh đã tổ chức</td><td>${op.attendanceSessionCount ?? 0}</td></tr>
         <tr><td>Số tình nguyện viên hoàn thành được cấp chứng nhận</td><td class="highlight">${op.verifiedCompletionCount ?? 0}</td></tr>
         <tr><td>Tổng số giờ tình nguyện được xác minh chính thức</td><td class="highlight">${op.verifiedVolunteerHours ?? '0.00'} GIỜ</td></tr>
     </table>

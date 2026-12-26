@@ -137,7 +137,8 @@ public final class CampaignContracts {
         Instant updatedAt,
         long version,
         UUID campaignId,
-        boolean canEdit
+        boolean canEdit,
+        boolean hasDonationQr
     ) {}
 
     public record CampaignSummary(
@@ -175,7 +176,8 @@ public final class CampaignContracts {
         ManagerRole ownRole,
         boolean canManage,
         boolean canAssignManagers,
-        List<SkillDto> skills
+        List<SkillDto> skills,
+        boolean hasDonationQr
     ) {}
 
     public record Requirement(

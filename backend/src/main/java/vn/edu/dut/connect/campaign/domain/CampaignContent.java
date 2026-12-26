@@ -320,12 +320,6 @@ public class CampaignContent {
         ) invalid("fundraisingGoal", "Volunteer-only campaigns cannot configure fundraising");
         boolean fundraising = contributionMode != ContributionMode.VOLUNTEER_ONLY;
         if (
-            fundraising &&
-            (donationBankName == null ||
-                donationAccountNumber == null ||
-                donationAccountHolder == null)
-        ) invalid("donationAccountNumber", "Donation campaigns require bank account details");
-        if (
             !fundraising &&
             (donationBankName != null ||
                 donationAccountNumber != null ||

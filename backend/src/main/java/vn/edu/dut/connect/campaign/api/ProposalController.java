@@ -3,15 +3,21 @@ package vn.edu.dut.connect.campaign.api;
 import static vn.edu.dut.connect.campaign.application.CampaignContracts.*;
 
 import jakarta.validation.Valid;
+import java.io.IOException;
 import java.net.URI;
 import java.util.UUID;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import vn.edu.dut.connect.campaign.application.*;
 import vn.edu.dut.connect.campaign.domain.*;
 import vn.edu.dut.connect.shared.api.CurrentActor;
 import vn.edu.dut.connect.shared.api.PageResponse;
+import vn.edu.dut.connect.shared.api.UploadedFiles;
+import vn.edu.dut.connect.shared.application.ApplicationFailure;
 
 @RestController
 @RequestMapping("/api/v1/proposals")
@@ -77,5 +83,43 @@ public class ProposalController {
         @RequestBody VersionRequest request
     ) {
         return service.submit(id, CurrentActor.id(auth), request);
+    }
+
+    @PostMapping(value = "/{id}/donation-qr", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ProposalDetail uploadDonationQr(
+        Authentication auth,
+        @PathVariable UUID id,
+        @RequestParam("file") MultipartFile file
+    ) throws IOException {
+        var uploaded = UploadedFiles.image(file);
+        return service.uploadDonationQr(
+            id,
+            CurrentActor.id(auth),
+            uploaded.bytes(),
+            uploaded.contentType()
+        );
+    }
+
+    @GetMapping("/{id}/donation-qr")
+    public ResponseEntity<byte[]> getDonationQr(Authentication auth, @PathVariable UUID id) {
+        var proposal = service.loadProposalForQr(id, CurrentActor.id(auth));
+        if (!proposal.hasDonationQr()) {
+            throw ApplicationFailure.missing("No donation QR uploaded for this proposal");
+        }
+        return ResponseEntity.ok()
+            .cacheControl(CacheControl.noStore())
+            .contentType(
+                MediaType.parseMediaType(
+                    proposal.donationQrContentType() != null
+                        ? proposal.donationQrContentType()
+                        : "image/jpeg"
+                )
+            )
+            .body(proposal.donationQrData());
+    }
+
+    @DeleteMapping("/{id}/donation-qr")
+    public ProposalDetail deleteDonationQr(Authentication auth, @PathVariable UUID id) {
+        return service.clearDonationQr(id, CurrentActor.id(auth));
     }
 }

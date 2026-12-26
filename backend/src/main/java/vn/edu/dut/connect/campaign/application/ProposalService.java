@@ -95,9 +95,57 @@ public class ProposalService {
             .orElseThrow(() -> ApplicationFailure.missing("Proposal not found"));
         access.proposer(proposal, actor);
         proposal.requireVersion(request.version());
+        if (
+            proposal.content().contributionMode() != ContributionMode.VOLUNTEER_ONLY &&
+            !proposal.hasDonationQr()
+        ) {
+            throw new ApplicationFailure(
+                400,
+                "VALIDATION_ERROR",
+                "Chiến dịch quyên góp cần tải lên ảnh mã QR nhận giải ngân."
+            );
+        }
         proposal.submit();
         proposals.save(proposal);
         return detail(proposal, actor);
+    }
+
+    @Transactional
+    public ProposalDetail uploadDonationQr(
+        UUID id,
+        UUID actor,
+        byte[] bytes,
+        String contentType
+    ) {
+        var proposal = proposals
+            .lock(id)
+            .orElseThrow(() -> ApplicationFailure.missing("Proposal not found"));
+        access.proposer(proposal, actor);
+        proposal.updateDonationQr(bytes, contentType);
+        proposals.save(proposal);
+        return detail(proposal, actor);
+    }
+
+    @Transactional
+    public ProposalDetail clearDonationQr(UUID id, UUID actor) {
+        var proposal = proposals
+            .lock(id)
+            .orElseThrow(() -> ApplicationFailure.missing("Proposal not found"));
+        access.proposer(proposal, actor);
+        proposal.clearDonationQr();
+        proposals.save(proposal);
+        return detail(proposal, actor);
+    }
+
+    @Transactional(readOnly = true)
+    public Proposal loadProposalForQr(UUID id, UUID actor) {
+        var proposal = proposals
+            .find(id)
+            .orElseThrow(() -> ApplicationFailure.missing("Proposal not found"));
+        if (
+            !access.active(actor).admin() && !proposal.proposerId().equals(actor)
+        ) throw new ApplicationFailure(403, "ACCESS_DENIED", "Proposal is private");
+        return proposal;
     }
 
     @Transactional
@@ -156,7 +204,8 @@ public class ProposalService {
             (p.status() == ProposalStatus.DRAFT ||
                 p.status() == ProposalStatus.PENDING ||
                 p.status() == ProposalStatus.REJECTED) &&
-                p.proposerId().equals(actor)
+                p.proposerId().equals(actor),
+            p.hasDonationQr()
         );
     }
 

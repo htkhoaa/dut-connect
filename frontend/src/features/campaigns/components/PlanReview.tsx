@@ -10,6 +10,8 @@ interface PlanReviewProps {
     categories: Category[];
     organizations: OrganizationOption[];
     pendingImages: PendingPlanImage[];
+    qrPreviewUrl?: string | null;
+    hasUploadedQr?: boolean;
     onEditDetails: () => void;
     onEditResources: () => void;
 }
@@ -18,6 +20,8 @@ export function PlanReview({
     categories,
     organizations,
     pendingImages,
+    qrPreviewUrl,
+    hasUploadedQr,
     onEditDetails,
     onEditResources,
 }: PlanReviewProps) {
@@ -58,10 +62,29 @@ export function PlanReview({
                 <p className="mt-3 whitespace-pre-wrap break-words">{values.expectedImpact}</p>
             </details>
             {values.contributionMode !== 'VOLUNTEER_ONLY' && (
-                <p className="text-sm">
-                    {tr('Mục tiêu gây quỹ (VND) *')}: {values.fundraisingGoal} VND ·{' '}
-                    {tr('Hạn gây quỹ *')}: {values.fundraisingDeadline}
-                </p>
+                <div className="space-y-3 rounded-xl border border-border bg-surface-muted/40 p-4">
+                    <p className="text-sm">
+                        {tr('Mục tiêu gây quỹ (VND) *')}:{' '}
+                        <strong>{values.fundraisingGoal} VND</strong> · {tr('Hạn gây quỹ *')}:{' '}
+                        <strong>{values.fundraisingDeadline}</strong>
+                    </p>
+                    {qrPreviewUrl ? (
+                        <div className="flex items-center gap-3">
+                            <img
+                                src={qrPreviewUrl}
+                                alt={tr('Mã QR nhận giải ngân')}
+                                className="h-24 w-24 rounded-xl border border-border bg-white object-contain p-1"
+                            />
+                            <p className="text-xs font-semibold text-success">
+                                {tr('Đã đính kèm mã QR nhận giải ngân')}
+                            </p>
+                        </div>
+                    ) : hasUploadedQr ? (
+                        <p className="text-xs font-semibold text-success">
+                            {tr('Đã đính kèm mã QR nhận giải ngân')}
+                        </p>
+                    ) : null}
+                </div>
             )}
             {values.contributionMode !== 'DONATION_ONLY' && (
                 <p className="text-sm">
