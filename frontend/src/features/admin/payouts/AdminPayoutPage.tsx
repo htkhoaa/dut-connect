@@ -158,8 +158,8 @@ export function AdminPayoutPage() {
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse text-sm">
-                                <thead className="bg-table-header">
-                                    <tr className="border-b border-border text-xs font-semibold uppercase text-text-secondary">
+                                <thead>
+                                    <tr className="border-b border-border text-xs font-semibold uppercase">
                                         <th className="py-3 px-3">
                                             {tr('Tên Campaign / Người tạo')}
                                         </th>
@@ -182,10 +182,7 @@ export function AdminPayoutPage() {
                                             ) || item.payoutStatus === 'READY_FOR_PAYOUT';
                                         const hasBalance = BigInt(item.currentBalance || '0') > 0n;
                                         return (
-                                            <tr
-                                                key={item.id}
-                                                className="odd:bg-surface even:bg-table-stripe transition-colors hover:bg-table-hover"
-                                            >
+                                            <tr key={item.id}>
                                                 <td className="py-3.5 px-3">
                                                     <p className="font-semibold text-text-primary">
                                                         {item.title}

@@ -108,7 +108,7 @@ export function UsersPage() {
             {users.data && (
                 <>
                     <Table caption={tr('Người dùng đã đăng ký và trạng thái tài khoản')}>
-                        <thead className="bg-table-header">
+                        <thead>
                             <tr>
                                 {renderText(
                                     [
@@ -129,10 +129,7 @@ export function UsersPage() {
                         <tbody className="divide-y divide-border/40">
                             {renderText(
                                 users.data.items.map((user) => (
-                                    <tr
-                                        key={user.id}
-                                        className="odd:bg-surface even:bg-table-stripe transition-colors hover:bg-table-hover"
-                                    >
+                                    <tr key={user.id}>
                                         <td className="p-4">
                                             <span className="font-medium">
                                                 {renderText(user.fullName)}

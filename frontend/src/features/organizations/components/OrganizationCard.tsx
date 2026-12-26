@@ -15,7 +15,6 @@ function cleanOrgDescription(raw?: string | null): string {
     if (isDemoName(text) && text.startsWith(tr('Dữ liệu minh họa'))) {
         text = text.split('\n\n').slice(1).join('\n\n');
     }
-    // Remove "Nguồn hoạt động:" and "Hồ sơ phục vụ"
     return text
         .split('\n\n')
         .filter(
@@ -34,7 +33,7 @@ export function OrganizationCard({ organization: o }: { organization: Organizati
     const logo = organizationLogo(o.name, o.organizationTypeName);
 
     return (
-        <Card className="organization-card organization-photo-card flex flex-col">
+        <Card className="organization-card organization-photo-card flex h-full flex-col">
             <Link
                 to={'/organizations/' + o.id}
                 className="organization-cover"
@@ -42,24 +41,37 @@ export function OrganizationCard({ organization: o }: { organization: Organizati
                 aria-hidden="true"
             >
                 <img src={photo.src} alt="" loading="lazy" />
-            </Link>
-            <div className="organization-card-body flex flex-1 flex-col">
-                <div className="flex items-start justify-between gap-3">
-                    <span className="organization-mark overflow-hidden p-1 bg-white border border-border shadow-xs">
-                        <img
-                            src={logo.src}
-                            alt=""
-                            className="h-full w-full object-cover rounded-xl"
-                        />
-                    </span>
+                <span className="absolute right-3 top-3">
                     <Badge tone={organizationStatuses[o.status].tone}>
                         {renderText(organizationStatuses[o.status].label)}
                     </Badge>
+                </span>
+            </Link>
+
+            <div className="organization-card-body flex flex-1 flex-col gap-2.5">
+                <div className="flex items-end justify-between gap-3">
+                    <span className="-mt-10 inline-flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-surface bg-surface p-0.5 shadow-md">
+                        <img
+                            src={logo.src}
+                            alt=""
+                            className="h-full w-full rounded-lg object-cover"
+                        />
+                    </span>
+                    <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                        <p className="truncate text-xs font-semibold text-primary">
+                            {renderText(catalogLabel(o.organizationTypeName))}
+                        </p>
+                        {renderText(
+                            isDemoName(o.name) && (
+                                <span className="shrink-0 rounded-md bg-surface-muted px-2 py-0.5 text-[10px] font-medium text-text-secondary">
+                                    {tr('Dữ liệu mẫu')}
+                                </span>
+                            ),
+                        )}
+                    </div>
                 </div>
-                <p className="mb-1.5 mt-4 text-xs font-semibold text-primary">
-                    {renderText(catalogLabel(o.organizationTypeName))}
-                </p>
-                <h2 className="text-lg font-bold leading-snug">
+
+                <h2 className="line-clamp-2 min-h-[2.75rem] text-base font-bold leading-snug">
                     <Link
                         to={'/organizations/' + o.id}
                         className="transition-colors hover:text-primary"
@@ -67,12 +79,8 @@ export function OrganizationCard({ organization: o }: { organization: Organizati
                         {renderText(displayName(o.name))}
                     </Link>
                 </h2>
-                {renderText(
-                    isDemoName(o.name) && (
-                        <p className="mt-1 text-[10px] text-text-secondary">{tr('Dữ liệu mẫu')}</p>
-                    ),
-                )}
-                <p className="card-summary mb-5 mt-3 text-sm text-text-secondary leading-relaxed">
+
+                <p className="card-summary min-h-[2.5rem] text-xs text-text-secondary">
                     {renderText(
                         description ||
                             tr(
@@ -80,10 +88,13 @@ export function OrganizationCard({ organization: o }: { organization: Organizati
                             ),
                     )}
                 </p>
-                <Link to={'/organizations/' + o.id} className="card-link mt-auto">
-                    {tr('Khám phá tổ chức')}
-                    <Icon name="arrow" size={17} />
-                </Link>
+
+                <div className="mt-auto pt-2">
+                    <Link to={'/organizations/' + o.id} className="card-link">
+                        <span>{tr('Khám phá tổ chức')}</span>
+                        <Icon name="arrow" size={16} />
+                    </Link>
+                </div>
             </div>
         </Card>
     );

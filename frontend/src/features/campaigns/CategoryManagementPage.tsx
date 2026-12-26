@@ -180,7 +180,7 @@ export function CategoryManagementPage() {
             ) : (
                 <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-xs">
                     <Table caption={tr('Danh mục chiến dịch')}>
-                        <thead className="bg-table-header text-xs font-bold uppercase text-text-secondary">
+                        <thead className="text-xs font-bold uppercase">
                             <tr>
                                 <th scope="col" className="w-1/2 p-4">
                                     {tr('Tên danh mục (Nhấp để đổi tên)')}
@@ -197,10 +197,7 @@ export function CategoryManagementPage() {
                             {list.data.items.map((c) => {
                                 const isEditing = editingId === c.id;
                                 return (
-                                    <tr
-                                        key={c.id}
-                                        className="group odd:bg-surface even:bg-table-stripe transition-colors hover:bg-table-hover"
-                                    >
+                                    <tr key={c.id} className="group">
                                         <td className="p-4">
                                             {isEditing ? (
                                                 <div className="flex flex-wrap items-center gap-2">

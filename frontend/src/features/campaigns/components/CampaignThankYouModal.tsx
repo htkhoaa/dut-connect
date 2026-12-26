@@ -370,7 +370,7 @@ export function CampaignThankYouModal({ open, campaignId, campaignTitle, mode, o
                             ) : (
                                 <div className="max-h-64 overflow-y-auto rounded-xl border border-border">
                                     <table className="w-full text-left text-xs">
-                                        <thead className="sticky top-0 bg-table-header border-b border-border text-text-secondary">
+                                        <thead className="sticky top-0 z-10 border-b border-border">
                                             <tr>
                                                 <th className="p-2.5 font-semibold">
                                                     {tr('Họ và tên')}
@@ -399,7 +399,6 @@ export function CampaignThankYouModal({ open, campaignId, campaignTitle, mode, o
                                                         '-' +
                                                         i
                                                     }
-                                                    className="odd:bg-surface even:bg-table-stripe transition-colors hover:bg-table-hover"
                                                 >
                                                     <td className="p-2.5 font-medium text-text-primary">
                                                         {r.fullName}

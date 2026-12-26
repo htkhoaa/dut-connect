@@ -35,7 +35,10 @@ export function ActivityGallery({ q = '', category = '' }: { q?: string; categor
             ) : (
                 <div className="campaign-grid">
                     {activities.data.items.map((a) => (
-                        <article key={a.id} className="campaign-card activity-card flex flex-col">
+                        <article
+                            key={a.id}
+                            className="campaign-card activity-card flex h-full flex-col"
+                        >
                             <Link
                                 to={'/activities/' + a.id}
                                 className="campaign-cover"
@@ -47,31 +50,37 @@ export function ActivityGallery({ q = '', category = '' }: { q?: string; categor
                                     <Badge tone="success">{tr('Đã hoàn thành')}</Badge>
                                 </span>
                             </Link>
-                            <div className="flex flex-1 flex-col p-5">
-                                <p className="mb-3 text-xs font-semibold text-primary">
+                            <div className="campaign-card-body flex flex-1 flex-col gap-2.5">
+                                <p className="truncate text-xs font-semibold text-primary">
                                     {tr(categories[a.category] || a.category)}
                                 </p>
-                                <h3 className="mb-3 text-lg font-bold">
-                                    <Link to={'/activities/' + a.id}>{a.title}</Link>
+                                <h3 className="line-clamp-2 min-h-[2.75rem] text-base font-bold leading-snug">
+                                    <Link
+                                        to={'/activities/' + a.id}
+                                        className="transition-colors hover:text-primary"
+                                    >
+                                        {a.title}
+                                    </Link>
                                 </h3>
-                                <p className="mb-4 text-sm leading-relaxed text-text-secondary">
+                                <p className="card-summary min-h-[2.5rem] text-xs text-text-secondary">
                                     {a.summary}
                                 </p>
-                                <p className="mb-3 flex gap-2 text-xs text-text-secondary">
-                                    <Icon name="building" size={15} />
-                                    {a.organizer}
-                                </p>
-                                <p className="mb-5 flex gap-2 text-xs text-text-secondary">
-                                    <Icon name="calendar" size={15} />
-                                    {a.period}
-                                </p>
-                                <Link
-                                    to={'/activities/' + a.id}
-                                    className="ui-button ui-button-primary mt-auto w-full"
-                                >
-                                    {tr('Xem chi tiết')}
-                                    <Icon name="arrow" size={16} />
-                                </Link>
+                                <div className="space-y-1 border-t border-border/70 pt-2.5 text-xs text-text-secondary">
+                                    <p className="flex items-center gap-1.5 truncate">
+                                        <Icon name="building" size={14} />
+                                        <span className="truncate">{a.organizer}</span>
+                                    </p>
+                                    <p className="flex items-center gap-1.5 tabular-nums">
+                                        <Icon name="calendar" size={14} />
+                                        <span>{a.period}</span>
+                                    </p>
+                                </div>
+                                <div className="mt-auto pt-1">
+                                    <Link to={'/activities/' + a.id} className="card-link">
+                                        <span>{tr('Xem chi tiết')}</span>
+                                        <Icon name="arrow" size={16} />
+                                    </Link>
+                                </div>
                             </div>
                         </article>
                     ))}

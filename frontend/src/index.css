@@ -25,10 +25,10 @@
     --color-muted: #e9eff8;
     --color-border: #e2e8f0;
 
-    /* Table Surfaces */
-    --color-table-header: #e9eff8;
-    --color-table-stripe: #f8fafc;
-    --color-table-hover: #eff6ff;
+    /* Table Surfaces (high-visibility contrast from commit 2d83247) */
+    --color-table-header: #e1e8f3;
+    --color-table-stripe: #eaeff7;
+    --color-table-hover: #d8e6ff;
 
     /* Typography Colors (all >= 4.5:1 against light surfaces) */
     --color-text-primary: #1e293b;
@@ -164,7 +164,7 @@
         font-size: 0.75rem;
         font-weight: 600;
         letter-spacing: 0.02em;
-        color: var(--color-text-secondary);
+        color: var(--color-text-primary);
     }
 
     thead th {
@@ -183,7 +183,8 @@
         background: var(--color-table-stripe);
     }
 
-    tbody tr:hover {
+    tbody tr:hover,
+    tbody tr:focus {
         background: var(--color-table-hover);
     }
 
@@ -771,7 +772,7 @@
        Campaigns, Organizations & Detail Layouts
        ====================================================================== */
     .campaign-grid {
-        @apply grid gap-6 md:grid-cols-2 xl:grid-cols-3;
+        @apply grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3;
     }
 
     .campaign-workspace {
@@ -784,6 +785,7 @@
 
     .campaign-card,
     .organization-photo-card {
+        height: 100%;
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: 1.25rem;
@@ -806,7 +808,7 @@
     .campaign-cover {
         display: block;
         flex-shrink: 0;
-        height: 210px;
+        height: 172px;
         position: relative;
         overflow: hidden;
         background: var(--color-surface-muted);
@@ -825,16 +827,16 @@
 
     .campaign-cover .cover-badge {
         position: absolute;
-        left: 1rem;
-        top: 1rem;
+        left: 0.75rem;
+        top: 0.75rem;
     }
 
     .campaign-card-body {
-        @apply p-5;
+        @apply p-4 sm:p-5;
     }
 
     .campaign-card h2 {
-        font-size: 1.125rem;
+        font-size: 1rem;
         line-height: 1.4;
         font-weight: 700;
     }
@@ -844,11 +846,11 @@
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
-        line-height: 1.65;
+        line-height: 1.55;
     }
 
     .soft-tag {
-        @apply rounded-lg bg-primary-light px-2.5 py-1 text-xs font-semibold text-primary;
+        @apply rounded-lg bg-primary-light px-2 py-0.5 text-[11px] font-semibold text-primary;
     }
 
     .card-link {
@@ -857,13 +859,13 @@
         justify-content: space-between;
         gap: 0.5rem;
         width: 100%;
-        min-height: 42px;
-        padding: 0.625rem 1rem;
+        min-height: 40px;
+        padding: 0.5rem 0.9rem;
         border: 1px solid var(--color-primary-muted);
         border-radius: 0.75rem;
         background: var(--color-primary-light);
         color: var(--color-primary);
-        font-size: 0.875rem;
+        font-size: 0.85rem;
         font-weight: 600;
         transition:
             background-color 180ms ease,
@@ -880,12 +882,12 @@
     }
 
     .activity-card > div {
-        background: linear-gradient(160deg, var(--color-surface) 70%, var(--color-primary-light));
+        background: var(--color-surface);
         border-top: 3px solid var(--color-primary);
     }
 
     .activity-card h3 {
-        line-height: 1.45;
+        line-height: 1.4;
         color: var(--color-text-primary);
     }
 
@@ -923,13 +925,14 @@
     }
 
     .organization-card-body {
-        @apply p-5;
+        @apply p-4 sm:p-5;
     }
 
     .organization-cover {
         position: relative;
         display: block;
-        height: 180px;
+        flex-shrink: 0;
+        height: 152px;
         overflow: hidden;
         background: var(--color-surface-muted);
     }
