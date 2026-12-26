@@ -37,7 +37,7 @@ export function ActivityGallery({ q = '', category = '' }: { q?: string; categor
                     {activities.data.items.map((a) => (
                         <article
                             key={a.id}
-                            className="campaign-card activity-card flex h-full flex-col"
+                            className="campaign-card activity-card group flex h-full flex-col"
                         >
                             <Link
                                 to={'/activities/' + a.id}
@@ -46,15 +46,21 @@ export function ActivityGallery({ q = '', category = '' }: { q?: string; categor
                                 aria-hidden="true"
                             >
                                 <img src={a.imageUrl} alt="" loading="lazy" />
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 bg-linear-to-t from-slate-950/65 via-slate-900/10 to-transparent"
+                                />
                                 <span className="cover-badge">
                                     <Badge tone="success">{tr('Đã hoàn thành')}</Badge>
                                 </span>
+                                <span className="absolute bottom-3 left-3 inline-flex max-w-[80%] items-center rounded-full bg-surface/95 px-2.5 py-1 text-[11px] font-bold text-primary shadow-sm backdrop-blur-xs">
+                                    <span className="truncate">
+                                        {tr(categories[a.category] || a.category)}
+                                    </span>
+                                </span>
                             </Link>
-                            <div className="campaign-card-body flex flex-1 flex-col gap-2.5">
-                                <p className="truncate text-xs font-semibold text-primary">
-                                    {tr(categories[a.category] || a.category)}
-                                </p>
-                                <h3 className="line-clamp-2 min-h-[2.75rem] text-base font-bold leading-snug">
+                            <div className="campaign-card-body flex flex-1 flex-col gap-3">
+                                <h3 className="line-clamp-2 min-h-[2.85rem] text-[1.05rem] font-bold leading-snug tracking-tight">
                                     <Link
                                         to={'/activities/' + a.id}
                                         className="transition-colors hover:text-primary"
@@ -62,12 +68,9 @@ export function ActivityGallery({ q = '', category = '' }: { q?: string; categor
                                         {a.title}
                                     </Link>
                                 </h3>
-                                <p className="card-summary min-h-[2.5rem] text-xs text-text-secondary">
-                                    {a.summary}
-                                </p>
-                                <div className="space-y-1 border-t border-border/70 pt-2.5 text-xs text-text-secondary">
-                                    <p className="flex items-center gap-1.5 truncate">
-                                        <Icon name="building" size={14} />
+                                <div className="space-y-1 text-xs text-text-secondary">
+                                    <p className="flex items-center gap-1.5 truncate font-medium">
+                                        <Icon name="building" size={14} className="text-primary/80" />
                                         <span className="truncate">{a.organizer}</span>
                                     </p>
                                     <p className="flex items-center gap-1.5 tabular-nums">
@@ -78,7 +81,11 @@ export function ActivityGallery({ q = '', category = '' }: { q?: string; categor
                                 <div className="mt-auto pt-1">
                                     <Link to={'/activities/' + a.id} className="card-link">
                                         <span>{tr('Xem chi tiết')}</span>
-                                        <Icon name="arrow" size={16} />
+                                        <Icon
+                                            name="arrow"
+                                            size={16}
+                                            className="transition-transform duration-200 group-hover:translate-x-0.5"
+                                        />
                                     </Link>
                                 </div>
                             </div>

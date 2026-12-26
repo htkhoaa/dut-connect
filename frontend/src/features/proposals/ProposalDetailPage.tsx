@@ -121,14 +121,9 @@ function ProposalDetail({ id }: { id: string }) {
                                 >
                                     <ApiImage
                                         src={img.imageUrl}
-                                        alt={img.caption || ''}
-                                        className="w-full h-full object-cover"
+                                        alt={tr('Hình ảnh chiến dịch')}
+                                        className="h-full w-full object-cover"
                                     />
-                                    {img.caption && (
-                                        <div className="absolute inset-x-0 bottom-0 bg-black/60 p-1.5 text-[10px] text-white truncate">
-                                            {img.caption}
-                                        </div>
-                                    )}
                                 </div>
                             ))}
                         </div>

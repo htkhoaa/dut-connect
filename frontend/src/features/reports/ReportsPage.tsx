@@ -94,7 +94,7 @@ function Reports({ campaignId }: { campaignId: string }) {
                 </h2>
                 <p className="mb-4 text-sm text-text-secondary">
                     {tr(
-                        'Tổng hợp nguồn tài trợ, khoản đóng góp và chi phí theo trạng thái. Chỉ khoản đã thanh toán và chi phí đã duyệt được tính vào tổng. Danh tính người ủng hộ chỉ dành cho người quản lý và quản trị viên.',
+                        'Tổng hợp nguồn tài trợ và các khoản đóng góp đã thanh toán thành công. Danh tính người ủng hộ chỉ dành cho người quản lý và quản trị viên.',
                     )}
                 </p>
                 <Button disabled={download.isPending} onClick={() => download.mutate('financial')}>

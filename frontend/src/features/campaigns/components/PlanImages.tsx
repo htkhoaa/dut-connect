@@ -68,14 +68,9 @@ export function PlanImages({
                         >
                             <ApiImage
                                 src={img.imageUrl}
-                                alt={img.caption || ''}
-                                className="w-full h-full object-cover"
+                                alt={tr('Hình ảnh chiến dịch')}
+                                className="h-full w-full object-cover"
                             />
-                            {img.caption && (
-                                <div className="absolute inset-x-0 bottom-0 bg-black/60 p-1.5 text-[10px] text-white truncate">
-                                    {img.caption}
-                                </div>
-                            )}
                             <button
                                 type="button"
                                 onClick={() => {
@@ -120,22 +115,6 @@ export function PlanImages({
                             >
                                 <Icon name="close" size={14} />
                             </button>
-                            <div className="absolute inset-x-0 bottom-0 bg-white/95 p-1.5 border-t border-border">
-                                <input
-                                    type="text"
-                                    placeholder={tr('Chú thích ảnh (tùy chọn)…')}
-                                    value={item.caption}
-                                    onChange={(e) => {
-                                        const val = e.target.value;
-                                        setPendingImages((prev) =>
-                                            prev.map((p) =>
-                                                p.id === item.id ? { ...p, caption: val } : p,
-                                            ),
-                                        );
-                                    }}
-                                    className="w-full text-[11px] rounded bg-surface-muted px-1.5 py-0.5 border border-border focus:outline-primary"
-                                />
-                            </div>
                         </div>
                     ))}
                 </div>

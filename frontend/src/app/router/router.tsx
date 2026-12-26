@@ -116,11 +116,6 @@ const MockCheckoutPage = lazy(() =>
 const FinancePage = lazy(() =>
     import('../../features/finance/FinancePage').then((m) => ({ default: m.FinancePage })),
 );
-const AdminExpensesPage = lazy(() =>
-    import('../../features/finance/AdminExpensesPage').then((m) => ({
-        default: m.AdminExpensesPage,
-    })),
-);
 const AdminDashboardPage = lazy(() =>
     import('../../features/dashboard/AdminDashboardPage').then((m) => ({
         default: m.AdminDashboardPage,
@@ -197,7 +192,6 @@ export const router = createBrowserRouter([
                     { path: '/admin', element: <AdminDashboardPage /> },
                     { path: '/admin/payouts', element: <AdminPayoutPage /> },
                     { path: '/admin/users', element: <UsersPage /> },
-                    { path: '/admin/expenses', element: <AdminExpensesPage /> },
                     {
                         path: '/admin/organizations',
                         element: <OrganizationListPage scope="admin" />,

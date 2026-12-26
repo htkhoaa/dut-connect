@@ -9,31 +9,13 @@ import { catalogLabel } from '../../../shared/lib/catalogLabels';
 import { displayName, isDemoName } from '../../../shared/lib/demoPresentation';
 import { organizationPhoto, organizationLogo } from '../visuals';
 
-function cleanOrgDescription(raw?: string | null): string {
-    if (!raw) return '';
-    let text = raw;
-    if (isDemoName(text) && text.startsWith(tr('Dữ liệu minh họa'))) {
-        text = text.split('\n\n').slice(1).join('\n\n');
-    }
-    return text
-        .split('\n\n')
-        .filter(
-            (paragraph) =>
-                !paragraph.includes('Nguồn hoạt động:') &&
-                !paragraph.includes('Hồ sơ phục vụ') &&
-                !paragraph.includes('https://dut.udn.vn'),
-        )
-        .join('\n\n');
-}
-
 export function OrganizationCard({ organization: o }: { organization: OrganizationSummary }) {
     useLanguage();
-    const description = cleanOrgDescription(o.description);
     const photo = organizationPhoto(o.name, o.organizationTypeName);
     const logo = organizationLogo(o.name, o.organizationTypeName);
 
     return (
-        <Card className="organization-card organization-photo-card flex h-full flex-col">
+        <Card className="organization-card organization-photo-card group flex h-full flex-col">
             <Link
                 to={'/organizations/' + o.id}
                 className="organization-cover"
@@ -41,6 +23,10 @@ export function OrganizationCard({ organization: o }: { organization: Organizati
                 aria-hidden="true"
             >
                 <img src={photo.src} alt="" loading="lazy" />
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-linear-to-t from-slate-950/60 via-slate-900/10 to-transparent"
+                />
                 <span className="absolute right-3 top-3">
                     <Badge tone={organizationStatuses[o.status].tone}>
                         {renderText(organizationStatuses[o.status].label)}
@@ -48,17 +34,17 @@ export function OrganizationCard({ organization: o }: { organization: Organizati
                 </span>
             </Link>
 
-            <div className="organization-card-body flex flex-1 flex-col gap-2.5">
+            <div className="organization-card-body flex flex-1 flex-col gap-3">
                 <div className="flex items-end justify-between gap-3">
-                    <span className="-mt-10 inline-flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-surface bg-surface p-0.5 shadow-md">
+                    <span className="-mt-11 relative z-10 inline-flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-surface bg-surface p-0.5 shadow-md">
                         <img
                             src={logo.src}
                             alt=""
-                            className="h-full w-full rounded-lg object-cover"
+                            className="h-full w-full rounded-xl object-cover"
                         />
                     </span>
-                    <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
-                        <p className="truncate text-xs font-semibold text-primary">
+                    <div className="flex min-w-0 flex-1 items-center justify-between gap-2 pb-0.5">
+                        <p className="truncate text-xs font-bold text-primary">
                             {renderText(catalogLabel(o.organizationTypeName))}
                         </p>
                         {renderText(
@@ -71,7 +57,7 @@ export function OrganizationCard({ organization: o }: { organization: Organizati
                     </div>
                 </div>
 
-                <h2 className="line-clamp-2 min-h-[2.75rem] text-base font-bold leading-snug">
+                <h2 className="line-clamp-2 min-h-[2.85rem] text-[1.05rem] font-bold leading-snug tracking-tight text-text-primary">
                     <Link
                         to={'/organizations/' + o.id}
                         className="transition-colors hover:text-primary"
@@ -80,19 +66,14 @@ export function OrganizationCard({ organization: o }: { organization: Organizati
                     </Link>
                 </h2>
 
-                <p className="card-summary min-h-[2.5rem] text-xs text-text-secondary">
-                    {renderText(
-                        description ||
-                            tr(
-                                'Kết nối cùng tổ chức và khám phá các hoạt động đóng góp cho cộng đồng sinh viên DUT.',
-                            ),
-                    )}
-                </p>
-
-                <div className="mt-auto pt-2">
+                <div className="mt-auto pt-1">
                     <Link to={'/organizations/' + o.id} className="card-link">
                         <span>{tr('Khám phá tổ chức')}</span>
-                        <Icon name="arrow" size={16} />
+                        <Icon
+                            name="arrow"
+                            size={16}
+                            className="transition-transform duration-200 group-hover:translate-x-0.5"
+                        />
                     </Link>
                 </div>
             </div>

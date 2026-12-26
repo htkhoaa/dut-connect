@@ -253,18 +253,6 @@ export function AppLayout() {
                                                             <span>{tr('Xác minh tổ chức')}</span>
                                                         </Link>
                                                         <Link
-                                                            to="/admin/expenses"
-                                                            role="menuitem"
-                                                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
-                                                        >
-                                                            <Icon
-                                                                name="file"
-                                                                size={16}
-                                                                className="text-primary"
-                                                            />
-                                                            <span>{tr('Duyệt chi phí')}</span>
-                                                        </Link>
-                                                        <Link
                                                             to="/admin/payouts"
                                                             role="menuitem"
                                                             className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"

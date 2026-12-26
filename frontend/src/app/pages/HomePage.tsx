@@ -43,7 +43,7 @@ const ways: { icon: IconName; title: string; description: string }[] = [
         icon: 'shield',
         title: 'Minh bạch từng hành động',
         description:
-            'Tổ chức được xác minh, chi phí được duyệt và quá trình tham gia được ghi nhận rõ ràng.',
+            'Tổ chức được xác minh, đóng góp được ghi nhận tự động và quá trình tham gia minh bạch.',
     },
 ];
 
@@ -122,7 +122,7 @@ export function HomePage() {
                                 <span>100%</span>
                             </p>
                             <p className="text-xs font-medium text-text-secondary">
-                                {tr('Chi phí công khai')}
+                                {tr('Đóng góp đã xác nhận')}
                             </p>
                         </div>
                     </div>

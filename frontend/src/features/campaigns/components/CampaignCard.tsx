@@ -33,9 +33,13 @@ export function CampaignCard({
     const isDemo = isDemoName(c.title);
 
     return (
-        <Card className="campaign-card flex h-full flex-col">
+        <Card className="campaign-card group flex h-full flex-col">
             <Link to={path} className="campaign-cover block" tabIndex={-1} aria-hidden="true">
                 <img src={visual.image} alt="" loading="lazy" />
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-linear-to-t from-slate-950/65 via-slate-900/10 to-transparent"
+                />
                 <span className="cover-badge">
                     <Badge tone={campaignStatuses[c.status].tone}>
                         {renderText(campaignStatuses[c.status].label)}
@@ -44,41 +48,36 @@ export function CampaignCard({
                 <span className="absolute right-3 top-3 rounded-full bg-surface/95 px-2.5 py-1 text-[11px] font-semibold text-text-primary shadow-xs backdrop-blur-xs">
                     {renderText(modes[c.contributionMode])}
                 </span>
-            </Link>
-
-            <div className="campaign-card-body flex flex-1 flex-col gap-2.5">
-                <div className="flex items-center justify-between gap-2">
-                    <p className="flex min-w-0 items-center gap-1.5 truncate text-xs font-semibold text-primary">
-                        <Icon name={visual.icon} size={14} />
+                <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
+                    <span className="inline-flex max-w-[75%] items-center gap-1.5 rounded-full bg-surface/95 px-2.5 py-1 text-[11px] font-bold text-primary shadow-sm backdrop-blur-xs">
+                        <Icon name={visual.icon} size={13} />
                         <span className="truncate">{renderText(catalogLabel(c.categoryName))}</span>
-                    </p>
+                    </span>
                     {renderText(
                         (isSimulated || isDemo) && (
-                            <span className="shrink-0 rounded-md bg-surface-muted px-2 py-0.5 text-[10px] font-medium text-text-secondary">
+                            <span className="shrink-0 rounded-full bg-slate-900/75 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
                                 {isSimulated ? tr('Lịch mô phỏng') : tr('Dữ liệu mẫu')}
                             </span>
                         ),
                     )}
                 </div>
+            </Link>
 
-                <h2 className="line-clamp-2 min-h-[2.75rem]">
+            <div className="campaign-card-body flex flex-1 flex-col gap-3">
+                <h2 className="line-clamp-2 min-h-[2.85rem] text-[1.05rem] font-bold leading-snug tracking-tight text-text-primary">
                     <Link to={path} className="transition-colors hover:text-primary">
                         {renderText(displayName(c.title))}
                     </Link>
                 </h2>
 
-                <p className="card-summary min-h-[2.5rem] text-xs text-text-secondary">
-                    {renderText(c.summary)}
-                </p>
-
-                <div className="space-y-1.5 border-t border-border/70 pt-2.5 text-xs text-text-secondary">
-                    <p className="flex items-center gap-1.5 truncate">
-                        <Icon name="building" size={14} />
+                <div className="space-y-1.5 text-xs text-text-secondary">
+                    <p className="flex items-center gap-1.5 truncate font-medium">
+                        <Icon name="building" size={14} className="text-primary/80" />
                         <span className="truncate">{renderText(displayName(c.organizerName))}</span>
                     </p>
                     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 tabular-nums">
                         <span className="inline-flex items-center gap-1.5">
-                            <Icon name="calendar" size={14} />
+                            <Icon name="calendar" size={14} className="text-text-secondary" />
                             <span>
                                 {renderText(
                                     new Date(c.startDate + 'T00:00:00').toLocaleDateString(
@@ -94,16 +93,9 @@ export function CampaignCard({
                         {renderText(
                             c.targetVolunteerCount != null &&
                                 c.contributionMode !== 'DONATION_ONLY' && (
-                                    <span className="inline-flex items-center gap-1 font-medium text-text-primary">
-                                        <Icon
-                                            name="users"
-                                            size={14}
-                                            className="text-text-secondary"
-                                        />
-                                        <strong>{renderText(c.targetVolunteerCount)}</strong>
-                                        <span className="text-text-secondary">
-                                            {tr('vị trí tình nguyện')}
-                                        </span>
+                                    <span className="inline-flex items-center gap-1 rounded-md bg-surface-muted px-2 py-0.5 font-semibold text-text-primary">
+                                        <Icon name="users" size={13} className="text-primary" />
+                                        <span>{renderText(c.targetVolunteerCount)}</span>
                                     </span>
                                 ),
                         )}
@@ -119,7 +111,7 @@ export function CampaignCard({
                                     goal={c.fundraisingGoal}
                                 />
                             ) : financialError ? (
-                                <div className="flex items-center justify-between gap-2 rounded-lg border border-danger-border bg-danger-light px-2.5 py-1.5 text-xs text-danger">
+                                <div className="flex items-center justify-between gap-2 rounded-xl border border-danger-border bg-danger-light px-3 py-2 text-xs text-danger">
                                     <span>{tr('Chưa tải được tiến độ.')}</span>
                                     <button
                                         type="button"
@@ -139,7 +131,11 @@ export function CampaignCard({
                         <span>
                             {renderText(managed ? tr('Quản lý chiến dịch') : tr('Xem chiến dịch'))}
                         </span>
-                        <Icon name="arrow" size={16} />
+                        <Icon
+                            name="arrow"
+                            size={16}
+                            className="transition-transform duration-200 group-hover:translate-x-0.5"
+                        />
                     </Link>
                 </div>
             </div>

@@ -24,7 +24,6 @@ const pages: Record<string, string> = {
     '/admin/users': 'Người dùng',
     '/admin/organizations': 'Xác minh tổ chức',
     '/admin/proposals': 'Duyệt đề xuất',
-    '/admin/expenses': 'Duyệt chi phí',
     '/admin/categories': 'Danh mục',
     '/admin/payouts': 'Giải ngân quyên góp',
     '/login': 'Đăng nhập',

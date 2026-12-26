@@ -14,7 +14,6 @@ import { PageHeader } from '../../shared/components/PageHeader';
 const shortcuts: readonly [string, string, IconName][] = [
     ['/admin/proposals', 'Duyệt đề xuất', 'file'],
     ['/admin/organizations', 'Xác minh tổ chức', 'shield'],
-    ['/admin/expenses', 'Duyệt chi phí', 'file'],
     ['/admin/payouts', 'Giải ngân quyên góp', 'wallet'],
     ['/admin/users', 'Quản lý người dùng', 'users'],
     ['/admin/categories', 'Danh mục', 'grid'],
@@ -89,14 +88,6 @@ export function AdminDashboardPage() {
                         tr('Chiến dịch đang gây quỹ'),
                         d.activeFundraisingCampaigns,
                         { icon: 'heart' },
-                    ],
-                    [
-                        tr('Chi phí chờ duyệt'),
-                        d.pendingExpenses,
-                        {
-                            icon: 'alert',
-                            highlight: d.pendingExpenses > 0 ? 'warning' : undefined,
-                        },
                     ],
                 ]}
             />

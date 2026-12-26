@@ -31,7 +31,7 @@ const paths: {
             'Chọn chiến dịch đang nhận đóng góp và xem mục tiêu gây quỹ.',
             'Đăng nhập, nhập số tiền và thực hiện thanh toán.',
             'Chỉ khoản thanh toán thành công mới được tính vào tiến độ.',
-            'Theo dõi kết quả trong Quyên góp của tôi và chi phí công khai.',
+            'Theo dõi kết quả trong Quyên góp của tôi và tiến độ gây quỹ trực tiếp.',
         ],
     },
     {

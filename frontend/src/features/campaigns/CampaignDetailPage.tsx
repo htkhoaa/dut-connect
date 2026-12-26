@@ -25,7 +25,6 @@ import { Dialog } from '../../shared/components/Dialog';
 import { ApplyPanel } from '../volunteers/ApplyPanel';
 import { DonationPanel } from '../donations/DonationPanel';
 import { FinancialSummaryCard } from '../finance/FinancialSummaryCard';
-import { PublicExpenses } from '../finance/PublicExpenses';
 import { displayName } from '../../shared/lib/demoPresentation';
 import { CampaignShare } from './components/CampaignShare';
 import { CampaignGallery } from './CampaignGallery';
@@ -218,11 +217,10 @@ export function CampaignDetailPage() {
                         ...(c.content.contributionMode !== 'VOLUNTEER_ONLY'
                             ? [{ id: 'campaign-funding', label: 'Gây quỹ' }]
                             : []),
-                        { id: 'campaign-about', label: 'Về chiến dịch' },
                         ...(c.canManage || (galleryQuery.data?.length ?? 0) > 0
                             ? [{ id: 'campaign-gallery', label: 'Thư viện ảnh' }]
                             : []),
-                        { id: 'campaign-expenses', label: 'Chi phí công khai' },
+                        { id: 'campaign-about', label: 'Về chiến dịch' },
                         { id: 'campaign-skills', label: 'Kỹ năng cần có' },
                     ]}
                 />
@@ -282,6 +280,9 @@ export function CampaignDetailPage() {
                     {/* Tab Content Display */}
                     {activeTab === 'description' && (
                         <>
+                            <section id="campaign-gallery" className="scroll-mt-44">
+                                <CampaignGallery campaignId={c.id} canManage={c.canManage} />
+                            </section>
                             <section id="campaign-about" className="scroll-mt-44">
                                 <Card>
                                     <h2 className="mb-5 text-xl font-semibold">
@@ -293,12 +294,6 @@ export function CampaignDetailPage() {
                                         categoryName={c.categoryName}
                                     />
                                 </Card>
-                            </section>
-                            <section id="campaign-gallery" className="scroll-mt-44">
-                                <CampaignGallery campaignId={c.id} canManage={c.canManage} />
-                            </section>
-                            <section id="campaign-expenses" className="scroll-mt-44">
-                                <PublicExpenses campaignId={c.id} />
                             </section>
 
                             <section id="campaign-skills" className="scroll-mt-44">
@@ -418,7 +413,7 @@ export function CampaignDetailPage() {
                         <h2 className="text-sm font-semibold">{tr('Đóng góp có trách nhiệm')}</h2>
                         <p className="mt-2 text-sm text-text-secondary">
                             {tr(
-                                'Đăng ký sẽ được ban tổ chức xét duyệt. Các khoản đóng góp được xác nhận qua hệ thống và chi phí được công khai sau khi duyệt.',
+                                'Đăng ký sẽ được ban tổ chức xét duyệt. Các khoản đóng góp được xác nhận tự động qua hệ thống và cập nhật tiến độ công khai.',
                             )}
                         </p>
                     </div>

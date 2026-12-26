@@ -298,15 +298,13 @@ export function exportCampaignPdfReport(
         <tr><td>Tổng số giờ tình nguyện được xác minh chính thức</td><td class="highlight">${op.verifiedVolunteerHours ?? '0.00'} GIỜ</td></tr>
     </table>
 
-    <div class="section-title">2. TỔNG KẾT THU CHI TÀI CHÍNH</div>
+    <div class="section-title">2. TỔNG KẾT GÂY QUỸ TÀI CHÍNH</div>
     <table>
         <tr><th width="50%">Khoản mục tài chính</th><th>Số tiền (VND)</th></tr>
         <tr><td>Kinh phí nhà trường cấp</td><td>${fin.institutionalFunding || '0'} đ</td></tr>
         <tr><td>Kinh phí tài trợ từ đối tác</td><td>${fin.sponsorFunding || '0'} đ</td></tr>
         <tr><td>Đóng góp từ cộng đồng và nhà hảo tâm (đã xác nhận)</td><td class="highlight">${fin.verifiedDonations || '0'} đ</td></tr>
         <tr><td><strong>Tổng kinh phí vận động được</strong></td><td class="highlight">${fin.totalFunding || '0'} đ</td></tr>
-        <tr><td>Tổng các khoản chi phí thực tế đã được duyệt</td><td>${fin.approvedExpenses || '0'} đ</td></tr>
-        <tr><td><strong>Số dư kinh phí còn lại</strong></td><td class="highlight">${fin.remainingFunds || '0'} đ</td></tr>
     </table>
 
     <div class="footer">
