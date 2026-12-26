@@ -143,9 +143,11 @@ export function AppLayout() {
 
                     {/* Right: Actions */}
                     <div className="flex items-center justify-end gap-2 sm:gap-3 min-w-0">
-                        <div className="hidden sm:block">
-                            <LanguageSwitch />
-                        </div>
+                        {!user && (
+                            <div className="hidden sm:block">
+                                <LanguageSwitch />
+                            </div>
+                        )}
                         {user && <NotificationBell />}
 
                         {initialized &&
@@ -154,12 +156,12 @@ export function AppLayout() {
                                     <button
                                         ref={dropdownTriggerRef}
                                         type="button"
-                                        className="flex items-center gap-2.5 rounded-full border border-border bg-surface p-1 pr-3 text-left shadow-2xs transition-colors duration-150 hover:border-primary-muted hover:bg-surface-muted/50"
+                                        className="flex items-center gap-2.5 rounded-full border border-border/80 bg-surface py-1 pl-1 pr-3 text-left shadow-xs transition-all duration-150 hover:border-primary/40 hover:bg-surface-muted/60 hover:shadow-sm"
                                         onClick={() => setDropdownOpen((open) => !open)}
                                         aria-expanded={dropdownOpen}
                                         aria-haspopup="menu"
                                     >
-                                        <UserAvatar className="h-8 w-8" />
+                                        <UserAvatar className="h-9 w-9 ring-2 ring-primary/15 shadow-2xs" />
                                         <div className="hidden sm:block max-w-40 truncate">
                                             <p className="truncate text-xs font-bold leading-tight text-text-primary">
                                                 {renderText(user.fullName)}
@@ -208,6 +210,40 @@ export function AppLayout() {
                                                     <span>{tr('Không gian của tôi')}</span>
                                                     <Icon name="arrow" size={14} />
                                                 </Link>
+                                                {isAdmin && (
+                                                    <Link
+                                                        to="/admin"
+                                                        role="menuitem"
+                                                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-light"
+                                                    >
+                                                        <Icon name="shield" size={16} />
+                                                        <span>{tr('Quản trị hệ thống')}</span>
+                                                    </Link>
+                                                )}
+                                                <Link
+                                                    to="/me/profile"
+                                                    role="menuitem"
+                                                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
+                                                >
+                                                    <Icon
+                                                        name="users"
+                                                        size={16}
+                                                        className="text-primary"
+                                                    />
+                                                    <span>{tr('Hồ sơ cá nhân')}</span>
+                                                </Link>
+                                                <Link
+                                                    to="/me/settings"
+                                                    role="menuitem"
+                                                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
+                                                >
+                                                    <Icon
+                                                        name="settings"
+                                                        size={16}
+                                                        className="text-primary"
+                                                    />
+                                                    <span>{tr('Cài đặt')}</span>
+                                                </Link>
                                                 <Link
                                                     to="/guide"
                                                     role="menuitem"
@@ -220,165 +256,6 @@ export function AppLayout() {
                                                     />
                                                     <span>{tr('Hướng dẫn tham gia')}</span>
                                                 </Link>
-                                                {isAdmin ? (
-                                                    <>
-                                                        <Link
-                                                            to="/admin"
-                                                            role="menuitem"
-                                                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-light"
-                                                        >
-                                                            <Icon name="grid" size={16} />
-                                                            <span>{tr('Tổng quan hệ thống')}</span>
-                                                        </Link>
-                                                        <Link
-                                                            to="/admin/proposals"
-                                                            role="menuitem"
-                                                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
-                                                        >
-                                                            <Icon
-                                                                name="file"
-                                                                size={16}
-                                                                className="text-primary"
-                                                            />
-                                                            <span>{tr('Duyệt đề xuất')}</span>
-                                                        </Link>
-                                                        <Link
-                                                            to="/admin/organizations"
-                                                            role="menuitem"
-                                                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
-                                                        >
-                                                            <Icon
-                                                                name="shield"
-                                                                size={16}
-                                                                className="text-primary"
-                                                            />
-                                                            <span>{tr('Xác minh tổ chức')}</span>
-                                                        </Link>
-                                                        <Link
-                                                            to="/admin/payouts"
-                                                            role="menuitem"
-                                                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
-                                                        >
-                                                            <Icon
-                                                                name="wallet"
-                                                                size={16}
-                                                                className="text-primary"
-                                                            />
-                                                            <span>{tr('Giải ngân quyên góp')}</span>
-                                                        </Link>
-                                                        <Link
-                                                            to="/admin/users"
-                                                            role="menuitem"
-                                                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
-                                                        >
-                                                            <Icon
-                                                                name="users"
-                                                                size={16}
-                                                                className="text-primary"
-                                                            />
-                                                            <span>{tr('Quản lý người dùng')}</span>
-                                                        </Link>
-                                                        <Link
-                                                            to="/admin/categories"
-                                                            role="menuitem"
-                                                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
-                                                        >
-                                                            <Icon
-                                                                name="grid"
-                                                                size={16}
-                                                                className="text-primary"
-                                                            />
-                                                            <span>{tr('Danh mục')}</span>
-                                                        </Link>
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <Link
-                                                            to="/me/profile"
-                                                            role="menuitem"
-                                                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
-                                                        >
-                                                            <Icon
-                                                                name="users"
-                                                                size={16}
-                                                                className="text-primary"
-                                                            />
-                                                            <span>{tr('Hồ sơ & kỹ năng')}</span>
-                                                        </Link>
-                                                        <Link
-                                                            to="/me/tasks"
-                                                            role="menuitem"
-                                                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
-                                                        >
-                                                            <Icon
-                                                                name="check"
-                                                                size={16}
-                                                                className="text-primary"
-                                                            />
-                                                            <span>{tr('Nhiệm vụ của tôi')}</span>
-                                                        </Link>
-                                                        <Link
-                                                            to="/me/applications"
-                                                            role="menuitem"
-                                                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
-                                                        >
-                                                            <Icon
-                                                                name="heart"
-                                                                size={16}
-                                                                className="text-primary"
-                                                            />
-                                                            <span>{tr('Đăng ký tình nguyện')}</span>
-                                                        </Link>
-                                                        <Link
-                                                            to="/me/history"
-                                                            role="menuitem"
-                                                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
-                                                        >
-                                                            <Icon
-                                                                name="calendar"
-                                                                size={16}
-                                                                className="text-primary"
-                                                            />
-                                                            <span>{tr('Lịch sử đóng góp')}</span>
-                                                        </Link>
-                                                        <Link
-                                                            to="/me/donations"
-                                                            role="menuitem"
-                                                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
-                                                        >
-                                                            <Icon
-                                                                name="wallet"
-                                                                size={16}
-                                                                className="text-primary"
-                                                            />
-                                                            <span>{tr('Khoản ủng hộ')}</span>
-                                                        </Link>
-                                                        <Link
-                                                            to="/me/organizations"
-                                                            role="menuitem"
-                                                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
-                                                        >
-                                                            <Icon
-                                                                name="building"
-                                                                size={16}
-                                                                className="text-primary"
-                                                            />
-                                                            <span>{tr('Tổ chức của tôi')}</span>
-                                                        </Link>
-                                                        <Link
-                                                            to="/proposals"
-                                                            role="menuitem"
-                                                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
-                                                        >
-                                                            <Icon
-                                                                name="file"
-                                                                size={16}
-                                                                className="text-primary"
-                                                            />
-                                                            <span>{tr('Đề xuất chiến dịch')}</span>
-                                                        </Link>
-                                                    </>
-                                                )}
                                             </div>
 
                                             <div className="border-t border-border pt-1.5">
@@ -428,12 +305,14 @@ export function AppLayout() {
                         aria-label={tr('Điều hướng di động')}
                         className="ui-popover-enter border-t border-border bg-surface px-4 py-3 md:hidden space-y-1"
                     >
-                        <div className="mb-2 flex items-center justify-between border-b border-border pb-2 sm:hidden">
-                            <span className="text-xs font-semibold text-text-secondary">
-                                {tr('Language / Ngôn ngữ')}
-                            </span>
-                            <LanguageSwitch />
-                        </div>
+                        {!user && (
+                            <div className="mb-2 flex items-center justify-between border-b border-border pb-2 sm:hidden">
+                                <span className="text-xs font-semibold text-text-secondary">
+                                    {tr('Language / Ngôn ngữ')}
+                                </span>
+                                <LanguageSwitch />
+                            </div>
+                        )}
                         <NavLink
                             to="/"
                             end
@@ -501,7 +380,8 @@ export function AppLayout() {
                         ) : user ? (
                             <div className="mt-2 border-t border-border pt-2 space-y-0.5">
                                 <NavLink
-                                    to="/manage/campaigns"
+                                    to="/me"
+                                    end
                                     className={({ isActive }) =>
                                         `block rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                                             isActive
@@ -511,20 +391,7 @@ export function AppLayout() {
                                     }
                                     onClick={() => setMobileNavOpen(false)}
                                 >
-                                    {tr('Chiến dịch của tôi')}
-                                </NavLink>
-                                <NavLink
-                                    to="/proposals"
-                                    className={({ isActive }) =>
-                                        `block rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
-                                            isActive
-                                                ? 'bg-primary-light text-primary font-semibold'
-                                                : 'text-text-secondary hover:bg-surface-muted hover:text-text-primary'
-                                        }`
-                                    }
-                                    onClick={() => setMobileNavOpen(false)}
-                                >
-                                    {tr('Đề xuất')}
+                                    {tr('Không gian của tôi')}
                                 </NavLink>
                                 <NavLink
                                     to="/me/profile"
@@ -538,6 +405,32 @@ export function AppLayout() {
                                     onClick={() => setMobileNavOpen(false)}
                                 >
                                     {tr('Hồ sơ cá nhân')}
+                                </NavLink>
+                                <NavLink
+                                    to="/me/settings"
+                                    className={({ isActive }) =>
+                                        `block rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                                            isActive
+                                                ? 'bg-primary-light text-primary font-semibold'
+                                                : 'text-text-secondary hover:bg-surface-muted hover:text-text-primary'
+                                        }`
+                                    }
+                                    onClick={() => setMobileNavOpen(false)}
+                                >
+                                    {tr('Cài đặt')}
+                                </NavLink>
+                                <NavLink
+                                    to="/guide"
+                                    className={({ isActive }) =>
+                                        `block rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                                            isActive
+                                                ? 'bg-primary-light text-primary font-semibold'
+                                                : 'text-text-secondary hover:bg-surface-muted hover:text-text-primary'
+                                        }`
+                                    }
+                                    onClick={() => setMobileNavOpen(false)}
+                                >
+                                    {tr('Hướng dẫn tham gia')}
                                 </NavLink>
                             </div>
                         ) : null}

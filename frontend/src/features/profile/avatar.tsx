@@ -8,6 +8,7 @@ import type { Profile } from './types';
 import { Icon } from '../../shared/components/Icon';
 import { errorMessage } from '../../shared/api/errors';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
+import { ImageViewer } from '../../shared/components/ImageViewer';
 
 async function getAvatar(): Promise<Blob | null> {
     const response = await apiClient.get<Blob>('/me/avatar', { responseType: 'blob' });
@@ -34,11 +35,11 @@ function useAvatarUrl() {
     return { user, url };
 }
 
-export function UserAvatar({ className = 'avatar' }: { className?: string }) {
+export function UserAvatar({ className = '' }: { className?: string }) {
     useLanguage();
     const { user, url } = useAvatarUrl();
     return (
-        <span className={className}>
+        <span className={`avatar overflow-hidden shrink-0 ${className}`.trim()}>
             {renderText(
                 url ? (
                     <img className="avatar-image" src={url} alt={tr('Ảnh đại diện')} />
@@ -61,6 +62,7 @@ export function EditableUserAvatar({
     const client = useQueryClient();
     const { user, url } = useAvatarUrl();
     const [menuOpen, setMenuOpen] = useState(false);
+    const [viewing, setViewing] = useState(false);
     const [confirmRemove, setConfirmRemove] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
@@ -122,11 +124,21 @@ export function EditableUserAvatar({
 
     const handleFileSelect = (selected?: File) => {
         if (!selected) return;
-        if (!['image/png', 'image/jpeg'].includes(selected.type) || selected.size > 1048576) {
+        if (!['image/png', 'image/jpeg'].includes(selected.type)) {
             onFeedback?.({
                 tone: 'error',
-                message: tr('Chọn ảnh PNG hoặc JPEG không quá 1 MB'),
+                message: tr('Định dạng ảnh không hỗ trợ. Vui lòng chọn PNG hoặc JPEG.'),
             });
+            setMenuOpen(false);
+            if (fileInputRef.current) fileInputRef.current.value = '';
+            return;
+        }
+        if (selected.size > 1048576) {
+            onFeedback?.({
+                tone: 'error',
+                message: tr('Ảnh vượt quá giới hạn 1 MB. Vui lòng chọn ảnh nhỏ hơn.'),
+            });
+            setMenuOpen(false);
             if (fileInputRef.current) fileInputRef.current.value = '';
             return;
         }
@@ -153,7 +165,7 @@ export function EditableUserAvatar({
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 aria-label={tr('Chỉnh sửa ảnh đại diện')}
-                title={tr('Nhấn để thay đổi hoặc xóa ảnh đại diện')}
+                title={tr('Nhấn để xem, thay đổi hoặc xóa ảnh đại diện')}
                 onClick={() => setMenuOpen((o) => !o)}
                 className={`group relative overflow-hidden ${className} transition-shadow hover:ring-3 hover:ring-primary/25 disabled:opacity-60`}
             >
@@ -183,6 +195,20 @@ export function EditableUserAvatar({
                     role="menu"
                     className="ui-popover-enter absolute left-0 z-30 mt-2 w-52 rounded-2xl border border-border bg-surface p-1.5 shadow-xl ring-1 ring-slate-900/5"
                 >
+                    {url && (
+                        <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                                setMenuOpen(false);
+                                setViewing(true);
+                            }}
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-text-primary transition-colors hover:bg-primary-light hover:text-primary"
+                        >
+                            <Icon name="eye" size={15} className="text-primary" />
+                            <span>{tr('Xem ảnh đại diện')}</span>
+                        </button>
+                    )}
                     <button
                         type="button"
                         role="menuitem"
@@ -211,10 +237,15 @@ export function EditableUserAvatar({
                             <span>{tr('Xóa ảnh đại diện')}</span>
                         </button>
                     )}
-                    <p className="mt-1 border-t border-border px-3 pb-1 pt-1.5 text-[11px] text-text-secondary">
-                        {tr('PNG hoặc JPEG, tối đa 1 MB.')}
-                    </p>
                 </div>
+            )}
+
+            {viewing && url && (
+                <ImageViewer
+                    src={url}
+                    caption={tr('Ảnh đại diện')}
+                    onClose={() => setViewing(false)}
+                />
             )}
 
             <ConfirmDialog

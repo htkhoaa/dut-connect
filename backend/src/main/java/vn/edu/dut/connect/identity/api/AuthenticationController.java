@@ -75,6 +75,16 @@ public class AuthenticationController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/logout-all")
+    public ResponseEntity<Void> logoutAll(
+        Authentication authentication,
+        HttpServletResponse response
+    ) {
+        service.logoutAll(UUID.fromString(authentication.getName()));
+        cookies.clear(response);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/me")
     public UserSummary me(Authentication authentication) {
         return UserSummary.from(access.activeUser(UUID.fromString(authentication.getName())));

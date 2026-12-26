@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { login, register, logout, requestLoginLink, verifyLoginLink } from './api';
+import { login, register, logout, logoutAll, requestLoginLink, verifyLoginLink } from './api';
 import { refreshSession } from '../../shared/api/client';
 
 let initialization: Promise<void> | undefined;
@@ -23,6 +23,10 @@ export function useRegister() {
 
 export function useLogout() {
     return useMutation({ mutationFn: logout });
+}
+
+export function useLogoutAll() {
+    return useMutation({ mutationFn: logoutAll });
 }
 export function useRequestLoginLink() {
     return useMutation({ mutationFn: requestLoginLink });

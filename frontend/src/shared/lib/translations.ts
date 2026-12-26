@@ -1210,4 +1210,47 @@ export const english: Record<string, string> = {
         'The certificate attachment could not be generated.',
     'Thư đang được xử lý hoặc đang chờ xác nhận. Không gửi lại để tránh trùng thư; hãy kiểm tra lại sau.':
         'Delivery is processing or awaiting confirmation. Check again later to avoid duplicate emails.',
+    'Xem ảnh đại diện': 'View profile photo',
+    'Nhấn để xem, thay đổi hoặc xóa ảnh đại diện':
+        'Click to view, change or remove your profile photo',
+    'Định dạng ảnh không hỗ trợ. Vui lòng chọn PNG hoặc JPEG.':
+        'Unsupported image format. Please choose a PNG or JPEG image.',
+    'Ảnh vượt quá giới hạn 1 MB. Vui lòng chọn ảnh nhỏ hơn.':
+        'Image exceeds the 1 MB limit. Please choose a smaller image.',
+    'Cài đặt': 'Settings',
+    'TÀI KHOẢN & TÙY CHỌN': 'ACCOUNT & PREFERENCES',
+    'Quản lý ngôn ngữ, thông báo và phiên đăng nhập của tài khoản.':
+        'Manage language, notifications and sign-in sessions for your account.',
+    '← Không gian của tôi': '← My space',
+    'Tài khoản sinh viên DUT': 'DUT student account',
+    'Chỉnh sửa hồ sơ': 'Edit profile',
+    'Ngôn ngữ hiển thị': 'Display language',
+    'Thay đổi ngôn ngữ giao diện trên toàn bộ hệ thống.':
+        'Switch the interface language across the entire platform.',
+    'Trải nghiệm & Thông báo': 'Experience & Notifications',
+    'Tùy chỉnh hiển thị trên trình duyệt này.': 'Customize preferences on this browser.',
+    'Thông báo nổi trực tiếp': 'Real-time pop-up notifications',
+    'Hiển thị hộp thông báo ở góc màn hình khi có cập nhật mới. Tắt tùy chọn này vẫn giữ đầy đủ thông báo ở biểu tượng chuông.':
+        'Show corner pop-ups when new updates arrive. Turning this off keeps all notifications in the bell menu.',
+    'Giảm hiệu ứng chuyển động': 'Reduce motion',
+    'Hạn chế các hiệu ứng chuyển cảnh trên giao diện để đọc tập trung hơn và tiết kiệm pin.':
+        'Minimize interface animations for calmer reading and better battery life.',
+    'Phiên đăng nhập & Bảo mật': 'Sessions & Security',
+    'Quản lý phiên đăng nhập trên thiết bị hiện tại và các thiết bị khác.':
+        'Manage sign-in sessions on this device and other devices.',
+    'Đăng xuất khỏi thiết bị này': 'Sign out of this device',
+    'Kết thúc phiên đăng nhập hiện tại trên trình duyệt này.':
+        'End your current sign-in session in this browser.',
+    'Đăng xuất khỏi tất cả thiết bị': 'Sign out of all devices',
+    'Thu hồi toàn bộ phiên đăng nhập đang hoạt động trên điện thoại, máy tính và các trình duyệt khác.':
+        'Revoke every active sign-in session across phones, computers and other browsers.',
+    'Đăng xuất tất cả': 'Sign out all',
+    'Đăng xuất khỏi tất cả thiết bị?': 'Sign out of all devices?',
+    'Toàn bộ phiên đăng nhập trên mọi thiết bị sẽ bị thu hồi và bạn cần đăng nhập lại.':
+        'All active sign-in sessions on every device will be revoked and you will need to sign in again.',
+    'Trợ giúp & Hỗ trợ': 'Help & Support',
+    'Tìm hiểu quy trình tham gia và sử dụng nền tảng DUT Connect.':
+        'Learn how to participate and use DUT Connect.',
+    'Tình nguyện, quyên góp & tạo đề xuất': 'Volunteering, donating & creating proposals',
+    'Xem các hoạt động cộng đồng mới nhất': 'Browse the latest community activities',
 };

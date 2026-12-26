@@ -140,6 +140,12 @@ public class AuthenticationService {
         refreshTokens.revokeSession(userId, tokens.hash(raw), Instant.now());
     }
 
+    @Transactional
+    public void logoutAll(UUID userId) {
+        users.lockUser(userId).orElseThrow(AuthenticationService::invalidRefresh);
+        refreshTokens.revokeUserTokens(userId, Instant.now());
+    }
+
     public Session issue(User user, Instant now) {
         String raw = tokens.randomRefreshToken();
         refreshTokens.insertToken(

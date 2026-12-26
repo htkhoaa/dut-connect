@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage, tr, renderText } from '../lib/i18n';
 import { Icon } from './Icon';
+import { useUserPreferences } from '../../features/settings/preferences';
 
 export interface BannerItem {
     id: string;
@@ -26,6 +27,7 @@ export function FloatingNotificationContainer() {
         // - Campaign Admin gets: "Ủng hộ mới: <amount>" (DONATION_RECEIVED)
         // - Other system notifications (Proposal approved/rejected, etc.)
         const handleNotification = (e: Event) => {
+            if (!useUserPreferences.getState().realtimePopups) return;
             const event = e as CustomEvent;
             const data = event.detail;
             if (!data) return;

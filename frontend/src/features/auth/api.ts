@@ -11,7 +11,11 @@ export async function register(values: RegisterValues) {
 }
 
 export async function logout() {
-    await logoutSession();
+    await logoutSession(false);
+}
+
+export async function logoutAll() {
+    await logoutSession(true);
 }
 
 export async function currentUser() {

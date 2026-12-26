@@ -42,21 +42,22 @@ export async function loginSession(values: LoginValues) {
     }
 }
 
-export async function logoutSession() {
+export async function logoutSession(allDevices = false) {
     beginSessionChange();
+    const endpoint = allDevices ? '/auth/logout-all' : '/auth/logout';
     try {
         if (refreshRequest) {
             const session = await refreshRequest.catch(() => undefined);
             if (session) useAuth.getState().accept(session);
         }
         try {
-            await apiClient.post('/auth/logout');
+            await apiClient.post(endpoint);
         } catch (error: unknown) {
             if (!axios.isAxiosError(error) || error.response?.status !== 401) throw error;
             // Logout is protected: rotate an expired access token once, while
             // other requests remain unable to refresh or change accounts.
             await rotateSession();
-            await apiClient.post('/auth/logout');
+            await apiClient.post(endpoint);
         }
         clearSession();
     } finally {
