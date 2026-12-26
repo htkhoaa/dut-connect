@@ -12,6 +12,8 @@ interface PlanReviewProps {
     categories: Category[];
     organizations: OrganizationOption[];
     pendingImages: PendingPlanImage[];
+    coverPreviewUrl?: string | null;
+    hasUploadedCover?: boolean;
     qrPreviewUrl?: string | null;
     hasUploadedQr?: boolean;
     onEditDetails: () => void;
@@ -22,6 +24,8 @@ export function PlanReview({
     categories,
     organizations,
     pendingImages,
+    coverPreviewUrl,
+    hasUploadedCover,
     qrPreviewUrl,
     hasUploadedQr,
     onEditDetails,
@@ -50,7 +54,13 @@ export function PlanReview({
                 <dd>
                     {values.startDate} → {values.endDate}
                 </dd>
-                <dt>{tr('Hình ảnh & Video')}</dt>
+                <dt>{tr('Ảnh bìa chiến dịch')}</dt>
+                <dd>
+                    {coverPreviewUrl || hasUploadedCover
+                        ? tr('Ảnh bìa riêng')
+                        : tr('Ảnh bìa mặc định')}
+                </dd>
+                <dt>{tr('Thư viện ảnh & video')}</dt>
                 <dd>{pendingImages.length}</dd>
             </dl>
             <p className="whitespace-pre-wrap break-words text-sm text-text-secondary">
@@ -93,6 +103,18 @@ export function PlanReview({
                     {tr('Tổng tình nguyện viên *')}: {values.targetVolunteerCount} ·{' '}
                     {tr('Hạn đăng ký')}: {values.applicationDeadline}
                 </p>
+            )}
+            {coverPreviewUrl && (
+                <div className="space-y-1.5">
+                    <p className="text-xs font-semibold text-text-secondary">
+                        {tr('Ảnh bìa chiến dịch')}
+                    </p>
+                    <img
+                        src={coverPreviewUrl}
+                        alt={tr('Ảnh bìa chiến dịch')}
+                        className="aspect-16/9 w-64 rounded-xl border border-border object-cover"
+                    />
+                </div>
             )}
             {pendingImages.length > 0 && (
                 <div className="flex gap-2 overflow-x-auto">

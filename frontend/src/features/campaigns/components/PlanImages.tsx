@@ -29,11 +29,11 @@ export function PlanImages({
                 <div>
                     <h3 className="flex items-center gap-2 text-base font-bold text-text-primary">
                         <Icon name="image" size={18} className="text-primary" />
-                        <span>{tr('Hình ảnh & video chiến dịch')}</span>
+                        <span>{tr('Thư viện ảnh & video')}</span>
                     </h3>
                     <p className="mt-1 text-xs leading-relaxed text-text-secondary">
                         {tr(
-                            'Tải lên ảnh (PNG, JPG tối đa 5 MB) hoặc video giới thiệu chiến dịch (MP4, WebM, MOV tối đa 25 MB).',
+                            'Tải lên ảnh hoạt động (PNG, JPG tối đa 5 MB) hoặc video giới thiệu chiến dịch (MP4, WebM, MOV tối đa 25 MB).',
                         )}
                     </p>
                 </div>
@@ -167,7 +167,7 @@ export function PlanImages({
                     </p>
                     <p className="text-xs text-text-secondary">
                         {tr(
-                            'Nhấn vào đây để tải ảnh bìa, ảnh hoạt động hoặc video minh họa cho chiến dịch',
+                            'Nhấn vào đây để tải ảnh hoạt động hoặc video minh họa vào thư viện chiến dịch',
                         )}
                     </p>
                 </button>

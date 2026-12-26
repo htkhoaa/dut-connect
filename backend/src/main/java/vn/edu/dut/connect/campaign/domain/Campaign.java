@@ -59,6 +59,12 @@ public class Campaign {
     @Column(name = "donation_qr_content_type", length = 100)
     private String donationQrContentType;
 
+    @Column(name = "cover_image_data", columnDefinition = "bytea")
+    private byte[] coverImageData;
+
+    @Column(name = "cover_image_content_type", length = 100)
+    private String coverImageContentType;
+
     protected Campaign() {}
 
     public Campaign(Proposal proposal, String slug) {
@@ -73,6 +79,8 @@ public class Campaign {
         this.slug = slug;
         this.donationQrData = proposal.donationQrData();
         this.donationQrContentType = proposal.donationQrContentType();
+        this.coverImageData = proposal.coverImageData();
+        this.coverImageContentType = proposal.coverImageContentType();
         status = CampaignStatus.ACTIVE;
         createdAt = Instant.now();
         updatedAt = createdAt;
@@ -251,6 +259,42 @@ public class Campaign {
         }
         this.donationQrData = data;
         this.donationQrContentType = contentType;
+        touch();
+    }
+
+    public byte[] coverImageData() {
+        return coverImageData;
+    }
+
+    public String coverImageContentType() {
+        return coverImageContentType;
+    }
+
+    public boolean hasCoverImage() {
+        return coverImageData != null && coverImageData.length > 0;
+    }
+
+    public void updateCoverImage(byte[] data, String contentType) {
+        if (status == CampaignStatus.COMPLETED || status == CampaignStatus.CANCELLED) {
+            throw new CampaignViolation(
+                "INVALID_STATE_TRANSITION",
+                "Campaign no longer accepts cover image changes"
+            );
+        }
+        this.coverImageData = data;
+        this.coverImageContentType = contentType;
+        touch();
+    }
+
+    public void clearCoverImage() {
+        if (status == CampaignStatus.COMPLETED || status == CampaignStatus.CANCELLED) {
+            throw new CampaignViolation(
+                "INVALID_STATE_TRANSITION",
+                "Campaign no longer accepts cover image changes"
+            );
+        }
+        this.coverImageData = null;
+        this.coverImageContentType = null;
         touch();
     }
 }

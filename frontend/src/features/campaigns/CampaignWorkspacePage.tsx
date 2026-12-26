@@ -11,6 +11,7 @@ import { campaignStatuses, modes } from './presentation';
 import type { CampaignAction, CampaignStatus } from './types';
 import { PlanForm } from './components/PlanForm';
 import { CampaignSkills } from './components/CampaignSkills';
+import { CampaignCoverCard } from './components/CampaignCoverCard';
 import { CampaignGallery } from './CampaignGallery';
 import { errorMessage } from '../../shared/api/errors';
 import { Card } from '../../shared/components/Card';
@@ -155,6 +156,8 @@ function CampaignWorkspace({ campaignId }: { campaignId: string }) {
                 onCampaignCompleted={() => void query.refetch()}
             />
 
+            <CampaignCoverCard campaign={c} />
+
             <CampaignGallery campaignId={c.id} canManage={c.canManage} />
 
             {canEdit ? (
@@ -170,6 +173,7 @@ function CampaignWorkspace({ campaignId }: { campaignId: string }) {
                         organizationName={c.organizerName}
                         modeLocked={c.status !== 'DRAFT'}
                         hasExistingDonationQr={c.hasDonationQr}
+                        hasExistingCoverImage={c.hasCoverImage}
                     />
                 </Card>
             ) : c.status === 'ACTIVE' || c.status === 'COMPLETED' ? (

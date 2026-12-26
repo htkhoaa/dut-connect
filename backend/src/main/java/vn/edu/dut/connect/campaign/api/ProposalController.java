@@ -122,4 +122,42 @@ public class ProposalController {
     public ProposalDetail deleteDonationQr(Authentication auth, @PathVariable UUID id) {
         return service.clearDonationQr(id, CurrentActor.id(auth));
     }
+
+    @PostMapping(value = "/{id}/cover-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ProposalDetail uploadCoverImage(
+        Authentication auth,
+        @PathVariable UUID id,
+        @RequestParam("file") MultipartFile file
+    ) throws IOException {
+        var uploaded = UploadedFiles.image(file);
+        return service.uploadCoverImage(
+            id,
+            CurrentActor.id(auth),
+            uploaded.bytes(),
+            uploaded.contentType()
+        );
+    }
+
+    @GetMapping("/{id}/cover-image")
+    public ResponseEntity<byte[]> getCoverImage(Authentication auth, @PathVariable UUID id) {
+        var proposal = service.loadProposalForQr(id, CurrentActor.id(auth));
+        if (!proposal.hasCoverImage()) {
+            throw ApplicationFailure.missing("No cover image uploaded for this proposal");
+        }
+        return ResponseEntity.ok()
+            .cacheControl(CacheControl.noStore())
+            .contentType(
+                MediaType.parseMediaType(
+                    proposal.coverImageContentType() != null
+                        ? proposal.coverImageContentType()
+                        : "image/jpeg"
+                )
+            )
+            .body(proposal.coverImageData());
+    }
+
+    @DeleteMapping("/{id}/cover-image")
+    public ProposalDetail deleteCoverImage(Authentication auth, @PathVariable UUID id) {
+        return service.clearCoverImage(id, CurrentActor.id(auth));
+    }
 }

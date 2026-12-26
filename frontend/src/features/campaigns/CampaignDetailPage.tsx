@@ -1,6 +1,5 @@
 import { ImageViewer } from '../../shared/components/ImageViewer';
 import { ApiImage } from '../../shared/components/ApiImage';
-import { isVideoContentType } from '../../shared/components/ApiVideo';
 import { useLanguage, tr, renderText } from '../../shared/lib/i18n';
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
@@ -61,23 +60,13 @@ export function CampaignDetailPage() {
     );
     const [showEndModal, setShowEndModal] = useState(false);
     const [showResultModal, setShowResultModal] = useState(false);
-    const [coverIndex, setCoverIndex] = useState<number | null>(null);
+    const [showCover, setShowCover] = useState(false);
     const [showThankYouModal, setShowThankYouModal] = useState(false);
     const transitionMutation = useTransitionCampaign(campaignId || '');
     const dashboardQuery = useCampaignDashboard(
         campaignId || '',
         !!query.data?.canManage || user?.role === 'ADMIN',
     );
-    const galleryQuery = useQuery({
-        queryKey: ['campaign-gallery', campaignId],
-        queryFn: async () =>
-            (
-                await apiClient.get<
-                    Array<{ id: string; imageUrl: string; contentType?: string }>
-                >(`/campaigns/${campaignId}/gallery`)
-            ).data,
-        enabled: !!campaignId,
-    });
     const publicResultsQuery = useQuery({
         queryKey: ['campaign-public-results', campaignId, user?.id || 'guest'],
         queryFn: async () =>
@@ -107,7 +96,6 @@ export function CampaignDetailPage() {
                 <CompletedCampaignShowcase
                     campaign={c}
                     results={publicResultsQuery.data}
-                    gallery={galleryQuery.data ?? []}
                 />
             );
         }
@@ -122,6 +110,10 @@ export function CampaignDetailPage() {
         { key: 'tasks', label: tr('Nhiệm vụ'), icon: 'check' },
     ];
 
+    const coverSrc = c.hasCoverImage
+        ? `/api/v1/campaigns/${c.id}/cover-image?v=${c.version}`
+        : campaignVisual(c.categoryName, c.content.title).image;
+
     return (
         <div className="space-y-7">
             <Link className="ui-button ui-button-secondary" to="/campaigns">
@@ -131,10 +123,7 @@ export function CampaignDetailPage() {
 
             <section className="detail-hero">
                 <ApiImage
-                    src={
-                        galleryQuery.data?.find((item) => !isVideoContentType(item.contentType))
-                            ?.imageUrl ?? campaignVisual(c.categoryName, c.content.title).image
-                    }
+                    src={coverSrc}
                     alt={campaignVisual(c.categoryName, c.content.title).alt}
                 />
                 <div className="detail-hero-shade" />
@@ -163,7 +152,7 @@ export function CampaignDetailPage() {
                 </div>
                 <button
                     type="button"
-                    onClick={() => setCoverIndex(0)}
+                    onClick={() => setShowCover(true)}
                     className="absolute bottom-4 right-4 z-10 inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-slate-900/60 px-3 py-2 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-slate-900/80"
                 >
                     <Icon name="image" size={15} />
@@ -224,55 +213,13 @@ export function CampaignDetailPage() {
                 </div>
             </div>
 
-            {coverIndex !== null && (() => {
-                const viewerImages: Array<{ id: string; src: string; contentType?: string }> =
-                    galleryQuery.data && galleryQuery.data.length > 0
-                        ? galleryQuery.data.map((img) => ({
-                              id: img.id,
-                              src: img.imageUrl,
-                              contentType: img.contentType,
-                          }))
-                        : [
-                              {
-                                  id: 'cover',
-                                  src: campaignVisual(c.categoryName, c.content.title).image,
-                              },
-                          ];
-                const safeIndex = Math.min(coverIndex, viewerImages.length - 1);
-                return (
-                    <ImageViewer
-                        key={viewerImages[safeIndex].id}
-                        src={viewerImages[safeIndex].src}
-                        contentType={viewerImages[safeIndex].contentType}
-                        caption={displayName(c.content.title)}
-                        onClose={() => setCoverIndex(null)}
-                        onPrevious={
-                            viewerImages.length > 1
-                                ? () =>
-                                      setCoverIndex(
-                                          safeIndex <= 0 ? viewerImages.length - 1 : safeIndex - 1,
-                                      )
-                                : undefined
-                        }
-                        onNext={
-                            viewerImages.length > 1
-                                ? () =>
-                                      setCoverIndex(
-                                          safeIndex >= viewerImages.length - 1 ? 0 : safeIndex + 1,
-                                      )
-                                : undefined
-                        }
-                        position={
-                            viewerImages.length > 1
-                                ? `${safeIndex + 1} / ${viewerImages.length}`
-                                : undefined
-                        }
-                        thumbnails={viewerImages.length > 1 ? viewerImages : undefined}
-                        activeIndex={safeIndex}
-                        onSelectIndex={setCoverIndex}
-                    />
-                );
-            })()}
+            {showCover && (
+                <ImageViewer
+                    src={coverSrc}
+                    caption={`${tr('Ảnh bìa chiến dịch')} · ${displayName(c.content.title)}`}
+                    onClose={() => setShowCover(false)}
+                />
+            )}
             <div className="detail-grid">
                 <div className="min-w-0 space-y-6">
                     {/* Financial summary at the very top for campaigns with donations */}

@@ -96,7 +96,8 @@ public class CampaignReadService {
             canManage,
             false,
             skills(c.id()),
-            c.hasDonationQr()
+            c.hasDonationQr(),
+            c.hasCoverImage()
         );
     }
 
@@ -158,7 +159,8 @@ public class CampaignReadService {
                     ? null
                     : c.content().fundraisingGoal().toPlainString(),
                 c.createdAt(),
-                c.version()
+                c.version(),
+                c.hasCoverImage()
             )
         );
     }

@@ -42,6 +42,12 @@ public class Proposal {
     @Column(name = "donation_qr_content_type", length = 100)
     private String donationQrContentType;
 
+    @Column(name = "cover_image_data", columnDefinition = "bytea")
+    private byte[] coverImageData;
+
+    @Column(name = "cover_image_content_type", length = 100)
+    private String coverImageContentType;
+
     protected Proposal() {}
 
     public Proposal(UUID proposer, CampaignContent content) {
@@ -218,6 +224,42 @@ public class Proposal {
         }
         this.donationQrData = null;
         this.donationQrContentType = null;
+        touch();
+    }
+
+    public byte[] coverImageData() {
+        return coverImageData;
+    }
+
+    public String coverImageContentType() {
+        return coverImageContentType;
+    }
+
+    public boolean hasCoverImage() {
+        return coverImageData != null && coverImageData.length > 0;
+    }
+
+    public void updateCoverImage(byte[] data, String contentType) {
+        if (status == ProposalStatus.APPROVED || status == ProposalStatus.CANCELLED) {
+            throw new CampaignViolation(
+                "INVALID_STATE_TRANSITION",
+                "Proposal no longer accepts cover image changes"
+            );
+        }
+        this.coverImageData = data;
+        this.coverImageContentType = contentType;
+        touch();
+    }
+
+    public void clearCoverImage() {
+        if (status == ProposalStatus.APPROVED || status == ProposalStatus.CANCELLED) {
+            throw new CampaignViolation(
+                "INVALID_STATE_TRANSITION",
+                "Proposal no longer accepts cover image changes"
+            );
+        }
+        this.coverImageData = null;
+        this.coverImageContentType = null;
         touch();
     }
 }

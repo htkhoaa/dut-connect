@@ -1,5 +1,6 @@
 import { ApiImage } from '../../shared/components/ApiImage';
 import { ApiVideo, isVideoContentType } from '../../shared/components/ApiVideo';
+import { ImageViewer } from '../../shared/components/ImageViewer';
 import { useLanguage, tr, renderText, locale } from '../../shared/lib/i18n';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -51,6 +52,7 @@ function ProposalDetail({ id }: { id: string }) {
             ).data,
     });
     const [action, setAction] = useState<ReviewAction | null>(null);
+    const [showCover, setShowCover] = useState(false);
     const reason = useForm<{ reason: string }>({ defaultValues: { reason: '' } });
     if (query.isPending) return <LoadingState />;
     if (query.isError)
@@ -124,6 +126,26 @@ function ProposalDetail({ id }: { id: string }) {
                                 className="h-44 w-44 rounded-xl object-contain"
                             />
                         </div>
+                    </div>
+                )}
+                {p.hasCoverImage && (
+                    <div className="mt-5 border-t border-border pt-4">
+                        <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-text-primary">
+                            <Icon name="camera" size={16} className="text-primary" />
+                            <span>{tr('Ảnh bìa chiến dịch')}</span>
+                        </h3>
+                        <button
+                            type="button"
+                            onClick={() => setShowCover(true)}
+                            aria-label={tr('Xem ảnh bìa')}
+                            className="group relative block aspect-16/9 w-full max-w-md overflow-hidden rounded-xl border border-border bg-surface-muted shadow-xs"
+                        >
+                            <ApiImage
+                                src={`/api/v1/proposals/${p.id}/cover-image`}
+                                alt={tr('Ảnh bìa chiến dịch')}
+                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            />
+                        </button>
                     </div>
                 )}
                 {galleryQuery.data && galleryQuery.data.length > 0 && (
@@ -205,6 +227,7 @@ function ProposalDetail({ id }: { id: string }) {
                             organizationName={p.organizationName || undefined}
                             proposalStatus={p.status}
                             hasExistingDonationQr={p.hasDonationQr}
+                            hasExistingCoverImage={p.hasCoverImage}
                         />
                         {renderText(
                             p.status === 'REJECTED' && (
@@ -285,6 +308,13 @@ function ProposalDetail({ id }: { id: string }) {
                         {tr('Đã xét duyệt đề xuất.')}
                     </p>
                 ),
+            )}
+            {showCover && (
+                <ImageViewer
+                    src={`/api/v1/proposals/${p.id}/cover-image`}
+                    caption={tr('Ảnh bìa chiến dịch')}
+                    onClose={() => setShowCover(false)}
+                />
             )}
             <ConfirmDialog
                 open={action !== null}

@@ -149,6 +149,33 @@ public class ProposalService {
     }
 
     @Transactional
+    public ProposalDetail uploadCoverImage(
+        UUID id,
+        UUID actor,
+        byte[] bytes,
+        String contentType
+    ) {
+        var proposal = proposals
+            .lock(id)
+            .orElseThrow(() -> ApplicationFailure.missing("Proposal not found"));
+        access.proposer(proposal, actor);
+        proposal.updateCoverImage(bytes, contentType);
+        proposals.save(proposal);
+        return detail(proposal, actor);
+    }
+
+    @Transactional
+    public ProposalDetail clearCoverImage(UUID id, UUID actor) {
+        var proposal = proposals
+            .lock(id)
+            .orElseThrow(() -> ApplicationFailure.missing("Proposal not found"));
+        access.proposer(proposal, actor);
+        proposal.clearCoverImage();
+        proposals.save(proposal);
+        return detail(proposal, actor);
+    }
+
+    @Transactional
     public ProposalDetail edit(UUID id, UUID actor, PatchRequest request) {
         var proposal = proposals
             .lock(id)
@@ -205,7 +232,8 @@ public class ProposalService {
                 p.status() == ProposalStatus.PENDING ||
                 p.status() == ProposalStatus.REJECTED) &&
                 p.proposerId().equals(actor),
-            p.hasDonationQr()
+            p.hasDonationQr(),
+            p.hasCoverImage()
         );
     }
 

@@ -118,6 +118,7 @@ public class InfrastructureSecurityConfiguration {
                     .requestMatchers(
                         HttpMethod.GET,
                         "/api/v1/campaigns/*/gallery",
+                        "/api/v1/campaigns/*/cover-image",
                         "/api/v1/proposals/*/gallery",
                         "/api/v1/campaigns/gallery/*/image"
                     )

@@ -6,6 +6,7 @@ import { campaignStatuses, modes } from '../presentation';
 import { campaignVisual } from '../visuals';
 import { catalogLabel } from '../../../shared/lib/catalogLabels';
 import { Card } from '../../../shared/components/Card';
+import { ApiImage } from '../../../shared/components/ApiImage';
 import { Icon } from '../../../shared/components/Icon';
 import { Badge } from '../../../shared/components/Badge';
 import { Fundraising } from '../../finance/Fundraising';
@@ -35,7 +36,15 @@ export function CampaignCard({
     return (
         <Card className="campaign-card group flex h-full flex-col">
             <Link to={path} className="campaign-cover block" tabIndex={-1} aria-hidden="true">
-                <img src={visual.image} alt="" loading="lazy" />
+                {c.hasCoverImage ? (
+                    <ApiImage
+                        src={`/api/v1/campaigns/${c.id}/cover-image?v=${c.version}`}
+                        alt=""
+                        loading="lazy"
+                    />
+                ) : (
+                    <img src={visual.image} alt="" loading="lazy" />
+                )}
                 <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-linear-to-t from-slate-950/65 via-slate-900/10 to-transparent"

@@ -1416,4 +1416,28 @@ export const english: Record<string, string> = {
         'Volunteer team cannot be edited in the current campaign status.',
     'Không thể sửa đăng ký hoặc đội tình nguyện ở trạng thái chiến dịch hiện tại.':
         'Applications and volunteer team cannot be edited in the current campaign status.',
+    'Ảnh bìa chiến dịch': 'Campaign cover photo',
+    'Chọn ảnh bìa': 'Choose cover photo',
+    'Tải ảnh bìa': 'Upload cover photo',
+    'Đổi ảnh bìa': 'Change cover photo',
+    'Xóa ảnh bìa': 'Remove cover photo',
+    'Xóa ảnh bìa riêng?': 'Remove custom cover photo?',
+    'Ảnh bìa riêng': 'Custom cover',
+    'Ảnh bìa mặc định': 'Default cover',
+    'Chọn ảnh bìa PNG hoặc JPEG không quá 5 MB.': 'Choose a PNG or JPEG cover image up to 5 MB.',
+    'Hiển thị tách biệt với thư viện ảnh & video của chiến dịch.':
+        'Displayed separately from the campaign photo & video gallery.',
+    'Đang dùng ảnh bìa mặc định theo danh mục. Bạn có thể tải lên ảnh bìa riêng.':
+        'Using the default category cover photo. You can upload a custom cover photo.',
+    'Ảnh bìa sẽ quay về ảnh mặc định theo danh mục. Thư viện ảnh & video của chiến dịch không bị ảnh hưởng.':
+        'The cover photo will revert to the default category visual. The campaign photo & video gallery will not be affected.',
+    'Hiển thị ở thẻ chiến dịch và đầu trang chi tiết, tách riêng khỏi thư viện ảnh & video (PNG, JPG tối đa 5 MB).':
+        'Displayed on campaign cards and the detail header, separate from the photo & video gallery (PNG, JPG max 5 MB).',
+    'Chưa chọn ảnh bìa riêng (tùy chọn)': 'No custom cover photo selected (optional)',
+    'Nếu bỏ trống, hệ thống sẽ tự dùng ảnh bìa mặc định theo danh mục.':
+        'If left empty, the system will use the default category cover photo.',
+    'Tải lên ảnh hoạt động (PNG, JPG tối đa 5 MB) hoặc video giới thiệu chiến dịch (MP4, WebM, MOV tối đa 25 MB).':
+        'Upload activity photos (PNG, JPG max 5 MB) or campaign showcase videos (MP4, WebM, MOV max 25 MB).',
+    'Nhấn vào đây để tải ảnh hoạt động hoặc video minh họa vào thư viện chiến dịch':
+        'Click here to upload activity photos or videos into the campaign gallery',
 };

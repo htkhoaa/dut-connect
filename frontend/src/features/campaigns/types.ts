@@ -57,6 +57,7 @@ export interface CampaignSummary {
     fundraisingGoal: string | null;
     createdAt: string;
     version: number;
+    hasCoverImage?: boolean;
 }
 export interface CampaignDetail {
     id: string;
@@ -76,6 +77,7 @@ export interface CampaignDetail {
     canAssignManagers: boolean;
     skills: SkillRequirement[];
     hasDonationQr?: boolean;
+    hasCoverImage?: boolean;
 }
 export interface ProposalSummary {
     id: string;
@@ -102,6 +104,7 @@ export interface ProposalDetail {
     campaignId: string | null;
     canEdit: boolean;
     hasDonationQr?: boolean;
+    hasCoverImage?: boolean;
 }
 export interface SkillRequirement {
     skillId: string;

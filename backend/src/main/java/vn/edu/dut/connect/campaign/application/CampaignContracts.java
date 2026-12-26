@@ -138,7 +138,8 @@ public final class CampaignContracts {
         long version,
         UUID campaignId,
         boolean canEdit,
-        boolean hasDonationQr
+        boolean hasDonationQr,
+        boolean hasCoverImage
     ) {}
 
     public record CampaignSummary(
@@ -157,7 +158,8 @@ public final class CampaignContracts {
         Integer targetVolunteerCount,
         String fundraisingGoal,
         Instant createdAt,
-        long version
+        long version,
+        boolean hasCoverImage
     ) {}
 
     public record CampaignDetail(
@@ -177,7 +179,8 @@ public final class CampaignContracts {
         boolean canManage,
         boolean canAssignManagers,
         List<SkillDto> skills,
-        boolean hasDonationQr
+        boolean hasDonationQr,
+        boolean hasCoverImage
     ) {}
 
     public record Requirement(

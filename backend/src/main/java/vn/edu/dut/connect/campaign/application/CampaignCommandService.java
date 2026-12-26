@@ -64,4 +64,46 @@ public class CampaignCommandService {
         log.info("Campaign transitioned actor={} campaign={} status={}", actor, id, next);
         return views.detail(campaign, actor);
     }
+
+    @Transactional
+    public CampaignDetail uploadCoverImage(
+        UUID id,
+        UUID actor,
+        byte[] bytes,
+        String contentType
+    ) {
+        var campaign = campaigns
+            .lock(id)
+            .orElseThrow(() -> ApplicationFailure.missing("Campaign not found"));
+        access.manager(id, actor);
+        campaign.updateCoverImage(bytes, contentType);
+        campaigns.save(campaign);
+        return views.detail(campaign, actor);
+    }
+
+    @Transactional
+    public CampaignDetail clearCoverImage(UUID id, UUID actor) {
+        var campaign = campaigns
+            .lock(id)
+            .orElseThrow(() -> ApplicationFailure.missing("Campaign not found"));
+        access.manager(id, actor);
+        campaign.clearCoverImage();
+        campaigns.save(campaign);
+        return views.detail(campaign, actor);
+    }
+
+    @Transactional(readOnly = true)
+    public Campaign loadCampaignForCover(UUID id, UUID actor) {
+        var campaign = campaigns
+            .find(id)
+            .orElseThrow(() -> ApplicationFailure.missing("Campaign not found"));
+        if (
+            campaign.status() == CampaignStatus.DRAFT &&
+            (actor == null ||
+                (!access.active(actor).admin() && campaigns.role(campaign.id(), actor).isEmpty()))
+        ) {
+            throw ApplicationFailure.missing("Campaign not found");
+        }
+        return campaign;
+    }
 }

@@ -38,6 +38,7 @@ export function PlanForm({
     modeLocked = false,
     proposalStatus,
     hasExistingDonationQr = false,
+    hasExistingCoverImage = false,
 }: {
     kind?: 'proposal' | 'campaign';
     id?: string;
@@ -48,6 +49,7 @@ export function PlanForm({
     modeLocked?: boolean;
     proposalStatus?: ProposalStatus;
     hasExistingDonationQr?: boolean;
+    hasExistingCoverImage?: boolean;
 }) {
     useLanguage();
     const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
@@ -89,8 +91,14 @@ export function PlanForm({
     const [qrPreviewUrl, setQrPreviewUrl] = useState<string | null>(null);
     const [hasUploadedQr, setHasUploadedQr] = useState(hasExistingDonationQr);
     const [qrError, setQrError] = useState<string | null>(null);
+    const [coverFile, setCoverFile] = useState<File | null>(null);
+    const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
+    const [hasUploadedCover, setHasUploadedCover] = useState(hasExistingCoverImage);
+    const [coverRemoved, setCoverRemoved] = useState(false);
+    const [coverError, setCoverError] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const qrInputRef = useRef<HTMLInputElement>(null);
+    const coverInputRef = useRef<HTMLInputElement>(null);
     const navigate = useNavigate();
     const mutation = kind === 'proposal' ? proposal : campaign;
     const mode = form.watch('contributionMode');
@@ -101,10 +109,80 @@ export function PlanForm({
     }, [hasExistingDonationQr]);
 
     useEffect(() => {
+        setHasUploadedCover(hasExistingCoverImage);
+        setCoverRemoved(false);
+    }, [hasExistingCoverImage]);
+
+    useEffect(() => {
         return () => {
             if (qrPreviewUrl) URL.revokeObjectURL(qrPreviewUrl);
         };
     }, [qrPreviewUrl]);
+
+    useEffect(() => {
+        return () => {
+            if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl);
+        };
+    }, [coverPreviewUrl]);
+
+    const handleCoverSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const selected = e.target.files?.[0];
+        if (!selected) return;
+        if (!['image/png', 'image/jpeg'].includes(selected.type) || selected.size > 5 * 1024 * 1024) {
+            setCoverError(tr('Chọn ảnh bìa PNG hoặc JPEG không quá 5 MB.'));
+            if (coverInputRef.current) coverInputRef.current.value = '';
+            return;
+        }
+        if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl);
+        setCoverFile(selected);
+        setCoverPreviewUrl(URL.createObjectURL(selected));
+        setCoverRemoved(false);
+        setCoverError(null);
+        if (coverInputRef.current) coverInputRef.current.value = '';
+    };
+
+    const syncCoverImage = async (targetId: string): Promise<number | undefined> => {
+        if (!coverFile && !coverRemoved) return undefined;
+        setUploadingImages(true);
+        try {
+            const endpoint =
+                kind === 'campaign'
+                    ? `/campaigns/${targetId}/cover-image`
+                    : `/proposals/${targetId}/cover-image`;
+            let nextVer: number | undefined;
+            if (coverFile) {
+                const formData = new FormData();
+                formData.append('file', coverFile);
+                const res = await apiClient.post<{ version?: number } | undefined>(
+                    endpoint,
+                    formData,
+                    {
+                        headers: { 'Content-Type': 'multipart/form-data' },
+                    },
+                );
+                setHasUploadedCover(true);
+                setCoverFile(null);
+                nextVer = res.data?.version;
+            } else if (coverRemoved && hasUploadedCover) {
+                const res = await apiClient.delete<{ version?: number } | undefined>(endpoint);
+                setHasUploadedCover(false);
+                setCoverRemoved(false);
+                nextVer = res.data?.version;
+            }
+            void qc.invalidateQueries({ queryKey: ['proposals'] });
+            void qc.invalidateQueries({ queryKey: ['proposal', targetId] });
+            void qc.invalidateQueries({ queryKey: ['campaign', targetId] });
+            void qc.invalidateQueries({ queryKey: ['campaigns'] });
+            return nextVer;
+        } catch (e) {
+            const msg = errorMessage(e);
+            setCoverError(msg);
+            form.setError('root', { message: msg });
+            throw e;
+        } finally {
+            setUploadingImages(false);
+        }
+    };
 
     const handleQrSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selected = e.target.files?.[0];
@@ -290,6 +368,10 @@ export function PlanForm({
                     const updatedVersion = await uploadDonationQrFile(targetId);
                     if (updatedVersion !== undefined) nextVersion = updatedVersion;
                 }
+                if (coverFile || coverRemoved) {
+                    const updatedVersion = await syncCoverImage(targetId);
+                    if (updatedVersion !== undefined) nextVersion = updatedVersion;
+                }
                 if (pendingImages.length > 0) {
                     await uploadPendingFiles(targetId);
                 }
@@ -366,20 +448,24 @@ export function PlanForm({
             return;
         }
         try {
-            const needsQrUploadBeforeSubmit =
+            const needsPreUploadBeforeSubmit =
                 kind === 'proposal' &&
                 !savedId &&
-                parsed.data.contributionMode !== 'VOLUNTEER_ONLY';
+                (parsed.data.contributionMode !== 'VOLUNTEER_ONLY' || Boolean(coverFile));
             let result = await mutation.mutateAsync({
                 content: payload(parsed.data, content),
                 version,
-                asDraft: needsQrUploadBeforeSubmit ? true : false,
+                asDraft: needsPreUploadBeforeSubmit ? true : false,
             });
             const targetId = savedId || result.id;
             setSavedId(targetId);
             let nextVersion = result.version;
             if (qrFile) {
                 const updatedVersion = await uploadDonationQrFile(targetId);
+                if (updatedVersion !== undefined) nextVersion = updatedVersion;
+            }
+            if (coverFile || coverRemoved) {
+                const updatedVersion = await syncCoverImage(targetId);
                 if (updatedVersion !== undefined) nextVersion = updatedVersion;
             }
             if (pendingImages.length > 0) {
@@ -915,6 +1001,106 @@ export function PlanForm({
                     )}
                 </div>
                 <div hidden={wizard && step !== 2} className="space-y-5">
+                    <div className="space-y-4 rounded-2xl border border-border bg-white p-5 shadow-2xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+                            <div>
+                                <h3 className="flex items-center gap-2 text-base font-bold text-text-primary">
+                                    <Icon name="camera" size={18} className="text-primary" />
+                                    <span>{tr('Ảnh bìa chiến dịch')}</span>
+                                </h3>
+                                <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+                                    {tr(
+                                        'Hiển thị ở thẻ chiến dịch và đầu trang chi tiết, tách riêng khỏi thư viện ảnh & video (PNG, JPG tối đa 5 MB).',
+                                    )}
+                                </p>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <input
+                                    ref={coverInputRef}
+                                    type="file"
+                                    accept="image/png,image/jpeg"
+                                    className="hidden"
+                                    onChange={handleCoverSelected}
+                                />
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    className="rounded-xl px-3 py-2 text-xs font-semibold"
+                                    onClick={() => coverInputRef.current?.click()}
+                                >
+                                    <Icon name="upload" size={14} />
+                                    <span>
+                                        {coverPreviewUrl || (hasUploadedCover && !coverRemoved)
+                                            ? tr('Đổi ảnh bìa')
+                                            : tr('Chọn ảnh bìa')}
+                                    </span>
+                                </Button>
+                                {(coverPreviewUrl || (hasUploadedCover && !coverRemoved)) && (
+                                    <Button
+                                        type="button"
+                                        variant="secondary"
+                                        className="rounded-xl border-danger/30 px-3 py-2 text-xs font-semibold text-danger hover:bg-danger-light"
+                                        onClick={() => {
+                                            if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl);
+                                            setCoverFile(null);
+                                            setCoverPreviewUrl(null);
+                                            if (hasUploadedCover) setCoverRemoved(true);
+                                        }}
+                                    >
+                                        <Icon name="trash" size={14} />
+                                        <span>{tr('Xóa ảnh bìa')}</span>
+                                    </Button>
+                                )}
+                            </div>
+                        </div>
+
+                        {coverPreviewUrl ? (
+                            <div className="max-w-md overflow-hidden rounded-xl border border-primary/40 bg-surface-muted">
+                                <img
+                                    src={coverPreviewUrl}
+                                    alt={tr('Ảnh bìa chiến dịch')}
+                                    className="aspect-16/9 w-full object-cover"
+                                />
+                            </div>
+                        ) : hasUploadedCover && !coverRemoved && savedId ? (
+                            <div className="max-w-md overflow-hidden rounded-xl border border-border bg-surface-muted">
+                                <ApiImage
+                                    src={
+                                        kind === 'campaign'
+                                            ? `/api/v1/campaigns/${savedId}/cover-image?v=${version ?? 0}`
+                                            : `/api/v1/proposals/${savedId}/cover-image`
+                                    }
+                                    alt={tr('Ảnh bìa chiến dịch')}
+                                    className="aspect-16/9 w-full object-cover"
+                                />
+                            </div>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => coverInputRef.current?.click()}
+                                className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-surface-muted/40 px-4 py-6 text-center transition-colors hover:border-primary-muted hover:bg-primary-light/30"
+                            >
+                                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-light text-primary">
+                                    <Icon name="camera" size={20} />
+                                </span>
+                                <p className="text-xs font-semibold text-text-primary">
+                                    {tr('Chưa chọn ảnh bìa riêng (tùy chọn)')}
+                                </p>
+                                <p className="text-xs text-text-secondary">
+                                    {tr(
+                                        'Nếu bỏ trống, hệ thống sẽ tự dùng ảnh bìa mặc định theo danh mục.',
+                                    )}
+                                </p>
+                            </button>
+                        )}
+
+                        {coverError && (
+                            <p role="alert" className="text-xs font-semibold text-danger">
+                                {coverError}
+                            </p>
+                        )}
+                    </div>
+
                     <PlanImages
                         existingImages={galleryQuery.data}
                         pendingImages={pendingImages}
@@ -930,6 +1116,8 @@ export function PlanForm({
                         categories={categories.data}
                         organizations={organizations.data}
                         pendingImages={pendingImages}
+                        coverPreviewUrl={coverPreviewUrl}
+                        hasUploadedCover={hasUploadedCover && !coverRemoved}
                         qrPreviewUrl={qrPreviewUrl}
                         hasUploadedQr={hasUploadedQr}
                         onEditDetails={() => setStep(0)}

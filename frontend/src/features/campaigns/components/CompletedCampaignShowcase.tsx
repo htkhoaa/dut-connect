@@ -8,7 +8,6 @@ import { catalogLabel } from '../../../shared/lib/catalogLabels';
 import { displayName } from '../../../shared/lib/demoPresentation';
 import { fundraisingPercent, formatPercent } from '../../../shared/lib/fundraising';
 import { ApiImage } from '../../../shared/components/ApiImage';
-import { isVideoContentType } from '../../../shared/components/ApiVideo';
 import { ImageViewer } from '../../../shared/components/ImageViewer';
 import { Icon } from '../../../shared/components/Icon';
 import { CampaignShare } from './CampaignShare';
@@ -27,14 +26,12 @@ export interface PublicCampaignResults {
 export function CompletedCampaignShowcase({
     campaign: c,
     results,
-    gallery,
 }: {
     campaign: CampaignDetail;
     results: PublicCampaignResults;
-    gallery: Array<{ id: string; imageUrl: string; contentType?: string }>;
 }) {
     useLanguage();
-    const [coverIndex, setCoverIndex] = useState<number | null>(null);
+    const [showCover, setShowCover] = useState(false);
     const mode = c.content.contributionMode;
     const hasDonation = mode !== 'VOLUNTEER_ONLY';
     const hasVolunteer = mode !== 'DONATION_ONLY';
@@ -43,15 +40,9 @@ export function CompletedCampaignShowcase({
         : null;
     const pctClamped = pct === null ? 100 : Math.min(100, Math.max(0, Math.round(pct)));
 
-    const coverImage = gallery.find((item) => !isVideoContentType(item.contentType));
-    const viewerImages: Array<{ id: string; src: string; contentType?: string }> =
-        gallery.length > 0
-            ? gallery.map((img) => ({
-                  id: img.id,
-                  src: img.imageUrl,
-                  contentType: img.contentType,
-              }))
-            : [{ id: 'cover', src: campaignVisual(c.categoryName, c.content.title).image }];
+    const coverSrc = c.hasCoverImage
+        ? `/api/v1/campaigns/${c.id}/cover-image?v=${c.version}`
+        : campaignVisual(c.categoryName, c.content.title).image;
 
     return (
         <div className="mx-auto max-w-5xl space-y-7">
@@ -66,10 +57,7 @@ export function CompletedCampaignShowcase({
             {/* Completed Campaign Hero Banner */}
             <section className="detail-hero">
                 <ApiImage
-                    src={
-                        coverImage?.imageUrl ??
-                        campaignVisual(c.categoryName, c.content.title).image
-                    }
+                    src={coverSrc}
                     alt={campaignVisual(c.categoryName, c.content.title).alt}
                 />
                 <div className="detail-hero-shade" />
@@ -108,7 +96,7 @@ export function CompletedCampaignShowcase({
                 </div>
                 <button
                     type="button"
-                    onClick={() => setCoverIndex(0)}
+                    onClick={() => setShowCover(true)}
                     className="absolute bottom-4 right-4 z-10 inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-slate-900/60 px-3 py-2 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-slate-900/80"
                 >
                     <Icon name="image" size={15} />
@@ -266,8 +254,8 @@ export function CompletedCampaignShowcase({
                 )}
             </section>
 
-            {/* Campaign Moments Photo Gallery (only when photos exist) */}
-            {gallery.length > 0 && <CampaignGallery campaignId={c.id} canManage={false} />}
+            {/* Campaign Moments Photo & Video Gallery (returns null when empty) */}
+            <CampaignGallery campaignId={c.id} canManage={false} />
 
             {/* Closing Appreciation & CTA */}
             <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-primary/25 bg-surface/90 p-6 shadow-xs backdrop-blur-md">
@@ -287,39 +275,11 @@ export function CompletedCampaignShowcase({
                 </Link>
             </section>
 
-            {coverIndex !== null && (
+            {showCover && (
                 <ImageViewer
-                    key={viewerImages[Math.min(coverIndex, viewerImages.length - 1)].id}
-                    src={viewerImages[Math.min(coverIndex, viewerImages.length - 1)].src}
-                    contentType={
-                        viewerImages[Math.min(coverIndex, viewerImages.length - 1)].contentType
-                    }
-                    caption={displayName(c.content.title)}
-                    onClose={() => setCoverIndex(null)}
-                    onPrevious={
-                        viewerImages.length > 1
-                            ? () =>
-                                  setCoverIndex(
-                                      coverIndex <= 0 ? viewerImages.length - 1 : coverIndex - 1,
-                                  )
-                            : undefined
-                    }
-                    onNext={
-                        viewerImages.length > 1
-                            ? () =>
-                                  setCoverIndex(
-                                      coverIndex >= viewerImages.length - 1 ? 0 : coverIndex + 1,
-                                  )
-                            : undefined
-                    }
-                    position={
-                        viewerImages.length > 1
-                            ? `${Math.min(coverIndex, viewerImages.length - 1) + 1} / ${viewerImages.length}`
-                            : undefined
-                    }
-                    thumbnails={viewerImages.length > 1 ? viewerImages : undefined}
-                    activeIndex={Math.min(coverIndex, viewerImages.length - 1)}
-                    onSelectIndex={setCoverIndex}
+                    src={coverSrc}
+                    caption={`${tr('Ảnh bìa chiến dịch')} · ${displayName(c.content.title)}`}
+                    onClose={() => setShowCover(false)}
                 />
             )}
         </div>
