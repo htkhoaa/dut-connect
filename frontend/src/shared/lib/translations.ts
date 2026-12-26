@@ -1353,4 +1353,36 @@ export const english: Record<string, string> = {
         'Volunteer campaigns you joined and your completion recognition status.',
     'Danh sách đăng ký tham gia, nhóm đóng góp và trạng thái công nhận hoàn thành.':
         'Volunteer applications, assigned tracks and completion recognition status.',
+    'Không thể sửa nội dung hoặc thao tác ở trạng thái chiến dịch hiện tại.':
+        'Content and actions cannot be modified in the current campaign status.',
+    'Không thể chỉnh sửa lịch họp ở trạng thái chiến dịch hiện tại.':
+        'Meetings cannot be edited in the current campaign status.',
+    'Không thể chỉnh sửa nhiệm vụ ở trạng thái chiến dịch hiện tại.':
+        'Tasks cannot be edited in the current campaign status.',
+    'Không thể công nhận hoàn thành ở trạng thái chiến dịch hiện tại.':
+        'Completion cannot be recognized in the current campaign status.',
+    'Chiến dịch đã kết thúc — bạn vẫn có thể công nhận hoàn thành và xuất chứng nhận cho tình nguyện viên.':
+        'Campaign has ended — you can still recognize completions and export volunteer certificates.',
+    'Chiến dịch đã kết thúc — không tiếp nhận thêm quyên góp mới ở trạng thái hiện tại.':
+        'Campaign has ended — new donations are closed in the current status.',
+    'Chiến dịch đã kết thúc — dữ liệu tổng kết và báo cáo đã được chốt ở trạng thái hiện tại.':
+        'Campaign has ended — summary and report data are finalized.',
+    'TỔNG KẾT THÀNH QUẢ': 'IMPACT SUMMARY',
+    'Kết quả nổi bật của chiến dịch': 'Campaign highlights & outcomes',
+    'Đã xác nhận trên DUT Connect': 'Verified on DUT Connect',
+    'Tổng kinh phí đã gây quỹ': 'Total funds raised',
+    'Lượt nhà hảo tâm ủng hộ': 'Confirmed donations',
+    'Xác nhận minh bạch qua hệ thống DUT Connect': 'Verified transparently on DUT Connect',
+    'Tình nguyện viên tham gia': 'Volunteers participated',
+    'Thành viên chính thức đồng hành cùng chiến dịch': 'Accepted members supporting the campaign',
+    'Hoàn thành được công nhận': 'Recognized completions',
+    'Ghi nhận đóng góp tích cực cho cộng đồng': 'Recognized for community contributions',
+    'Nhiệm vụ đã hoàn tất': 'Tasks completed',
+    'Đầu việc được triển khai và hoàn thành': 'Planned tasks delivered & finished',
+    'Giá trị cộng đồng đã tạo nên': 'Community impact created',
+    'Cảm ơn sự đồng hành của cộng đồng Bách khoa':
+        'Thank you to the DUT community for your support',
+    'Chiến dịch này đã khép lại thành công. Khám phá các hoạt động đang mở để tiếp tục lan tỏa giá trị tích cực.':
+        'This campaign has successfully concluded. Explore active campaigns to keep making a difference.',
+    'Xem chiến dịch đang mở': 'Explore open campaigns',
 };

@@ -72,13 +72,23 @@ export function HistoryPage() {
                                             ? `${tr('Công nhận lúc:')} ${date(v.verifiedAt)}`
                                             : tr('Chưa công nhận hoàn thành')}
                                     </span>
-                                    <Link
-                                        className="ui-button ui-button-secondary text-xs"
-                                        to={'/me/campaigns/' + v.campaignId + '/meetings'}
-                                    >
-                                        <Icon name="calendar" size={14} />
-                                        <span>{tr('Lịch họp chiến dịch')}</span>
-                                    </Link>
+                                    {isVerified ? (
+                                        <Link
+                                            className="ui-button ui-button-secondary text-xs"
+                                            to={'/campaigns/' + v.campaignSlug}
+                                        >
+                                            <span>{tr('Xem chiến dịch')}</span>
+                                            <Icon name="arrow" size={14} />
+                                        </Link>
+                                    ) : (
+                                        <Link
+                                            className="ui-button ui-button-secondary text-xs"
+                                            to={'/me/campaigns/' + v.campaignId + '/meetings'}
+                                        >
+                                            <Icon name="calendar" size={14} />
+                                            <span>{tr('Lịch họp chiến dịch')}</span>
+                                        </Link>
+                                    )}
                                 </div>
                             </article>
                         );

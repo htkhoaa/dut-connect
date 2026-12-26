@@ -128,7 +128,11 @@ public class InfrastructureSecurityConfiguration {
                         "/api/v1/campaigns/*/certificate/preview-data"
                     )
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/campaigns/*/activities")
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/v1/campaigns/*/activities",
+                        "/api/v1/campaigns/*/public-results"
+                    )
                     .permitAll()
                     .requestMatchers(
                         HttpMethod.GET,

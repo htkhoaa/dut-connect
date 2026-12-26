@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { useCampaign } from '../campaigns/hooks';
 import { useAuth } from '../auth/store';
 import { useCoordinationQuery, useCoordinationMutation } from '../coordination/hooks';
-import { Field, WorkspaceLinks, date, local, instant } from '../coordination/components';
+import { Field, WorkspaceLinks, CampaignEndedNotice, date, local, instant } from '../coordination/components';
 import { meetingTypes, type Meeting } from '../coordination/types';
 import * as api from './api';
 import { errorMessage, apiError } from '../../shared/api/errors';
@@ -62,6 +62,13 @@ function Meetings({ c, student }: { c: string; student: boolean }) {
 
             {!student && manager && (
                 <WorkspaceLinks id={c} mode={campaign.data?.content.contributionMode} />
+            )}
+
+            {!student && manager && (
+                <CampaignEndedNotice
+                    status={campaign.data?.status}
+                    message={tr('Không thể chỉnh sửa lịch họp ở trạng thái chiến dịch hiện tại.')}
+                />
             )}
 
             {feedback && (

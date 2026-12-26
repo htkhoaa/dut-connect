@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useDownloadReport } from './hooks';
 import { useCampaignDashboard } from '../dashboard/hooks';
 import { useCampaign } from '../campaigns/hooks';
-import { WorkspaceLinks } from '../coordination/components';
+import { WorkspaceLinks, CampaignEndedNotice } from '../coordination/components';
 import { vnd } from '../campaigns/presentation';
 import { Button } from '../../shared/components/Button';
 import { Icon } from '../../shared/components/Icon';
@@ -61,6 +61,13 @@ function Reports({ campaignId }: { campaignId: string }) {
             />
 
             <WorkspaceLinks id={campaignId} mode={mode} />
+
+            <CampaignEndedNotice
+                status={campaign.data.status}
+                message={tr(
+                    'Chiến dịch đã kết thúc — dữ liệu tổng kết và báo cáo đã được chốt ở trạng thái hiện tại.',
+                )}
+            />
 
             {/* Quick Summary Strip */}
             <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">

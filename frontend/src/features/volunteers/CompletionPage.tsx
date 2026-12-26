@@ -5,7 +5,7 @@ import { useParams } from 'react-router-dom';
 import { useCampaign } from '../campaigns/hooks';
 import { useAuth } from '../auth/store';
 import { useCoordinationQuery, useCoordinationMutation } from '../coordination/hooks';
-import { WorkspaceLinks, date } from '../coordination/components';
+import { WorkspaceLinks, CampaignEndedNotice, date } from '../coordination/components';
 import { tracks } from '../coordination/types';
 import { errorMessage } from '../../shared/api/errors';
 import { Button } from '../../shared/components/Button';
@@ -57,6 +57,19 @@ function Completions({ c }: { c: string }) {
             />
 
             {manager && <WorkspaceLinks id={c} mode={campaign.data?.content.contributionMode} />}
+
+            {manager && (
+                <CampaignEndedNotice
+                    status={campaign.data?.status}
+                    message={
+                        campaign.data?.status === 'CANCELLED'
+                            ? tr('Không thể công nhận hoàn thành ở trạng thái chiến dịch hiện tại.')
+                            : tr(
+                                  'Chiến dịch đã kết thúc — bạn vẫn có thể công nhận hoàn thành và xuất chứng nhận cho tình nguyện viên.',
+                              )
+                    }
+                />
+            )}
 
             {feedback && (
                 <div

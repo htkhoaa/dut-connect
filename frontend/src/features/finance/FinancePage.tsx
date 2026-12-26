@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useCampaign } from '../campaigns/hooks';
 import { useAuth } from '../auth/store';
 import { FinancialSummaryCard } from './FinancialSummaryCard';
-import { WorkspaceLinks } from '../coordination/components';
+import { WorkspaceLinks, CampaignEndedNotice } from '../coordination/components';
 import { PageHeader } from '../../shared/components/PageHeader';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { ErrorState } from '../../shared/components/ErrorState';
@@ -49,6 +49,12 @@ function CampaignFinance({ campaignId }: { campaignId: string }) {
                 }
             />
             <WorkspaceLinks id={campaignId} mode={c.content.contributionMode} />
+            <CampaignEndedNotice
+                status={c.status}
+                message={tr(
+                    'Chiến dịch đã kết thúc — không tiếp nhận thêm quyên góp mới ở trạng thái hiện tại.',
+                )}
+            />
             <FinancialSummaryCard campaignId={campaignId} />
         </div>
     );

@@ -28,6 +28,10 @@ import { displayName } from '../../shared/lib/demoPresentation';
 import { CampaignShare } from './components/CampaignShare';
 import { CampaignGallery } from './CampaignGallery';
 import { CampaignActivityFeed } from './CampaignActivityFeed';
+import {
+    CompletedCampaignShowcase,
+    type PublicCampaignResults,
+} from './components/CompletedCampaignShowcase';
 import { CampaignFinalResult } from '../dashboard/CampaignFinalResult';
 import { CampaignThankYouModal } from './components/CampaignThankYouModal';
 import { useCampaignDashboard } from '../dashboard/hooks';
@@ -73,6 +77,13 @@ export function CampaignDetailPage() {
             ).data,
         enabled: !!campaignId,
     });
+    const publicResultsQuery = useQuery({
+        queryKey: ['campaign-public-results', campaignId, user?.id || 'guest'],
+        queryFn: async () =>
+            (await apiClient.get<PublicCampaignResults>(`/campaigns/${campaignId}/public-results`))
+                .data,
+        enabled: !!campaignId && query.data?.status === 'COMPLETED',
+    });
 
     if (query.isPending) return <LoadingState />;
     if (query.isError)
@@ -85,6 +96,21 @@ export function CampaignDetailPage() {
     // Check if user is in volunteer team (accepted) or is campaign manager / admin
     const isAcceptedVolunteer = myApps.data?.items?.some((a) => a.status === 'ACCEPTED') || false;
     const isManager = c.canManage || user?.role === 'ADMIN';
+
+    // For guests (non-volunteer, non-donor, non-manager) viewing a completed campaign,
+    // display the dedicated Results Showcase cleanly without unrelated sections.
+    if (c.status === 'COMPLETED' && !isManager && !isAcceptedVolunteer) {
+        if (publicResultsQuery.isPending) return <LoadingState />;
+        if (publicResultsQuery.data && !publicResultsQuery.data.viewerIsParticipant) {
+            return (
+                <CompletedCampaignShowcase
+                    campaign={c}
+                    results={publicResultsQuery.data}
+                    gallery={galleryQuery.data ?? []}
+                />
+            );
+        }
+    }
     const canAccessCoordination =
         c.content.contributionMode !== 'DONATION_ONLY' && (isAcceptedVolunteer || isManager);
 

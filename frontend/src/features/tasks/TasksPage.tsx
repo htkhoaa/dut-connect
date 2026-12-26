@@ -7,7 +7,15 @@ import { z } from 'zod';
 import { useCampaign } from '../campaigns/hooks';
 import { useAuth } from '../auth/store';
 import { useCoordinationQuery, useCoordinationMutation } from '../coordination/hooks';
-import { Field, WorkspaceLinks, Roster, date, local, instant } from '../coordination/components';
+import {
+    Field,
+    WorkspaceLinks,
+    CampaignEndedNotice,
+    Roster,
+    date,
+    local,
+    instant,
+} from '../coordination/components';
 import { taskStatuses, tracks, priorities } from '../coordination/types';
 import { errorMessage, apiError } from '../../shared/api/errors';
 import { Button } from '../../shared/components/Button';
@@ -128,6 +136,13 @@ function Tasks({ c, id, mine }: { c: string; id: string; mine: boolean }) {
                 <WorkspaceLinks
                     id={c || detail.data!.campaignId}
                     mode={campaign.data?.content.contributionMode}
+                />
+            )}
+
+            {!mine && manager && (
+                <CampaignEndedNotice
+                    status={campaign.data?.status}
+                    message={tr('Không thể chỉnh sửa nhiệm vụ ở trạng thái chiến dịch hiện tại.')}
                 />
             )}
 

@@ -89,6 +89,31 @@ export function WorkspaceLinks({ id, mode }: { id: string; mode?: ContributionMo
     );
 }
 
+export function CampaignEndedNotice({
+    status,
+    message,
+}: {
+    status?: string | null;
+    message?: string;
+}) {
+    useLanguage();
+    if (status !== 'COMPLETED' && status !== 'CANCELLED') return null;
+    return (
+        <div
+            role="status"
+            className="flex items-center gap-2.5 rounded-xl border border-warning-border bg-warning-light px-4 py-3 text-xs font-semibold text-warning"
+        >
+            <Icon name="lock" size={15} className="shrink-0" />
+            <span>
+                {renderText(
+                    message ||
+                        tr('Không thể sửa nội dung hoặc thao tác ở trạng thái chiến dịch hiện tại.'),
+                )}
+            </span>
+        </div>
+    );
+}
+
 export function Field({
     label,
     error,
