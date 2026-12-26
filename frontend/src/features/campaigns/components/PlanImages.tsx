@@ -77,7 +77,7 @@ export function PlanImages({
                                             muted
                                             playsInline
                                             preload="metadata"
-                                            className="h-full w-full bg-slate-900 object-cover"
+                                            className="absolute inset-0 h-full w-full bg-slate-900 object-cover"
                                         />
                                         <span className="pointer-events-none absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-md bg-slate-950/75 px-1.5 py-0.5 text-[9px] font-bold text-white">
                                             <Icon name="video" size={10} />
@@ -122,7 +122,7 @@ export function PlanImages({
                                         muted
                                         playsInline
                                         preload="metadata"
-                                        className="h-full w-full bg-slate-900 object-cover"
+                                        className="absolute inset-0 h-full w-full bg-slate-900 object-cover"
                                     />
                                 ) : (
                                     <ApiImage

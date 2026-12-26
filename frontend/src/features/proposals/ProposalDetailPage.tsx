@@ -147,7 +147,7 @@ function ProposalDetail({ id }: { id: string }) {
                                             controls
                                             playsInline
                                             preload="metadata"
-                                            className="h-full w-full bg-slate-950 object-cover"
+                                            className="absolute inset-0 h-full w-full bg-slate-950 object-cover"
                                         />
                                     ) : (
                                         <ApiImage

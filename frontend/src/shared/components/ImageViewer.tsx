@@ -100,7 +100,7 @@ export function ImageViewer({
 
             <div className="relative">
                 <div
-                    className="flex max-h-[62vh] min-h-[260px] items-center justify-center overflow-auto rounded-2xl border border-border bg-slate-950/95"
+                    className="flex max-h-[70vh] min-h-[260px] items-center justify-center overflow-auto rounded-2xl border border-border bg-slate-950/95"
                     tabIndex={isVideo ? undefined : 0}
                     aria-label={
                         isVideo
@@ -115,19 +115,19 @@ export function ImageViewer({
                             controls
                             autoPlay
                             playsInline
-                            className="block max-h-[62vh] w-full bg-black object-contain"
+                            className="block max-h-[70vh] w-full bg-black object-contain"
                         />
                     ) : (
                         <div
                             style={{ width: `${zoom}%` }}
-                            className={zoom === 100 ? 'flex max-h-[62vh] justify-center' : ''}
+                            className={zoom === 100 ? 'flex max-h-[70vh] justify-center' : ''}
                         >
                             <ApiImage
                                 src={src}
                                 alt={caption}
                                 className={
                                     zoom === 100
-                                        ? 'block max-h-[62vh] w-auto max-w-full object-contain'
+                                        ? 'block max-h-[70vh] w-auto max-w-full object-contain'
                                         : 'block h-auto w-full'
                                 }
                             />
