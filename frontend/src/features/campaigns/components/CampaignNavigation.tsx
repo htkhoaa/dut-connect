@@ -47,8 +47,8 @@ const allItems: NavItem[] = [
     },
     {
         path: 'completions',
-        label: 'Xác minh hoàn thành',
-        description: 'Ghi nhận số giờ đóng góp và xuất chứng nhận.',
+        label: 'Công nhận hoàn thành',
+        description: 'Công nhận tình nguyện viên hoàn thành và xuất chứng nhận.',
         icon: 'award',
         tint: 'bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white',
         modes: ['VOLUNTEER_ONLY', 'HYBRID'],

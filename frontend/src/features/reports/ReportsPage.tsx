@@ -76,10 +76,10 @@ function Reports({ campaignId }: { campaignId: string }) {
                         </div>
                         <div className="rounded-2xl border border-border bg-surface p-4 shadow-xs">
                             <p className="text-xs font-medium text-text-secondary">
-                                {tr('Số giờ đã xác minh')}
+                                {tr('Đã công nhận hoàn thành')}
                             </p>
                             <p className="mt-1.5 text-2xl font-extrabold text-emerald-600 tabular-nums">
-                                {ops.verifiedVolunteerHours}
+                                {ops.verifiedCompletionCount}
                             </p>
                         </div>
                     </>
@@ -162,7 +162,7 @@ function Reports({ campaignId }: { campaignId: string }) {
                         </h2>
                         <p className="mt-2 flex-1 text-xs leading-relaxed text-text-secondary">
                             {tr(
-                                'Danh sách đăng ký tham gia, nhóm đóng góp và số giờ hoàn thành đã xác minh.',
+                                'Danh sách đăng ký tham gia, nhóm đóng góp và trạng thái công nhận hoàn thành.',
                             )}
                         </p>
                         <Button

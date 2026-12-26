@@ -74,10 +74,10 @@ export function WorkspaceLinks({ id, mode }: { id: string; mode?: ContributionMo
                     end={tab.end}
                     to={'/manage/campaigns/' + id + tab.suffix}
                     className={({ isActive }) =>
-                        `inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-150 ${
+                        `inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-150 ${
                             isActive
-                                ? 'bg-primary text-white shadow-xs'
-                                : 'text-text-secondary hover:bg-surface-muted hover:text-text-primary'
+                                ? 'border-primary/40 bg-primary-light/85 text-primary shadow-2xs'
+                                : 'border-transparent text-text-secondary hover:bg-surface-muted hover:text-text-primary'
                         }`
                     }
                 >

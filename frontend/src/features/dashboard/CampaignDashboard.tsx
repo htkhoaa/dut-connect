@@ -70,8 +70,7 @@ export function CampaignDashboard({
             [tr('Nhiệm vụ đang thực hiện'), query.data.operations.tasks.IN_PROGRESS],
             [tr('Nhiệm vụ đã làm xong'), query.data.operations.tasks.DONE],
             [tr('Nhiệm vụ đã xác minh'), query.data.operations.tasks.VERIFIED],
-            [tr('Hoàn thành đã xác minh'), query.data.operations.verifiedCompletionCount],
-            [tr('Số giờ đã xác minh'), query.data.operations.verifiedVolunteerHours],
+            [tr('Hoàn thành đã công nhận'), query.data.operations.verifiedCompletionCount],
         ];
 
         const financialItems: [string, any][] = [

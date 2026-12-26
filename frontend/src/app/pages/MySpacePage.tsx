@@ -45,7 +45,7 @@ const groups: {
             {
                 to: '/me/history',
                 title: 'Lịch sử tham gia',
-                description: 'Xem kết quả hoàn thành và số giờ đã xác minh.',
+                description: 'Xem các chiến dịch đã tham gia và kết quả công nhận.',
                 icon: 'clock',
                 tint: 'bg-sky-50 text-sky-600 group-hover:bg-sky-600 group-hover:text-white',
             },
@@ -94,52 +94,39 @@ export function MySpacePage() {
 
     return (
         <div className="space-y-8">
-            {/* Personalized Hero Header */}
-            <section className="relative overflow-hidden rounded-3xl border border-primary-muted/70 bg-gradient-to-br from-blue-600 via-primary to-sky-600 p-6 text-white shadow-md sm:p-8">
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-white/10 blur-2xl"
-                />
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-16 left-1/3 h-44 w-44 rounded-full bg-sky-300/15 blur-2xl"
-                />
-                <div className="relative flex flex-wrap items-center justify-between gap-6">
+            {/* Personalized Outlined Header Card */}
+            <section className="rounded-3xl border border-primary/25 bg-surface/90 p-6 shadow-xs backdrop-blur-md sm:p-7">
+                <div className="flex flex-wrap items-center justify-between gap-5">
                     <div className="flex min-w-0 items-center gap-4">
-                        <UserAvatar className="h-16 w-16 text-xl ring-4 ring-white/30 shadow-md" />
+                        <UserAvatar className="h-16 w-16 text-xl ring-2 ring-primary/25 shadow-2xs" />
                         <div className="min-w-0">
-                            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-100">
+                            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
                                 {tr('KHÔNG GIAN CỦA BẠN')}
                             </p>
-                            <h1 className="mt-1 truncate text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                            <h1 className="mt-1 truncate text-2xl font-extrabold tracking-tight text-text-primary sm:text-3xl">
                                 {user ? renderText(user.fullName) : tr('Không gian của tôi')}
                             </h1>
                             {user && (
-                                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-blue-100">
-                                    <span className="rounded-full bg-white/20 px-2.5 py-0.5 font-semibold text-white backdrop-blur-xs">
+                                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-text-secondary">
+                                    <span className="rounded-full border border-primary/25 bg-primary-light/70 px-2.5 py-0.5 font-semibold text-primary">
                                         {isAdmin
                                             ? tr('Quản trị viên hệ thống')
                                             : renderText(user.studentId)}
                                     </span>
-                                    <span className="truncate opacity-90">
-                                        {renderText(user.email)}
-                                    </span>
+                                    <span className="truncate">{renderText(user.email)}</span>
                                 </div>
                             )}
                         </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2.5">
-                        <Link
-                            to="/proposals/new"
-                            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-primary shadow-sm transition-all hover:-translate-y-0.5 hover:bg-blue-50"
-                        >
+                        <Link to="/proposals/new" className="ui-button ui-button-primary">
                             <Icon name="plus" size={16} />
                             <span>{tr('Tạo đề xuất')}</span>
                         </Link>
                         <Link
                             to="/campaigns"
-                            className="inline-flex items-center gap-2 rounded-xl border border-white/35 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20"
+                            className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-surface px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary-light/70"
                         >
                             <Icon name="spark" size={16} />
                             <span>{tr('Khám phá chiến dịch')}</span>
@@ -147,9 +134,9 @@ export function MySpacePage() {
                         {isAdmin && (
                             <Link
                                 to="/admin"
-                                className="inline-flex items-center gap-2 rounded-xl border border-white/35 bg-slate-900/30 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-slate-900/45"
+                                className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:border-primary/40 hover:bg-surface-muted"
                             >
-                                <Icon name="shield" size={16} />
+                                <Icon name="shield" size={16} className="text-primary" />
                                 <span>{tr('Quản trị hệ thống')}</span>
                             </Link>
                         )}

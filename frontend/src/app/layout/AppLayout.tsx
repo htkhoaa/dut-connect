@@ -447,10 +447,10 @@ export function AppLayout() {
                                     to={item.to}
                                     end={item.to === '/admin'}
                                     className={({ isActive }) =>
-                                        `flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ${
+                                        `flex items-center gap-2 whitespace-nowrap rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ${
                                             isActive
-                                                ? 'bg-primary text-white shadow-xs'
-                                                : 'text-text-secondary hover:bg-surface hover:text-text-primary'
+                                                ? 'border-primary/40 bg-primary-light/85 text-primary shadow-2xs'
+                                                : 'border-transparent text-text-secondary hover:bg-surface hover:text-text-primary'
                                         }`
                                     }
                                 >
@@ -493,10 +493,10 @@ export function AppLayout() {
                                         to={item.to}
                                         end={item.to === '/admin'}
                                         className={({ isActive }) =>
-                                            `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-150 ${
+                                            `group flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-all duration-150 ${
                                                 isActive
-                                                    ? 'bg-primary text-white shadow-xs'
-                                                    : 'text-text-secondary hover:bg-surface-muted hover:text-text-primary'
+                                                    ? 'border-primary/35 bg-primary-light/85 text-primary shadow-2xs'
+                                                    : 'border-transparent text-text-secondary hover:bg-surface-muted hover:text-text-primary'
                                             }`
                                         }
                                     >
@@ -507,7 +507,7 @@ export function AppLayout() {
                                                     size={17}
                                                     className={
                                                         isActive
-                                                            ? 'text-white'
+                                                            ? 'text-primary'
                                                             : 'text-text-secondary transition-colors group-hover:text-primary'
                                                     }
                                                 />

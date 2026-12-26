@@ -14,7 +14,7 @@ export interface CertificateData {
     faculty?: string;
     className?: string;
     campaignTitle: string;
-    verifiedHours: string;
+    verifiedHours?: string;
     verifiedAt?: string;
     organizerName?: string;
 }
@@ -25,7 +25,7 @@ export function exportVolunteerCertificate(data: CertificateData) {
         fullName: escapeHtml(data.fullName),
         studentId: escapeHtml(data.studentId),
         campaignTitle: escapeHtml(data.campaignTitle),
-        verifiedHours: escapeHtml(data.verifiedHours),
+        verifiedHours: data.verifiedHours ? escapeHtml(data.verifiedHours) : undefined,
         className: data.className ? escapeHtml(data.className) : undefined,
         faculty: data.faculty ? escapeHtml(data.faculty) : undefined,
         organizerName: data.organizerName ? escapeHtml(data.organizerName) : undefined,
@@ -174,8 +174,7 @@ export function exportVolunteerCertificate(data: CertificateData) {
                 Đã hoàn thành xuất sắc hoạt động tình nguyện vì cộng đồng trong chiến dịch:
                 <br>
                 <span class="campaign-name">“${data.campaignTitle}”</span>
-                <br>
-                Số giờ tình nguyện được ghi nhận chính thức: <span class="hours-badge">${data.verifiedHours} GIỜ</span>
+                ${data.verifiedHours && Number(data.verifiedHours) > 0 ? `<br>Số giờ tình nguyện được ghi nhận chính thức: <span class="hours-badge">${data.verifiedHours} GIỜ</span>` : ''}
             </div>
         </div>
 
@@ -294,7 +293,6 @@ export function exportCampaignPdfReport(
         <tr><td>Phân công nhóm Hậu cần (Logistics)</td><td>${op.assignedTracks?.LOGISTICS ?? 0}</td></tr>
         <tr><td>Nhiệm vụ đã làm xong (gồm đã xác minh) / tổng nhiệm vụ</td><td>${(op.tasks?.DONE ?? 0) + (op.tasks?.VERIFIED ?? 0)} / ${(op.tasks?.TODO ?? 0) + (op.tasks?.IN_PROGRESS ?? 0) + (op.tasks?.DONE ?? 0) + (op.tasks?.VERIFIED ?? 0)}</td></tr>
         <tr><td>Số tình nguyện viên hoàn thành được cấp chứng nhận</td><td class="highlight">${op.verifiedCompletionCount ?? 0}</td></tr>
-        <tr><td>Tổng số giờ tình nguyện được xác minh chính thức</td><td class="highlight">${op.verifiedVolunteerHours ?? '0.00'} GIỜ</td></tr>
     </table>
 
     <div class="section-title">2. TỔNG KẾT GÂY QUỸ TÀI CHÍNH</div>

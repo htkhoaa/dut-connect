@@ -145,10 +145,10 @@ function Tasks({ c, id, mine }: { c: string; id: string; mine: boolean }) {
                                 setStatus(val);
                                 setPage(0);
                             }}
-                            className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                            className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                                 status === val
-                                    ? 'bg-primary text-white shadow-xs'
-                                    : 'bg-surface-muted/60 text-text-secondary hover:bg-surface-muted hover:text-text-primary'
+                                    ? 'border-primary/40 bg-primary-light/85 text-primary shadow-2xs'
+                                    : 'border-transparent bg-surface-muted/60 text-text-secondary hover:bg-surface-muted hover:text-text-primary'
                             }`}
                         >
                             {label}

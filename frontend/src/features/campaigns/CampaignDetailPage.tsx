@@ -280,10 +280,10 @@ export function CampaignDetailPage() {
                                         role="tab"
                                         aria-selected={activeTab === tab.key}
                                         onClick={() => setActiveTab(tab.key)}
-                                        className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-colors ${
+                                        className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition-colors ${
                                             activeTab === tab.key
-                                                ? 'bg-primary text-white shadow-xs'
-                                                : 'text-text-secondary hover:bg-surface-muted hover:text-text-primary'
+                                                ? 'border-primary/40 bg-primary-light/85 text-primary shadow-2xs'
+                                                : 'border-transparent text-text-secondary hover:bg-surface-muted hover:text-text-primary'
                                         }`}
                                     >
                                         <Icon name={tab.icon} size={15} />

@@ -102,10 +102,13 @@ public class VolunteerCompletion {
             );
         }
         String n = text(note, "note", 1000, false);
-        if (next == CompletionStatus.VERIFIED && (hours == null || actor == null)) invalid(
-            "verifiedHours",
-            "Verification requires hours and verifier"
+        if (next == CompletionStatus.VERIFIED && actor == null) invalid(
+            "verifiedByUserId",
+            "Verification requires verifier"
         );
+        if (next == CompletionStatus.VERIFIED && hours == null) {
+            hours = BigDecimal.ZERO.setScale(2, RoundingMode.UNNECESSARY);
+        }
         if (next == CompletionStatus.VERIFIED) {
             if (status == CompletionStatus.PENDING) status = CompletionStatus.COMPLETED;
             status = CompletionStatus.VERIFIED;

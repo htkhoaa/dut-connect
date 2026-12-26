@@ -1332,4 +1332,25 @@ export const english: Record<string, string> = {
     'Số tiền ủng hộ': 'Donation amount',
     'Đã xác nhận lúc:': 'Confirmed at:',
     'Xem chi tiết giao dịch': 'View transaction details',
+    'Công nhận hoàn thành': 'Recognize completion',
+    'Công nhận các tình nguyện viên đã hoàn thành tham gia chiến dịch.':
+        'Recognize volunteers who completed participation in this campaign.',
+    'Đã công nhận': 'Recognized',
+    'Chưa công nhận': 'Not recognized',
+    'Công nhận lúc:': 'Recognized at:',
+    'Chờ công nhận hoàn thành': 'Awaiting completion recognition',
+    'Chưa công nhận hoàn thành': 'Completion not recognized yet',
+    'Công nhận hoàn thành tình nguyện?': 'Recognize volunteer completion?',
+    'Xác nhận công nhận sinh viên': 'Confirm recognizing student',
+    'đã hoàn thành tham gia chiến dịch này.': 'as having completed participation in this campaign.',
+    'Công nhận': 'Recognize',
+    'Đã công nhận hoàn thành cho tình nguyện viên.':
+        'Volunteer completion has been recognized.',
+    'Hoàn thành đã công nhận': 'Recognized completions',
+    'Đã công nhận hoàn thành': 'Recognized completions',
+    'Đang tham gia': 'Participating',
+    'Các chiến dịch tình nguyện bạn đã tham gia và trạng thái công nhận hoàn thành.':
+        'Volunteer campaigns you joined and your completion recognition status.',
+    'Danh sách đăng ký tham gia, nhóm đóng góp và trạng thái công nhận hoàn thành.':
+        'Volunteer applications, assigned tracks and completion recognition status.',
 };
