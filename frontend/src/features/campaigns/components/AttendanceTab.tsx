@@ -1,6 +1,7 @@
 import { useLanguage, tr, renderText } from '../../../shared/lib/i18n';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import QRCode from 'qrcode';
 import { useCoordinationQuery } from '../../coordination/hooks';
 import * as attendanceApi from '../../attendance/api';
 import { date } from '../../coordination/components';
@@ -45,9 +46,14 @@ export function AttendanceTab({
             const res = await attendanceApi.generateQr(s.id);
             await q.refetch();
             const fullCheckinUrl = window.location.origin + res.checkinUrl;
+            const qrImageUrl = await QRCode.toDataURL(fullCheckinUrl, {
+                width: 360,
+                margin: 2,
+                errorCorrectionLevel: 'M',
+            });
             setQrModal({
                 title: s.title,
-                qrImageUrl: `https://api.qrserver.com/v1/create-qr-code/?size=350x350&data=${encodeURIComponent(fullCheckinUrl)}`,
+                qrImageUrl,
                 checkinUrl: fullCheckinUrl,
             });
         } catch (error) {

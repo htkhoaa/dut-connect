@@ -1205,6 +1205,20 @@
 }
 
 @media (max-width: 639px) {
+    .brand {
+        font-size: 1rem;
+        gap: 0.45rem;
+    }
+
+    .brand-logo {
+        width: 34px;
+        height: 42px;
+    }
+
+    .brand small {
+        display: none;
+    }
+
     .profile-heading,
     .organization-heading {
         display: grid;

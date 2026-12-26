@@ -22,6 +22,7 @@ const filters: CampaignFilters = {
     status: 'OPEN',
     categoryId: '',
     organizationId: '',
+    organizerType: '',
     contributionMode: '',
     sort: 'newest',
 };

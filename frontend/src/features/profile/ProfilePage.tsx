@@ -7,13 +7,16 @@ import { errorMessage } from '../../shared/api/errors';
 import { Button } from '../../shared/components/Button';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { ErrorState } from '../../shared/components/ErrorState';
-import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
-import { Icon } from '../../shared/components/Icon';
-import { UserAvatar, AvatarEditor } from './avatar';
+import { EditableUserAvatar } from './avatar';
+
 export function ProfilePage() {
     useLanguage();
     const profile = useProfile();
-    const [confirmReload, setConfirmReload] = useState(false);
+    const [avatarFeedback, setAvatarFeedback] = useState<{
+        tone: 'success' | 'error';
+        message: string;
+    } | null>(null);
+
     if (profile.isPending) return <LoadingState message={tr('Đang tải hồ sơ…')} />;
     if (profile.isError)
         return (
@@ -22,48 +25,48 @@ export function ProfilePage() {
                 onRetry={() => void profile.refetch()}
             />
         );
+
     return (
-        <>
-            <div className="profile-heading mb-7">
-                <UserAvatar className="profile-avatar" />
+        <div className="space-y-6">
+            <div className="profile-heading">
+                <EditableUserAvatar
+                    className="profile-avatar"
+                    onFeedback={setAvatarFeedback}
+                />
                 <div className="min-w-0 flex-1">
                     <p className="eyebrow text-primary">{tr('KHÔNG GIAN CỦA BẠN')}</p>
                     <h1 className="mt-2 break-words text-3xl font-bold">
                         {renderText(profile.data.user.fullName)}
                     </h1>
-                    <p className="mt-2 text-sm text-text-secondary">
+                    <p className="mt-1.5 text-sm text-text-secondary">
                         {profile.data.className ? `${profile.data.className} · ` : ''}
                         {renderText(profile.data.faculty)} ·{' '}
                         {renderText(profile.data.user.studentId)}
                     </p>
+                    {avatarFeedback && (
+                        <p
+                            role={avatarFeedback.tone === 'error' ? 'alert' : 'status'}
+                            className={`mt-2 text-xs font-semibold ${
+                                avatarFeedback.tone === 'error' ? 'text-danger' : 'text-success'
+                            }`}
+                        >
+                            {renderText(avatarFeedback.message)}
+                        </p>
+                    )}
                 </div>
-                <Button variant="secondary" onClick={() => setConfirmReload(true)}>
+                <Button
+                    variant="secondary"
+                    disabled={profile.isFetching}
+                    onClick={() => void profile.refetch()}
+                >
                     {tr('Tải lại hồ sơ')}
                 </Button>
             </div>
-            <div className="mb-6 flex items-start gap-3 rounded-xl border border-primary-muted bg-primary-light p-4">
-                <Icon name="spark" className="shrink-0 text-primary" />
-                <p className="text-sm text-text-secondary">
-                    {tr(
-                        'Chia sẻ kỹ năng và kinh nghiệm để ban tổ chức hiểu rõ hơn cách bạn có thể đóng góp.',
-                    )}
-                </p>
-            </div>
+
             <div className="grid gap-6 md:grid-cols-2">
                 <ProfileEditor profile={profile.data} />
                 <SkillEditor profile={profile.data} />
             </div>
-            <div className="mt-6">
-                <AvatarEditor />
-            </div>
-            <ConfirmDialog
-                open={confirmReload}
-                title={tr('Tải lại hồ sơ?')}
-                message={tr('Các thay đổi chưa lưu sẽ bị mất.')}
-                confirmLabel={tr('Tải lại')}
-                onConfirm={() => window.location.reload()}
-                onClose={() => setConfirmReload(false)}
-            />
-        </>
+        </div>
     );
 }

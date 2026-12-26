@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { errorLabel, validationLabel } from './errorLabels';
+import { tr } from '../lib/i18n';
 
 export interface ApiError {
     timestamp: string;
@@ -29,9 +30,9 @@ export function apiError(error: unknown): ApiError | undefined {
 
 export function errorMessage(error: unknown): string {
     if (axios.isAxiosError(error) && error.code === 'ERR_INVALID_API_RESPONSE') {
-        return 'Dịch vụ dữ liệu chưa sẵn sàng. Vui lòng thử lại sau.';
+        return tr('Dịch vụ dữ liệu chưa sẵn sàng. Vui lòng thử lại sau.');
     }
-    return apiError(error)?.message || 'Không thể kết nối. Vui lòng thử lại.';
+    return tr(apiError(error)?.message || 'Không thể kết nối. Vui lòng thử lại.');
 }
 
 export interface PageResponse<T> {

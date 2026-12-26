@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLanguage, tr, locale } from '../../shared/lib/i18n';
 import * as api from './api';
+import { notificationPath } from './NotificationBell';
 import { Dialog } from '../../shared/components/Dialog';
 import { Button } from '../../shared/components/Button';
 import { Icon } from '../../shared/components/Icon';
@@ -13,6 +15,7 @@ import { errorMessage } from '../../shared/api/errors';
 
 export function NotificationModal({ open, onClose }: { open: boolean; onClose: () => void }) {
     useLanguage();
+    const navigate = useNavigate();
     const qc = useQueryClient();
     const [page, setPage] = useState(0);
     const [filterUnread, setFilterUnread] = useState(false);
@@ -91,6 +94,14 @@ export function NotificationModal({ open, onClose }: { open: boolean; onClose: (
                                 disabled={markRead.isPending}
                                 onClick={() => {
                                     if (!item.isRead) markRead.mutate(item.id);
+                                    const target = notificationPath(
+                                        item.entityType,
+                                        item.entityId,
+                                    );
+                                    if (target) {
+                                        onClose();
+                                        navigate(target);
+                                    }
                                 }}
                                 className={`flex w-full items-start gap-3 rounded-xl p-3 text-left hover:bg-surface-muted ${item.isRead ? '' : 'bg-primary-light'}`}
                             >

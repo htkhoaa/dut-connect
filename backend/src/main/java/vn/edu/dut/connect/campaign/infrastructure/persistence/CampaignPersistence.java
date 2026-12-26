@@ -187,6 +187,10 @@ public class CampaignPersistence implements CampaignRepository {
             where += " and c.organization_id=:organization";
             args.put("organization", query.organizationId());
         }
+        if (query.organizerType() != null) {
+            where += " and c.organizer_type=:organizerType";
+            args.put("organizerType", query.organizerType().name());
+        }
         long total = jdbc
             .sql("select count(*)" + where)
             .params(args)

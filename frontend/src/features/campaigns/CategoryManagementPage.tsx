@@ -23,6 +23,7 @@ export function CategoryManagementPage() {
     const [newCategoryName, setNewCategoryName] = useState<string>('');
     const [feedback, setFeedback] = useState<string | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+    const savingEditRef = useRef(false);
 
     const list = useCategories(page, true);
     const mutation = useSaveCategory();
@@ -39,11 +40,13 @@ export function CategoryManagementPage() {
     };
 
     const saveInlineEdit = async (c: Category) => {
+        if (savingEditRef.current) return;
         const trimmed = editingName.trim();
         if (!trimmed || trimmed === c.name) {
             cancelEditing();
             return;
         }
+        savingEditRef.current = true;
         try {
             await mutation.mutateAsync({
                 id: c.id,
@@ -59,6 +62,8 @@ export function CategoryManagementPage() {
             setTimeout(() => setFeedback(null), 4000);
         } catch {
             setFeedback(null);
+        } finally {
+            savingEditRef.current = false;
         }
     };
 

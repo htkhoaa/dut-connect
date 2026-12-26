@@ -2,6 +2,7 @@ import { useLanguage, tr, renderText } from '../../shared/lib/i18n';
 import type { SessionInput } from '../coordination/types';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import QRCode from 'qrcode';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useCampaign } from '../campaigns/hooks';
@@ -63,9 +64,14 @@ function Attendance({ c }: { c: string }) {
                 setSession((current) => (current?.id === s.id ? updatedSession : current));
             }
             const fullCheckinUrl = window.location.origin + res.checkinUrl;
+            const qrImageUrl = await QRCode.toDataURL(fullCheckinUrl, {
+                width: 360,
+                margin: 2,
+                errorCorrectionLevel: 'M',
+            });
             setQrData({
                 title: s.title,
-                qrImageUrl: `https://api.qrserver.com/v1/create-qr-code/?size=350x350&data=${encodeURIComponent(fullCheckinUrl)}`,
+                qrImageUrl,
                 token: res.qrToken,
                 checkinUrl: fullCheckinUrl,
             });

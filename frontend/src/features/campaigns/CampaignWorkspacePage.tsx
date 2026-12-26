@@ -46,7 +46,6 @@ function CampaignWorkspace({ campaignId }: { campaignId: string }) {
     const mutation = useTransitionCampaign(campaignId);
     const user = useAuth((s) => s.user);
     const [action, setAction] = useState<CampaignAction | null>(null);
-    const [reload, setReload] = useState(false);
 
     if (query.isPending) return <LoadingState />;
     if (query.isError)
@@ -78,9 +77,25 @@ function CampaignWorkspace({ campaignId }: { campaignId: string }) {
                         </Badge>
                     </div>
                 </div>
-                <Button variant="secondary" onClick={() => setReload(true)}>
-                    {tr('Tải lại chiến dịch')}
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                    {c.canManage &&
+                        commands[c.status]?.map((item) => (
+                            <Button
+                                key={item.command}
+                                variant={item.command === 'cancel' ? 'danger' : 'primary'}
+                                disabled={mutation.isPending}
+                                onClick={() =>
+                                    setAction({ command: item.command, version: c.version })
+                                }
+                            >
+                                {tr(item.label)}
+                            </Button>
+                        ))}
+                    <Button variant="secondary" onClick={() => void query.refetch()}>
+                        <Icon name="refresh" size={16} />
+                        <span>{tr('Tải lại chiến dịch')}</span>
+                    </Button>
+                </div>
             </div>
 
             <div className="flex flex-wrap gap-4 text-sm">
@@ -189,15 +204,6 @@ function CampaignWorkspace({ campaignId }: { campaignId: string }) {
                 onConfirm={() => {
                     if (action) mutation.mutate(action, { onSettled: () => setAction(null) });
                 }}
-            />
-
-            <ConfirmDialog
-                open={reload}
-                title={tr('Tải lại chiến dịch?')}
-                message={tr('Các thay đổi chưa lưu sẽ bị mất.')}
-                confirmLabel={tr('Tải lại')}
-                onClose={() => setReload(false)}
-                onConfirm={() => window.location.reload()}
             />
         </div>
     );

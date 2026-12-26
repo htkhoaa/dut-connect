@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage, tr, renderText, locale } from '../../shared/lib/i18n';
 import { Icon, type IconName } from '../../shared/components/Icon';
 import { useNotifications } from './useNotifications';
@@ -14,6 +15,16 @@ function notificationIcon(type: string): IconName {
     return 'bell';
 }
 
+export function notificationPath(entityType?: string | null, entityId?: string | null): string | null {
+    if (!entityType || !entityId) return null;
+    if (entityType === 'CAMPAIGN') return `/campaigns/${entityId}`;
+    if (entityType === 'PROPOSAL') return `/proposals/${entityId}`;
+    if (entityType === 'ORGANIZATION') return `/organizations/${entityId}`;
+    if (entityType === 'DONATION') return `/donations/${entityId}`;
+    if (entityType === 'TASK') return `/tasks/${entityId}`;
+    return null;
+}
+
 function timeAgo(dateStr: string) {
     const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
     if (diff < 60) return tr('Vừa xong');
@@ -24,6 +35,7 @@ function timeAgo(dateStr: string) {
 
 export function NotificationBell() {
     useLanguage();
+    const navigate = useNavigate();
     const {
         unreadCount,
         recentNotifications,
@@ -84,7 +96,7 @@ export function NotificationBell() {
             </button>
 
             {dropdownOpen && (
-                <div className="ui-popover-enter absolute right-0 z-50 mt-2 w-80 origin-top-right rounded-2xl border border-border bg-surface p-2 shadow-xl ring-1 ring-slate-900/5 sm:w-96">
+                <div className="ui-popover-enter fixed inset-x-3 top-16 z-50 rounded-2xl border border-border bg-surface p-2 shadow-xl ring-1 ring-slate-900/5 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 sm:origin-top-right">
                     <div className="flex items-center justify-between border-b border-border px-3 py-2.5">
                         <div className="flex items-center gap-2">
                             <span className="text-sm font-bold text-text-primary">
@@ -124,6 +136,11 @@ export function NotificationBell() {
                                     type="button"
                                     onClick={() => {
                                         if (!n.isRead) markAsRead(n.id);
+                                        const target = notificationPath(n.entityType, n.entityId);
+                                        if (target) {
+                                            setDropdownOpen(false);
+                                            navigate(target);
+                                        }
                                     }}
                                     className={`flex w-full items-start gap-2.5 rounded-xl p-2.5 text-left transition-colors ${
                                         n.isRead

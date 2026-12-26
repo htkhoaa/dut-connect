@@ -93,15 +93,8 @@ export function Breadcrumbs() {
     const { pathname } = useLocation();
     const crumbs = crumbsFor(pathname);
     useEffect(() => {
-        const update = () => {
-            const heading = document.querySelector('main h1')?.textContent?.trim();
-            document.title = `${heading || tr(crumbsFor(pathname).at(-1)?.label || 'Trang chủ')} | DUT Connect`;
-        };
-        update();
-        const main = document.getElementById('main-content');
-        const observer = new MutationObserver(update);
-        if (main) observer.observe(main, { childList: true, subtree: true, characterData: true });
-        return () => observer.disconnect();
+        const label = tr(crumbsFor(pathname).at(-1)?.label || 'Trang chủ');
+        document.title = `${label} | DUT Connect`;
     }, [pathname, language]);
     if (pathname === '/' || !crumbs.length) return null;
     return (

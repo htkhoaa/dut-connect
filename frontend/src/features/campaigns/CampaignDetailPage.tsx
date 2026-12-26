@@ -1,4 +1,3 @@
-import { SectionNavigation } from '../../shared/components/SectionNavigation';
 import { ImageViewer } from '../../shared/components/ImageViewer';
 import { ApiImage } from '../../shared/components/ApiImage';
 import { useLanguage, tr, renderText } from '../../shared/lib/i18n';
@@ -58,9 +57,9 @@ export function CampaignDetailPage() {
     );
     const [showEndModal, setShowEndModal] = useState(false);
     const [showResultModal, setShowResultModal] = useState(false);
-    const [showCover, setShowCover] = useState(false);
+    const [coverIndex, setCoverIndex] = useState<number | null>(null);
     const [showThankYouModal, setShowThankYouModal] = useState(false);
-    const transitionMutation = useTransitionCampaign(id);
+    const transitionMutation = useTransitionCampaign(campaignId || '');
     const dashboardQuery = useCampaignDashboard(
         campaignId || '',
         !!query.data?.canManage || user?.role === 'ADMIN',
@@ -140,7 +139,7 @@ export function CampaignDetailPage() {
                 </div>
                 <button
                     type="button"
-                    onClick={() => setShowCover(true)}
+                    onClick={() => setCoverIndex(0)}
                     className="absolute bottom-4 right-4 z-10 inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-slate-900/60 px-3 py-2 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-slate-900/80"
                 >
                     <Icon name="image" size={15} />
@@ -201,30 +200,50 @@ export function CampaignDetailPage() {
                 </div>
             </div>
 
-            {showCover && (
-                <ImageViewer
-                    src={
-                        galleryQuery.data?.[0]?.imageUrl ||
-                        campaignVisual(c.categoryName, c.content.title).image
-                    }
-                    caption={c.content.title}
-                    onClose={() => setShowCover(false)}
-                />
-            )}
-            {activeTab === 'description' && (
-                <SectionNavigation
-                    sections={[
-                        ...(c.content.contributionMode !== 'VOLUNTEER_ONLY'
-                            ? [{ id: 'campaign-funding', label: 'Gây quỹ' }]
-                            : []),
-                        ...(c.canManage || (galleryQuery.data?.length ?? 0) > 0
-                            ? [{ id: 'campaign-gallery', label: 'Thư viện ảnh' }]
-                            : []),
-                        { id: 'campaign-about', label: 'Về chiến dịch' },
-                        { id: 'campaign-skills', label: 'Kỹ năng cần có' },
-                    ]}
-                />
-            )}
+            {coverIndex !== null && (() => {
+                const viewerImages =
+                    galleryQuery.data && galleryQuery.data.length > 0
+                        ? galleryQuery.data.map((img) => ({ id: img.id, src: img.imageUrl }))
+                        : [
+                              {
+                                  id: 'cover',
+                                  src: campaignVisual(c.categoryName, c.content.title).image,
+                              },
+                          ];
+                const safeIndex = Math.min(coverIndex, viewerImages.length - 1);
+                return (
+                    <ImageViewer
+                        key={viewerImages[safeIndex].id}
+                        src={viewerImages[safeIndex].src}
+                        caption={displayName(c.content.title)}
+                        onClose={() => setCoverIndex(null)}
+                        onPrevious={
+                            viewerImages.length > 1
+                                ? () =>
+                                      setCoverIndex(
+                                          safeIndex <= 0 ? viewerImages.length - 1 : safeIndex - 1,
+                                      )
+                                : undefined
+                        }
+                        onNext={
+                            viewerImages.length > 1
+                                ? () =>
+                                      setCoverIndex(
+                                          safeIndex >= viewerImages.length - 1 ? 0 : safeIndex + 1,
+                                      )
+                                : undefined
+                        }
+                        position={
+                            viewerImages.length > 1
+                                ? `${safeIndex + 1} / ${viewerImages.length}`
+                                : undefined
+                        }
+                        thumbnails={viewerImages.length > 1 ? viewerImages : undefined}
+                        activeIndex={safeIndex}
+                        onSelectIndex={setCoverIndex}
+                    />
+                );
+            })()}
             <div className="detail-grid">
                 <div className="min-w-0 space-y-6">
                     {/* Financial summary at the very top for campaigns with donations */}

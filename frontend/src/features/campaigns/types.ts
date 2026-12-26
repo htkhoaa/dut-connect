@@ -128,6 +128,7 @@ export interface CampaignFilters {
     status: CampaignStatus | '';
     categoryId: string;
     organizationId: string;
+    organizerType: OrganizerType | '';
     contributionMode: ContributionMode | '';
     sort: 'newest' | 'startDate';
 }

@@ -90,12 +90,11 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                 setIsPaid(true);
                 setCheckMessage(tr('Đã nhận được tiền ủng hộ thành công!'));
                 if ('vibrate' in navigator) navigator.vibrate([100, 50, 200]);
-                void queryClient.invalidateQueries({ queryKey: ['campaign', campaign.id] });
+                void queryClient.invalidateQueries({ queryKey: ['campaigns'] });
+                void queryClient.invalidateQueries({ queryKey: ['finance'] });
+                void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
                 void queryClient.invalidateQueries({
-                    queryKey: ['financial-summary', campaign.id],
-                });
-                void queryClient.invalidateQueries({
-                    queryKey: ['campaign-dashboard', campaign.id],
+                    queryKey: ['campaign-activities', campaign.id],
                 });
                 void queryClient.invalidateQueries({ queryKey: ['notifications'] });
                 void queryClient.invalidateQueries({ queryKey: ['donations'] });
@@ -125,13 +124,13 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
             if (res.status === 'PAID') {
                 setIsPaid(true);
                 setCheckMessage(tr('Xác nhận thành công! Cảm ơn tấm lòng hảo tâm của bạn.'));
-                void queryClient.invalidateQueries({ queryKey: ['campaign', campaign.id] });
+                void queryClient.invalidateQueries({ queryKey: ['campaigns'] });
+                void queryClient.invalidateQueries({ queryKey: ['finance'] });
+                void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
                 void queryClient.invalidateQueries({
-                    queryKey: ['financial-summary', campaign.id],
+                    queryKey: ['campaign-activities', campaign.id],
                 });
-                void queryClient.invalidateQueries({
-                    queryKey: ['campaign-dashboard', campaign.id],
-                });
+                void queryClient.invalidateQueries({ queryKey: ['donations'] });
             } else {
                 setCheckMessage(
                     tr(
@@ -415,13 +414,19 @@ export function DonationPanel({ campaign }: { campaign: CampaignDetail }) {
                                             tr('Quản trị viên đã xác nhận thanh toán thành công!'),
                                         );
                                         void queryClient.invalidateQueries({
-                                            queryKey: ['campaign', campaign.id],
+                                            queryKey: ['campaigns'],
                                         });
                                         void queryClient.invalidateQueries({
-                                            queryKey: ['financial-summary', campaign.id],
+                                            queryKey: ['finance'],
                                         });
                                         void queryClient.invalidateQueries({
-                                            queryKey: ['campaign-dashboard', campaign.id],
+                                            queryKey: ['dashboard'],
+                                        });
+                                        void queryClient.invalidateQueries({
+                                            queryKey: ['campaign-activities', campaign.id],
+                                        });
+                                        void queryClient.invalidateQueries({
+                                            queryKey: ['donations'],
                                         });
                                     } catch (e) {
                                         setCheckMessage(errorMessage(e));

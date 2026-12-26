@@ -173,14 +173,30 @@ public class PaymentTransactions {
                 null
             );
             if (p.status() == PaymentStatus.PAID) {
-                if (
-                    !result.transactionId().equals(p.providerTransactionId()) ||
-                    d.status() != DonationStatus.PAID
-                ) throw new PaymentViolation(
+                if (d.status() != DonationStatus.PAID) throw new PaymentViolation(
                     "PAYMENT_VERIFICATION_FAILED",
                     "Payment identity does not match settled transaction",
                     null
                 );
+                String existing = p.providerTransactionId();
+                boolean existingSynthetic =
+                    existing != null &&
+                    (existing.startsWith("ADMIN_MANUAL_") || existing.startsWith("TX-"));
+                boolean incomingSynthetic =
+                    result.transactionId().startsWith("ADMIN_MANUAL_") ||
+                    result.transactionId().startsWith("TX-");
+                if (existingSynthetic && !incomingSynthetic) {
+                    p.upgradeTransactionId(result.transactionId());
+                    repository.savePayment(p);
+                } else if (
+                    !result.transactionId().equals(existing) && !incomingSynthetic
+                ) {
+                    throw new PaymentViolation(
+                        "PAYMENT_VERIFICATION_FAILED",
+                        "Payment identity does not match settled transaction",
+                        null
+                    );
+                }
                 return d.id();
             }
             p.paid(result.transactionId(), result.paidAt());

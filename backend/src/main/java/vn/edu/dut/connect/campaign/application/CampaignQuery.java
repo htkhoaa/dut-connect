@@ -13,8 +13,22 @@ public record CampaignQuery(
     UUID categoryId,
     ContributionMode contributionMode,
     UUID organizationId,
+    OrganizerType organizerType,
     String sort
 ) {
+    public CampaignQuery(
+        int page,
+        int size,
+        String q,
+        CampaignStatus status,
+        UUID categoryId,
+        ContributionMode contributionMode,
+        UUID organizationId,
+        String sort
+    ) {
+        this(page, size, q, status, categoryId, contributionMode, organizationId, null, sort);
+    }
+
     public CampaignQuery {
         PageValidation.requireValid(page, size);
         if (q != null && q.indexOf('\0') >= 0) throw new ApplicationFailure(

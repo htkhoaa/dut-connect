@@ -1,5 +1,5 @@
 import { useLanguage, tr } from '../../shared/lib/i18n';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { apiClient } from '../../shared/api/client';
@@ -25,6 +25,7 @@ export function QrCheckinPage() {
         sessionTitle: string;
         campaignTitle?: string;
     } | null>(null);
+    const autoSubmittedTokenRef = useRef<string | null>(null);
 
     const cleanToken = (input: string) => {
         try {
@@ -63,13 +64,15 @@ export function QrCheckinPage() {
         if (
             rawToken &&
             user &&
+            autoSubmittedTokenRef.current !== rawToken &&
             !successData &&
             !checkinMutation.isPending &&
             !checkinMutation.isError
         ) {
+            autoSubmittedTokenRef.current = rawToken;
             checkinMutation.mutate(rawToken);
         }
-    }, [rawToken, user]);
+    }, [rawToken, user, successData, checkinMutation]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();

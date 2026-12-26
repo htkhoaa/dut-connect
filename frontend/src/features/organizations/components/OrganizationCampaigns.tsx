@@ -14,6 +14,7 @@ export function OrganizationCampaigns({ id }: { id: string }) {
         status: '',
         categoryId: '',
         organizationId: id,
+        organizerType: '',
         contributionMode: '',
         sort: 'newest',
     });

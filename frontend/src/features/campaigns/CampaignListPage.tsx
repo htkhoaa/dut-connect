@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useCampaigns, useCategoryCatalog, useOrganizationOptions } from './hooks';
 import type { CampaignFilters } from './types';
-import { campaignStatuses, modes } from './presentation';
+import { campaignStatuses, modes, organizers } from './presentation';
 import { CampaignCard } from './components/CampaignCard';
 import { catalogLabel } from '../../shared/lib/catalogLabels';
 import { errorMessage } from '../../shared/api/errors';
@@ -27,15 +27,24 @@ const initial: CampaignFilters = {
     status: '',
     categoryId: '',
     organizationId: '',
+    organizerType: '',
     contributionMode: '',
     sort: 'newest',
 };
 export function CampaignListPage({ scope = 'public' }: { scope?: 'public' | 'mine' | 'admin' }) {
     useLanguage();
     const [params] = useSearchParams();
+    const initialOrgId = params.get('organizationId') || '';
+    const initialOrgTypeParam = params.get('organizerType');
     const [filters, setFilters] = useState<CampaignFilters>(() => ({
         ...initial,
-        organizationId: params.get('organizationId') || '',
+        organizationId: initialOrgId,
+        organizerType:
+            initialOrgTypeParam === 'INDIVIDUAL' || initialOrgTypeParam === 'ORGANIZATION'
+                ? initialOrgTypeParam
+                : initialOrgId
+                  ? 'ORGANIZATION'
+                  : '',
         categoryId: params.get('categoryId') || '',
     }));
     const form = useForm<{ q: string }>({ defaultValues: { q: '' } });
@@ -64,6 +73,11 @@ export function CampaignListPage({ scope = 'public' }: { scope?: 'public' | 'min
         { value: '', label: tr('Tất cả tổ chức') },
         ...(organizations.data?.map((o) => ({ value: o.id, label: o.name })) || []),
     ];
+    const organizerTypeOptions = [
+        { value: '', label: tr('Tất cả') },
+        { value: 'INDIVIDUAL', label: tr(organizers.INDIVIDUAL) },
+        { value: 'ORGANIZATION', label: tr(organizers.ORGANIZATION) },
+    ];
     const modeOptions = [
         { value: '', label: tr('Tất cả hình thức') },
         ...Object.entries(modes).map(([value, label]) => ({ value, label })),
@@ -72,6 +86,12 @@ export function CampaignListPage({ scope = 'public' }: { scope?: 'public' | 'min
         { value: 'newest', label: tr('Mới nhất') },
         { value: 'startDate', label: tr('Ngày bắt đầu') },
     ];
+
+    const displayedItems = (list.data?.items || []).filter((item) => {
+        if (filters.organizerType === 'INDIVIDUAL') return !item.organizationId;
+        if (filters.organizerType === 'ORGANIZATION') return !!item.organizationId;
+        return true;
+    });
 
     return (
         <div className="space-y-7">
@@ -134,7 +154,25 @@ export function CampaignListPage({ scope = 'public' }: { scope?: 'public' | 'min
                         </p>
                     ),
                 )}
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                    <div className="filter-label">
+                        <span>{tr('Đơn vị tổ chức')}</span>
+                        <FilterDropdown
+                            ariaLabel={tr('Đơn vị tổ chức')}
+                            value={filters.organizerType}
+                            onChange={(val) => {
+                                const nextType = val as CampaignFilters['organizerType'];
+                                setFilters((f) => ({
+                                    ...f,
+                                    page: 0,
+                                    organizerType: nextType,
+                                    organizationId:
+                                        nextType === 'INDIVIDUAL' ? '' : f.organizationId,
+                                }));
+                            }}
+                            options={organizerTypeOptions}
+                        />
+                    </div>
                     <div className="filter-label">
                         <span>{tr('Lĩnh vực')}</span>
                         <FilterDropdown
@@ -147,7 +185,14 @@ export function CampaignListPage({ scope = 'public' }: { scope?: 'public' | 'min
                         <span>{tr('Tổ chức')}</span>
                         <FilterDropdown
                             value={filters.organizationId}
-                            onChange={(val) => change('organizationId', val)}
+                            onChange={(val) =>
+                                setFilters((f) => ({
+                                    ...f,
+                                    page: 0,
+                                    organizationId: val,
+                                    organizerType: val ? 'ORGANIZATION' : f.organizerType,
+                                }))
+                            }
                             options={orgOptions}
                         />
                     </div>
@@ -235,7 +280,7 @@ export function CampaignListPage({ scope = 'public' }: { scope?: 'public' | 'min
                     />
                 ) : (
                     <>
-                        {list.data.items.length === 0 ? (
+                        {displayedItems.length === 0 ? (
                             <EmptyState
                                 message={tr(
                                     'Chưa tìm thấy chiến dịch phù hợp. Thử thay đổi bộ lọc nhé.',
@@ -244,7 +289,7 @@ export function CampaignListPage({ scope = 'public' }: { scope?: 'public' | 'min
                         ) : (
                             <div className="campaign-grid">
                                 {renderText(
-                                    list.data.items.map((c) => (
+                                    displayedItems.map((c) => (
                                         <CampaignCard
                                             key={c.id}
                                             campaign={c}
@@ -270,6 +315,7 @@ export function CampaignListPage({ scope = 'public' }: { scope?: 'public' | 'min
             {scope === 'public' &&
                 (!filters.status || filters.status === 'COMPLETED') &&
                 !filters.organizationId &&
+                filters.organizerType !== 'INDIVIDUAL' &&
                 (!filters.contributionMode || filters.contributionMode === 'VOLUNTEER_ONLY') && (
                     <ActivityGallery
                         q={filters.q}

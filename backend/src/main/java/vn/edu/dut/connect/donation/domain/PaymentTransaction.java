@@ -117,6 +117,16 @@ public class PaymentTransaction {
         change(PaymentStatus.PAID);
     }
 
+    public void upgradeTransactionId(String transaction) {
+        if (
+            transaction == null || transaction.isBlank() || transaction.length() > 100
+        ) return;
+        if (status == PaymentStatus.PAID && !transaction.equals(providerTransactionId)) {
+            providerTransactionId = transaction;
+            updatedAt = Instant.now();
+        }
+    }
+
     public void fail(String code, String reason) {
         if (status == PaymentStatus.FAILED) return;
         if (status != PaymentStatus.CREATED && status != PaymentStatus.PROVIDER_PENDING) invalid();
@@ -127,7 +137,7 @@ public class PaymentTransaction {
 
     public void cancel() {
         if (status == PaymentStatus.CANCELLED) return;
-        if (status != PaymentStatus.PROVIDER_PENDING) invalid();
+        if (status != PaymentStatus.CREATED && status != PaymentStatus.PROVIDER_PENDING) invalid();
         change(PaymentStatus.CANCELLED);
     }
 

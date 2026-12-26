@@ -1,3 +1,5 @@
+import { tr } from '../lib/i18n';
+
 const codes: Record<string, string> = {
     MAIL_UNAVAILABLE:
         'Máy chủ chưa được cấu hình gửi email. Quản trị viên cần kiểm tra cấu hình dịch vụ thư.',
@@ -12,7 +14,7 @@ const codes: Record<string, string> = {
     CERTIFICATE_GENERATION_FAILED: 'Chưa tạo được tệp chứng nhận để gửi kèm thư.',
     VALIDATION_ERROR: 'Vui lòng kiểm tra thông tin đã nhập.',
     AUTHENTICATION_REQUIRED: 'Vui lòng đăng nhập để tiếp tục.',
-    INVALID_CREDENTIALS: 'Mã sinh viên hoặc mật khẩu không đúng.',
+    INVALID_CREDENTIALS: 'Thông tin đăng nhập hoặc mật khẩu không đúng.',
     ACCESS_DENIED: 'Bạn không có quyền thực hiện thao tác này.',
     RESOURCE_NOT_FOUND: 'Không tìm thấy thông tin bạn yêu cầu.',
     CONFLICT: 'Thông tin đã tồn tại hoặc vừa được thay đổi. Vui lòng kiểm tra lại.',
@@ -37,12 +39,12 @@ const codes: Record<string, string> = {
     NOT_ACCEPTABLE: 'Định dạng dữ liệu yêu cầu chưa được hỗ trợ.',
 };
 export function errorLabel(code: string, status: number): string {
-    return (
+    return tr(
         codes[code] ||
-        (status === 401
-            ? codes.AUTHENTICATION_REQUIRED
-            : status === 403
-              ? codes.ACCESS_DENIED
+            (status === 401
+                ? codes.AUTHENTICATION_REQUIRED
+                : status === 403
+                  ? codes.ACCESS_DENIED
               : status === 404
                 ? codes.RESOURCE_NOT_FOUND
                 : status === 409

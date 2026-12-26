@@ -2,8 +2,6 @@ package vn.edu.dut.connect.volunteer.application;
 
 import static vn.edu.dut.connect.volunteer.application.CoordinationContracts.*;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.*;
 import org.springframework.stereotype.Service;
@@ -95,20 +93,8 @@ public class AttendanceService {
         var session = writable(sessionId, actor);
         String token = session.generateQrToken();
         repository.saveSession(session);
-        String frontendUrl = System.getenv().getOrDefault(
-            "APP_FRONTEND_URL",
-            "https://dutconnect.vercel.app"
-        );
-        if (frontendUrl.endsWith("/")) frontendUrl = frontendUrl.substring(
-            0,
-            frontendUrl.length() - 1
-        );
         String checkinUrl = "/attendance/checkin?token=" + token;
-        String fullUrl = frontendUrl + checkinUrl;
-        String qrImageUrl =
-            "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" +
-            URLEncoder.encode(fullUrl, StandardCharsets.UTF_8);
-        return new QrSessionDto(session.id(), token, session.qrExpiresAt(), checkinUrl, qrImageUrl);
+        return new QrSessionDto(session.id(), token, session.qrExpiresAt(), checkinUrl, "");
     }
 
     @Transactional
@@ -141,8 +127,6 @@ public class AttendanceService {
             actor,
             List.of(new AttendanceInput(actor, AttendanceStatus.PRESENT))
         );
-        session.touch();
-        repository.saveSession(session);
         return new QrCheckinResponse(
             session.id(),
             session.title(),

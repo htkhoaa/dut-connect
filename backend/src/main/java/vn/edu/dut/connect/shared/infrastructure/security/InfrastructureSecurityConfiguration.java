@@ -194,10 +194,12 @@ public class InfrastructureSecurityConfiguration {
                         "/api/v1/auth/google/register"
                     )
                     .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/auth/me")
+                    .hasAnyRole("USER", "ADMIN", "MAIL_RELAY")
                     .requestMatchers("/api/v1/admin/**")
                     .hasRole("ADMIN")
                     .anyRequest()
-                    .authenticated()
+                    .hasAnyRole("USER", "ADMIN")
             )
             .exceptionHandling(e ->
                 e

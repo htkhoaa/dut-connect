@@ -1,11 +1,12 @@
 import { ImageViewer } from '../../shared/components/ImageViewer';
 import { ApiImage } from '../../shared/components/ApiImage';
-import { useState, useRef, useEffect, type DragEvent } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLanguage, tr } from '../../shared/lib/i18n';
 import { apiClient } from '../../shared/api/client';
 import { Icon } from '../../shared/components/Icon';
 import { Button } from '../../shared/components/Button';
+import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { errorMessage } from '../../shared/api/errors';
@@ -32,8 +33,8 @@ export function CampaignGallery({
     useLanguage();
     const qc = useQueryClient();
     const [selectedImage, setSelectedImage] = useState<GalleryItem | null>(null);
+    const [deleteTarget, setDeleteTarget] = useState<GalleryItem | null>(null);
     const [showAll, setShowAll] = useState(false);
-    const [isDragging, setIsDragging] = useState(false);
     const [fileError, setFileError] = useState('');
     const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(
         null,
@@ -126,25 +127,6 @@ export function CampaignGallery({
         }
     };
 
-    const onDragOver = (e: DragEvent<HTMLDivElement>) => {
-        e.preventDefault();
-        if (!isDragging) setIsDragging(true);
-    };
-
-    const onDragLeave = (e: DragEvent<HTMLDivElement>) => {
-        e.preventDefault();
-        setIsDragging(false);
-    };
-
-    const onDrop = (e: DragEvent<HTMLDivElement>) => {
-        e.preventDefault();
-        setIsDragging(false);
-        if (batchUploadMutation.isPending) return;
-        if (e.dataTransfer.files?.length) {
-            handleFiles(e.dataTransfer.files);
-        }
-    };
-
     const items = query.data ?? [];
     const currentIndex = selectedImage ? items.findIndex((x) => x.id === selectedImage.id) : -1;
 
@@ -169,7 +151,7 @@ export function CampaignGallery({
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    });
+    }, [selectedImage, currentIndex, items]);
 
     if (query.isPending) return <LoadingState />;
     if (query.isError)
@@ -213,20 +195,34 @@ export function CampaignGallery({
                         </Button>
                     )}
                     {canManage && (
-                        <Button
-                            type="button"
-                            variant="primary"
-                            disabled={batchUploadMutation.isPending}
-                            onClick={() => fileInputRef.current?.click()}
-                            className="px-3.5 py-1.5 text-xs font-semibold"
-                        >
-                            <Icon name="upload" size={15} />
-                            <span>
-                                {uploadProgress
-                                    ? `${tr('Đang tải ảnh…')} (${uploadProgress.done}/${uploadProgress.total})`
-                                    : tr('Chọn ảnh tải lên')}
-                            </span>
-                        </Button>
+                        <>
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                multiple
+                                accept="image/png,image/jpeg"
+                                className="hidden"
+                                onChange={(e) => {
+                                    if (e.target.files?.length) {
+                                        handleFiles(e.target.files);
+                                    }
+                                }}
+                            />
+                            <Button
+                                type="button"
+                                variant="primary"
+                                disabled={batchUploadMutation.isPending}
+                                onClick={() => fileInputRef.current?.click()}
+                                className="px-3.5 py-1.5 text-xs font-semibold"
+                            >
+                                <Icon name="upload" size={15} />
+                                <span>
+                                    {uploadProgress
+                                        ? `${tr('Đang tải ảnh…')} (${uploadProgress.done}/${uploadProgress.total})`
+                                        : tr('Chọn ảnh tải lên')}
+                                </span>
+                            </Button>
+                        </>
                     )}
                 </div>
             </div>
@@ -244,31 +240,12 @@ export function CampaignGallery({
                 </div>
             )}
 
-            {/* Batch Upload Progress Bar */}
-            {uploadProgress && (
-                <div
-                    role="status"
-                    className="mb-4 space-y-1.5 rounded-xl border border-primary-muted bg-primary-light/50 px-4 py-3"
-                >
-                    <div className="flex items-center justify-between text-xs font-semibold text-primary tabular-nums">
-                        <span>{tr('Đang tải ảnh…')}</span>
-                        <span>
-                            {uploadProgress.done} / {uploadProgress.total}
-                        </span>
-                    </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface">
-                        <div
-                            className="h-full rounded-full bg-primary transition-[width] duration-300"
-                            style={{
-                                width: `${Math.round((uploadProgress.done / Math.max(1, uploadProgress.total)) * 100)}%`,
-                            }}
-                        />
-                    </div>
-                </div>
-            )}
-
             {/* Showcase Gallery Grid */}
-            {items.length === 0 ? null : items.length === 1 ? (
+            {items.length === 0 ? (
+                <p className="py-6 text-center text-sm text-text-secondary">
+                    {tr('Chưa có hình ảnh nào được tải lên cho chiến dịch này.')}
+                </p>
+            ) : items.length === 1 ? (
                 <div className="group relative aspect-16/9 overflow-hidden rounded-2xl border border-border bg-surface-muted shadow-xs">
                     <button
                         type="button"
@@ -288,12 +265,10 @@ export function CampaignGallery({
                             type="button"
                             onClick={(e) => {
                                 e.stopPropagation();
-                                if (confirm(tr('Xóa ảnh này khỏi thư viện?'))) {
-                                    deleteMutation.mutate(items[0].id);
-                                }
+                                setDeleteTarget(items[0]);
                             }}
                             aria-label={tr('Xóa ảnh')}
-                            className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900/70 text-white opacity-0 transition-opacity hover:bg-danger group-hover:opacity-100 focus-visible:opacity-100"
+                            className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900/75 text-white opacity-100 transition-opacity hover:bg-danger sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
                             title={tr('Xóa ảnh')}
                         >
                             <Icon name="trash" size={15} />
@@ -325,12 +300,10 @@ export function CampaignGallery({
                                     type="button"
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        if (confirm(tr('Xóa ảnh này khỏi thư viện?'))) {
-                                            deleteMutation.mutate(item.id);
-                                        }
+                                        setDeleteTarget(item);
                                     }}
                                     aria-label={tr('Xóa ảnh')}
-                                    className="absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900/70 text-white opacity-0 transition-opacity hover:bg-danger group-hover:opacity-100 focus-visible:opacity-100"
+                                    className="absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900/75 text-white opacity-100 transition-opacity hover:bg-danger sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
                                     title={tr('Xóa ảnh')}
                                 >
                                     <Icon name="trash" size={15} />
@@ -387,12 +360,10 @@ export function CampaignGallery({
                                         type="button"
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            if (confirm(tr('Xóa ảnh này khỏi thư viện?'))) {
-                                                deleteMutation.mutate(item.id);
-                                            }
+                                            setDeleteTarget(item);
                                         }}
                                         aria-label={tr('Xóa ảnh')}
-                                        className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900/70 text-white opacity-0 transition-opacity hover:bg-danger group-hover:opacity-100 focus-visible:opacity-100"
+                                        className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900/75 text-white opacity-100 transition-opacity hover:bg-danger sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
                                         title={tr('Xóa ảnh')}
                                     >
                                         <Icon name="trash" size={14} />
@@ -401,56 +372,6 @@ export function CampaignGallery({
                             </div>
                         );
                     })}
-                </div>
-            )}
-
-            {/* Batch Drag-and-Drop Uploader for Campaign Managers */}
-            {canManage && (
-                <div className={items.length > 0 ? 'mt-4' : ''}>
-                    <input
-                        ref={fileInputRef}
-                        type="file"
-                        multiple
-                        accept="image/png,image/jpeg"
-                        className="hidden"
-                        onChange={(e) => {
-                            if (e.target.files?.length) {
-                                handleFiles(e.target.files);
-                            }
-                        }}
-                    />
-                    <div
-                        onDragOver={onDragOver}
-                        onDragLeave={onDragLeave}
-                        onDrop={onDrop}
-                        className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition-colors ${
-                            isDragging
-                                ? 'border-primary bg-primary-light/60'
-                                : 'border-border bg-surface-muted/40 hover:border-primary-muted hover:bg-primary-light/25'
-                        }`}
-                    >
-                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-light text-primary">
-                            <Icon name="upload" size={19} />
-                        </span>
-                        <div className="space-y-0.5">
-                            <p className="text-sm font-semibold text-text-primary">
-                                {tr('Kéo thả nhiều ảnh vào đây hoặc chọn từ thiết bị')}
-                            </p>
-                            <p className="text-xs text-text-secondary">
-                                {tr('Hỗ trợ tải nhiều ảnh cùng lúc (PNG, JPG · tối đa 5MB / ảnh)')}
-                            </p>
-                        </div>
-                        <Button
-                            type="button"
-                            variant="secondary"
-                            disabled={batchUploadMutation.isPending}
-                            onClick={() => fileInputRef.current?.click()}
-                            className="mt-1 px-4 py-2 text-xs font-semibold"
-                        >
-                            <Icon name="plus" size={14} />
-                            <span>{tr('Chọn nhiều ảnh')}</span>
-                        </Button>
-                    </div>
                 </div>
             )}
 
@@ -463,8 +384,26 @@ export function CampaignGallery({
                     onPrevious={items.length > 1 ? showPrev : undefined}
                     onNext={items.length > 1 ? showNext : undefined}
                     position={`${currentIndex + 1} / ${items.length}`}
+                    thumbnails={items.map((x) => ({ id: x.id, src: x.imageUrl }))}
+                    activeIndex={currentIndex}
+                    onSelectIndex={(idx) => setSelectedImage(items[idx])}
                 />
             )}
+            <ConfirmDialog
+                open={deleteTarget !== null}
+                title={tr('Xóa ảnh')}
+                message={tr('Xóa ảnh này khỏi thư viện?')}
+                confirmLabel={tr('Xóa')}
+                busy={deleteMutation.isPending}
+                onClose={() => setDeleteTarget(null)}
+                onConfirm={() => {
+                    if (deleteTarget) {
+                        deleteMutation.mutate(deleteTarget.id, {
+                            onSettled: () => setDeleteTarget(null),
+                        });
+                    }
+                }}
+            />
         </div>
     );
 }

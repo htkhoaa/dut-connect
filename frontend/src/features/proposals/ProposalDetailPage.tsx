@@ -171,6 +171,7 @@ function ProposalDetail({ id }: { id: string }) {
                             version={p.version}
                             categoryName={p.categoryName}
                             organizationName={p.organizationName || undefined}
+                            proposalStatus={p.status}
                         />
                         {renderText(
                             p.status === 'REJECTED' && (

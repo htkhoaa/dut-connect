@@ -26,6 +26,20 @@ public class ActiveUserJwtConverter implements Converter<Jwt, AbstractAuthentica
     public AbstractAuthenticationToken convert(Jwt jwt) {
         try {
             User user = access.activeUser(UUID.fromString(jwt.getSubject()));
+            String purpose = jwt.getClaimAsString("purpose");
+            if (purpose != null && !purpose.isBlank()) {
+                if ("campaign-mail-relay".equals(purpose)) {
+                    return new JwtAuthenticationToken(
+                        jwt,
+                        List.of(new SimpleGrantedAuthority("ROLE_MAIL_RELAY")),
+                        user.id().toString()
+                    );
+                }
+                throw new OAuth2AuthenticationException(
+                    new OAuth2Error("invalid_token"),
+                    "Unsupported token purpose"
+                );
+            }
             return new JwtAuthenticationToken(
                 jwt,
                 List.of(new SimpleGrantedAuthority("ROLE_" + user.role().name())),

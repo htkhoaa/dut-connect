@@ -138,11 +138,11 @@ export const router = createBrowserRouter([
             { path: '/campaigns/:id', element: <CampaignDetailPage /> },
             { path: '/organizations', element: <OrganizationListPage /> },
             { path: '/organizations/:id', element: <OrganizationDetailPage /> },
+            { path: '/attendance/checkin', element: <QrCheckinPage /> },
             {
                 element: <RouteGuard />,
                 children: [
                     { path: '/me', element: <MySpacePage /> },
-                    { path: '/attendance/checkin', element: <QrCheckinPage /> },
                     { path: '/me/settings', element: <SettingsPage /> },
                     { path: '/me/profile', element: <ProfilePage /> },
                     { path: '/me/donations', element: <DonationsPage /> },

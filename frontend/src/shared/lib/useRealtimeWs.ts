@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../features/auth/store';
+import { refreshSession } from '../api/client';
 
 export function getWsUrl(): string {
     const apiBase = import.meta.env.VITE_API_BASE_URL || '';
@@ -28,10 +29,43 @@ export function useGlobalRealtime() {
 
     useEffect(() => {
         let isUnmounted = false;
-        let reconnectTimer: ReturnType<typeof setTimeout>;
-        let pingInterval: ReturnType<typeof setInterval>;
+        let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+        let pingInterval: ReturnType<typeof setInterval> | undefined;
+        let attempt = 0;
+
+        function clearTimers() {
+            if (reconnectTimer) {
+                clearTimeout(reconnectTimer);
+                reconnectTimer = undefined;
+            }
+            if (pingInterval) {
+                clearInterval(pingInterval);
+                pingInterval = undefined;
+            }
+        }
+
+        function scheduleReconnect(refreshFirst = false) {
+            if (isUnmounted) return;
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+            const delay = Math.min(30_000, 1000 * 2 ** Math.min(attempt, 5)) + Math.random() * 800;
+            attempt += 1;
+            reconnectTimer = setTimeout(() => {
+                if (isUnmounted) return;
+                if (refreshFirst && useAuth.getState().user) {
+                    void refreshSession()
+                        .catch(() => undefined)
+                        .finally(() => {
+                            if (!isUnmounted) connect();
+                        });
+                } else {
+                    connect();
+                }
+            }, delay);
+        }
 
         function connect() {
+            if (isUnmounted) return;
+            clearTimers();
             try {
                 const token = useAuth.getState().accessToken;
                 const wsBase = getWsUrl();
@@ -40,13 +74,17 @@ export function useGlobalRealtime() {
                 wsRef.current = ws;
 
                 ws.onopen = () => {
+                    attempt = 0;
+                    clearInterval(pingInterval);
                     pingInterval = setInterval(() => {
                         if (ws.readyState === WebSocket.OPEN) {
                             try {
                                 ws.send('ping');
-                            } catch {}
+                            } catch {
+                                /* Connection closing. */
+                            }
                         }
-                    }, 25000);
+                    }, 25_000);
                 };
 
                 ws.onmessage = (event) => {
@@ -56,10 +94,19 @@ export function useGlobalRealtime() {
 
                         window.dispatchEvent(new CustomEvent('app:ws_message', { detail: data }));
 
-                        if (
-                            data.action === 'DONATION_RECEIVED' ||
-                            data.action === 'DONATION_SUCCESS'
-                        ) {
+                        if (data.action === 'DONATION_RECEIVED') {
+                            window.dispatchEvent(
+                                new CustomEvent('app:donation_received', { detail: data }),
+                            );
+                            if (data.campaignId) {
+                                void qc.invalidateQueries({
+                                    queryKey: ['campaign-activities', data.campaignId],
+                                });
+                            }
+                            void qc.invalidateQueries({ queryKey: ['finance'] });
+                            void qc.invalidateQueries({ queryKey: ['campaigns'] });
+                            void qc.invalidateQueries({ queryKey: ['dashboard'] });
+                        } else if (data.action === 'DONATION_SUCCESS') {
                             window.dispatchEvent(
                                 new CustomEvent('app:donation_received', { detail: data }),
                             );
@@ -67,47 +114,75 @@ export function useGlobalRealtime() {
                                 'finance',
                                 'campaigns',
                                 'dashboard',
-                                'activities',
                                 'notifications',
                                 'donations',
                             ]) {
                                 void qc.invalidateQueries({ queryKey: [key] });
+                            }
+                            if (data.campaignId) {
+                                void qc.invalidateQueries({
+                                    queryKey: ['campaign-activities', data.campaignId],
+                                });
                             }
                         } else if (data.action === 'NEW_NOTIFICATION') {
                             window.dispatchEvent(
                                 new CustomEvent('app:new_notification', { detail: data }),
                             );
                             void qc.invalidateQueries({ queryKey: ['notifications'] });
+                            const notifType = String(data.notification?.type || '');
+                            if (notifType.includes('PROPOSAL')) {
+                                void qc.invalidateQueries({ queryKey: ['proposals'] });
+                                void qc.invalidateQueries({ queryKey: ['campaigns'] });
+                            } else if (notifType.includes('VOLUNTEER')) {
+                                void qc.invalidateQueries({ queryKey: ['applications'] });
+                                void qc.invalidateQueries({ queryKey: ['coordination'] });
+                            }
                             if ('vibrate' in navigator) navigator.vibrate(100);
-                        } else if (data.action === 'CAMPAIGN_UPDATED') {
+                        } else if (
+                            data.action === 'CAMPAIGN_UPDATED' ||
+                            data.action === 'CAMPAIGN_ACTIVITY'
+                        ) {
+                            if (data.campaignId) {
+                                void qc.invalidateQueries({
+                                    queryKey: ['campaign-activities', data.campaignId],
+                                });
+                            }
                             void qc.invalidateQueries({ queryKey: ['campaigns'] });
-                            void qc.invalidateQueries({ queryKey: ['finance'] });
-                            void qc.invalidateQueries({ queryKey: ['dashboard'] });
                         }
-                    } catch (ignored) {}
+                    } catch {
+                        /* Ignore malformed frames. */
+                    }
                 };
 
-                ws.onclose = () => {
-                    clearInterval(pingInterval);
+                ws.onclose = (closeEvent) => {
+                    clearTimers();
                     if (!isUnmounted) {
-                        reconnectTimer = setTimeout(connect, 4000);
+                        scheduleReconnect(closeEvent.code === 1008);
                     }
                 };
 
                 ws.onerror = () => {
                     ws.close();
                 };
-            } catch (err) {
-                if (!isUnmounted) reconnectTimer = setTimeout(connect, 4000);
+            } catch {
+                scheduleReconnect(false);
             }
         }
 
+        const handleOnline = () => {
+            if (!isUnmounted && (!wsRef.current || wsRef.current.readyState === WebSocket.CLOSED)) {
+                attempt = 0;
+                connect();
+            }
+        };
+
+        window.addEventListener('online', handleOnline);
         connect();
 
         return () => {
             isUnmounted = true;
-            clearTimeout(reconnectTimer);
-            clearInterval(pingInterval);
+            window.removeEventListener('online', handleOnline);
+            clearTimers();
             if (wsRef.current) {
                 wsRef.current.close();
                 wsRef.current = null;

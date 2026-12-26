@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useLanguage, tr } from '../../../shared/lib/i18n';
 import { Dialog } from '../../../shared/components/Dialog';
@@ -36,6 +36,13 @@ export function CampaignThankYouModal({ open, campaignId, campaignTitle, mode, o
     const [customSubject, setCustomSubject] = useState('');
     const [customMessage, setCustomMessage] = useState('');
     const [sentResult, setSentResult] = useState<CampaignThankYouResponse | null>(null);
+
+    useEffect(() => {
+        if (!open) {
+            setSentResult(null);
+            setTab('recipients');
+        }
+    }, [open, campaignId]);
 
     const recipientsQuery = useQuery({
         queryKey: ['campaign-thank-you-recipients', campaignId],
@@ -368,8 +375,8 @@ export function CampaignThankYouModal({ open, campaignId, campaignTitle, mode, o
                                     {tr('Không có sinh viên nào trong mục này.')}
                                 </div>
                             ) : (
-                                <div className="max-h-64 overflow-y-auto rounded-xl border border-border">
-                                    <table className="w-full text-left text-xs">
+                                <div className="max-h-64 overflow-x-auto overflow-y-auto rounded-xl border border-border">
+                                    <table className="w-full min-w-[520px] text-left text-xs">
                                         <thead className="sticky top-0 z-10 border-b border-border">
                                             <tr>
                                                 <th className="p-2.5 font-semibold">
@@ -483,10 +490,13 @@ export function CampaignThankYouModal({ open, campaignId, campaignTitle, mode, o
                                 <ErrorState message={errorMessage(previewQuery.error)} />
                             ) : previewQuery.data?.svg ? (
                                 <div className="overflow-hidden rounded-xl border border-border bg-white shadow-md p-1">
-                                    <div
-                                        className="w-full aspect-[16/11] max-h-[380px] overflow-hidden flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
-                                        dangerouslySetInnerHTML={{ __html: previewQuery.data.svg }}
-                                    />
+                                    <div className="flex max-h-[380px] aspect-[16/11] w-full items-center justify-center overflow-hidden">
+                                        <img
+                                            src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(previewQuery.data.svg)}`}
+                                            alt={tr('Xem trước chứng chỉ DUT')}
+                                            className="h-full w-full object-contain"
+                                        />
+                                    </div>
                                     <div className="flex items-center justify-center gap-1.5 border-t border-border bg-surface-muted/60 p-2.5 text-center text-xs text-text-secondary">
                                         <Icon name="checkCircle" size={14} className="text-success" />
                                         <span>

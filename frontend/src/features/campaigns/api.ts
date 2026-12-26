@@ -28,6 +28,7 @@ export async function campaignList(scope: 'public' | 'mine' | 'admin', filters: 
                     status: filters.status || undefined,
                     categoryId: filters.categoryId || undefined,
                     organizationId: filters.organizationId || undefined,
+                    organizerType: filters.organizerType || undefined,
                     contributionMode: filters.contributionMode || undefined,
                 },
             },

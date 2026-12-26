@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage, tr, renderText } from '../lib/i18n';
 import { Icon } from './Icon';
 
@@ -12,6 +13,7 @@ export interface BannerItem {
 
 export function FloatingNotificationContainer() {
     useLanguage();
+    const navigate = useNavigate();
     const [banners, setBanners] = useState<BannerItem[]>([]);
 
     const remove = (id: string) => {
@@ -115,9 +117,23 @@ export function FloatingNotificationContainer() {
                             <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-text-secondary">
                                 {renderText(item.message)}
                             </p>
-                            <span className="mt-1.5 block text-[11px] font-medium text-text-secondary">
-                                {tr('Vừa xong · Realtime')}
-                            </span>
+                            <div className="mt-1.5 flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-medium text-text-secondary">
+                                    {tr('Vừa xong · Realtime')}
+                                </span>
+                                {item.actionUrl && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            remove(item.id);
+                                            navigate(item.actionUrl!);
+                                        }}
+                                        className="text-[11px] font-semibold text-primary hover:underline"
+                                    >
+                                        {tr('Xem chi tiết')}
+                                    </button>
+                                )}
+                            </div>
                         </div>
 
                         <button

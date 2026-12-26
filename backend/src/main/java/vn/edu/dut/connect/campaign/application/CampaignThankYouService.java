@@ -128,15 +128,19 @@ public class CampaignThankYouService {
                 }
                 continue;
             }
+            String safeStudentId =
+                recipient.studentId() != null && !recipient.studentId().isBlank()
+                    ? recipient.studentId().replaceAll("[^A-Za-z0-9_-]", "")
+                    : "DUT";
             var certData = new DutCertificateGenerator.CertificateData(
                 generateCode(donor ? "DON" : "VOL", campaignId, recipient.userId()),
                 recipient.fullName(),
-                recipient.studentId(),
+                recipient.studentId() != null ? recipient.studentId() : "",
                 campaignTitle,
                 donor
                     ? DutCertificateGenerator.CertificateData.ContributionType.DONATION
                     : DutCertificateGenerator.CertificateData.ContributionType.VOLUNTEER,
-                detail,
+                donor ? detail.replace(" đ", "") : detail,
                 todayStr
             );
             boolean imageCreated = false;
@@ -170,7 +174,7 @@ public class CampaignThankYouService {
                     recipient.email(),
                     subject,
                     html,
-                    "Giay_Chung_Nhan_DUT_" + recipient.studentId() + ".png",
+                    "Giay_Chung_Nhan_DUT_" + safeStudentId + ".png",
                     pngBytes,
                     "image/png"
                 );

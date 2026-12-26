@@ -32,6 +32,7 @@ public class CampaignController {
         @RequestParam(required = false) UUID categoryId,
         @RequestParam(required = false) ContributionMode contributionMode,
         @RequestParam(required = false) UUID organizationId,
+        @RequestParam(required = false) OrganizerType organizerType,
         @RequestParam(defaultValue = "newest") String sort
     ) {
         return PageResponse.from(
@@ -44,6 +45,7 @@ public class CampaignController {
                     categoryId,
                     contributionMode,
                     organizationId,
+                    organizerType,
                     sort
                 )
             )
@@ -60,6 +62,7 @@ public class CampaignController {
         @RequestParam(required = false) UUID categoryId,
         @RequestParam(required = false) ContributionMode contributionMode,
         @RequestParam(required = false) UUID organizationId,
+        @RequestParam(required = false) OrganizerType organizerType,
         @RequestParam(defaultValue = "newest") String sort
     ) {
         return PageResponse.from(
@@ -73,6 +76,7 @@ public class CampaignController {
                     categoryId,
                     contributionMode,
                     organizationId,
+                    organizerType,
                     sort
                 )
             )

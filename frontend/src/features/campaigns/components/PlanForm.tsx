@@ -11,9 +11,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { planSchema } from './planSchema';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../auth/store';
-import type { Content, FormValues } from '../types';
+import type { Content, FormValues, ProposalStatus } from '../types';
 import { useCategoryCatalog, useOrganizationOptions, useEditCampaign } from '../hooks';
-import { useSaveProposal } from '../../proposals/hooks';
+import { useSaveProposal, useSubmitProposal } from '../../proposals/hooks';
 import { modes, organizers } from '../presentation';
 import { apiClient } from '../../../shared/api/client';
 import { apiError, errorMessage } from '../../../shared/api/errors';
@@ -36,6 +36,7 @@ export function PlanForm({
     categoryName,
     organizationName,
     modeLocked = false,
+    proposalStatus,
 }: {
     kind?: 'proposal' | 'campaign';
     id?: string;
@@ -44,6 +45,7 @@ export function PlanForm({
     categoryName?: string;
     organizationName?: string;
     modeLocked?: boolean;
+    proposalStatus?: ProposalStatus;
 }) {
     useLanguage();
     const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
@@ -72,6 +74,7 @@ export function PlanForm({
     const categories = useCategoryCatalog();
     const organizations = useOrganizationOptions('proposal');
     const proposal = useSaveProposal(kind === 'proposal' ? savedId : undefined);
+    const submitDraftProposal = useSubmitProposal();
     const campaign = useEditCampaign(id || '');
     const form = useForm<FormValues>({ defaultValues: defaults(content) });
     const [version, setVersion] = useState(initialVersion);
@@ -284,7 +287,7 @@ export function PlanForm({
             return;
         }
         try {
-            const result = await mutation.mutateAsync({
+            let result = await mutation.mutateAsync({
                 content: payload(parsed.data, content),
                 version,
                 asDraft: false,
@@ -294,6 +297,18 @@ export function PlanForm({
             setVersion(result.version);
             if (pendingImages.length > 0) {
                 await uploadPendingFiles(targetId);
+            }
+            if (
+                kind === 'proposal' &&
+                !id &&
+                savedId &&
+                'status' in result &&
+                result.status === 'DRAFT'
+            ) {
+                result = await submitDraftProposal.mutateAsync({
+                    id: targetId,
+                    version: result.version,
+                });
             }
             localStorage.removeItem(draftStorageKey);
             setDraftRestored(false);
@@ -859,7 +874,7 @@ export function PlanForm({
                         )}
                     </Button>
                 )}
-                {kind === 'proposal' && (
+                {kind === 'proposal' && (!proposalStatus || proposalStatus === 'DRAFT') && (
                     <Button
                         type="button"
                         variant="secondary"

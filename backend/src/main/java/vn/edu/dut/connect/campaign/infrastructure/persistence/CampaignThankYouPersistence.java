@@ -76,6 +76,7 @@ public class CampaignThankYouPersistence implements CampaignThankYouRepository {
                 on conflict(campaign_id,user_id,contribution_type) do update
                 set status='SENDING', error_code=null, updated_at=now()
                 where delivery.status='FAILED'
+                   or (delivery.status='SENDING' and delivery.updated_at < now() - interval '5 minutes')
                 returning status
                 """
             )

@@ -142,8 +142,10 @@ export function AppLayout() {
                     </nav>
 
                     {/* Right: Actions */}
-                    <div className="flex items-center justify-end gap-2.5 sm:gap-3 min-w-0">
-                        <LanguageSwitch />
+                    <div className="flex items-center justify-end gap-2 sm:gap-3 min-w-0">
+                        <div className="hidden sm:block">
+                            <LanguageSwitch />
+                        </div>
                         {user && <NotificationBell />}
 
                         {initialized &&
@@ -292,7 +294,7 @@ export function AppLayout() {
                                                 ) : (
                                                     <>
                                                         <Link
-                                                            to="/me/settings?tab=profile"
+                                                            to="/me/profile"
                                                             role="menuitem"
                                                             className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
                                                         >
@@ -328,7 +330,7 @@ export function AppLayout() {
                                                             <span>{tr('Đăng ký tình nguyện')}</span>
                                                         </Link>
                                                         <Link
-                                                            to="/me/settings?tab=history"
+                                                            to="/me/history"
                                                             role="menuitem"
                                                             className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
                                                         >
@@ -340,7 +342,7 @@ export function AppLayout() {
                                                             <span>{tr('Lịch sử đóng góp')}</span>
                                                         </Link>
                                                         <Link
-                                                            to="/me/settings?tab=donations"
+                                                            to="/me/donations"
                                                             role="menuitem"
                                                             className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
                                                         >
@@ -352,7 +354,7 @@ export function AppLayout() {
                                                             <span>{tr('Khoản ủng hộ')}</span>
                                                         </Link>
                                                         <Link
-                                                            to="/me/settings?tab=organizations"
+                                                            to="/me/organizations"
                                                             role="menuitem"
                                                             className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
                                                         >
@@ -364,7 +366,7 @@ export function AppLayout() {
                                                             <span>{tr('Tổ chức của tôi')}</span>
                                                         </Link>
                                                         <Link
-                                                            to="/me/settings?tab=proposals"
+                                                            to="/proposals"
                                                             role="menuitem"
                                                             className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
                                                         >
@@ -426,6 +428,12 @@ export function AppLayout() {
                         aria-label={tr('Điều hướng di động')}
                         className="ui-popover-enter border-t border-border bg-surface px-4 py-3 md:hidden space-y-1"
                     >
+                        <div className="mb-2 flex items-center justify-between border-b border-border pb-2 sm:hidden">
+                            <span className="text-xs font-semibold text-text-secondary">
+                                {tr('Language / Ngôn ngữ')}
+                            </span>
+                            <LanguageSwitch />
+                        </div>
                         <NavLink
                             to="/"
                             end
@@ -519,7 +527,7 @@ export function AppLayout() {
                                     {tr('Đề xuất')}
                                 </NavLink>
                                 <NavLink
-                                    to="/me/settings"
+                                    to="/me/profile"
                                     className={({ isActive }) =>
                                         `block rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                                             isActive
@@ -529,7 +537,7 @@ export function AppLayout() {
                                     }
                                     onClick={() => setMobileNavOpen(false)}
                                 >
-                                    {tr('Cài đặt cá nhân')}
+                                    {tr('Hồ sơ cá nhân')}
                                 </NavLink>
                             </div>
                         ) : null}
