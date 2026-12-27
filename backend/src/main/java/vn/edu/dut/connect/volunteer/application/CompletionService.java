@@ -19,7 +19,6 @@ public class CompletionService {
 
     private final CompletionRepository repository;
     private final AcceptedVolunteerRepository volunteers;
-    private final AttendanceRepository attendance;
     private final CoordinationAuthorization access;
     private final IdentityDirectoryPort identities;
     private final CampaignAccessPort campaigns;
@@ -29,7 +28,6 @@ public class CompletionService {
     public CompletionService(
         CompletionRepository repository,
         AcceptedVolunteerRepository volunteers,
-        AttendanceRepository attendance,
         CoordinationAuthorization access,
         IdentityDirectoryPort identities,
         CampaignAccessPort campaigns,
@@ -38,7 +36,6 @@ public class CompletionService {
     ) {
         this.repository = repository;
         this.volunteers = volunteers;
-        this.attendance = attendance;
         this.access = access;
         this.identities = identities;
         this.campaigns = campaigns;
@@ -120,8 +117,7 @@ public class CompletionService {
             user,
             identities.findAccount(user).orElseThrow(),
             volunteers.accepted(c, Set.of(user)).get(user),
-            attendance.presentCounts(c, Set.of(user)).getOrDefault(user, 0L),
-            attendance.sessionCount(c)
+            v.campaignId()
         );
     }
 
@@ -145,9 +141,7 @@ public class CompletionService {
                 v.status(),
                 v.status() == CompletionStatus.VERIFIED ? v.verifiedHours() : null,
                 v.verifiedAt(),
-                v.note(),
-                v.presentSessions(),
-                v.totalSessions()
+                v.note()
             );
         });
     }
@@ -167,19 +161,13 @@ public class CompletionService {
         var completions = new HashMap<String, VolunteerCompletion>();
         for (var v : repository.completionBatch(campaignIds, users))
             completions.put(v.campaignId() + ":" + v.userId(), v);
-        var counts = new HashMap<String, AttendanceRepository.AttendanceCounts>();
-        for (var v : attendance.attendanceCounts(campaignIds, users))
-            counts.put(v.campaignId() + ":" + v.userId(), v);
         return page.map(v -> {
             String key = v.campaignId() + ":" + v.userId();
-            var count = counts.get(key);
             return completionDto(
                 completions.get(key),
                 v.userId(),
                 names.get(v.userId()),
                 v.assignedTrack(),
-                count == null ? 0 : count.presentSessions(),
-                count == null ? 0 : count.totalSessions(),
                 v.campaignId()
             );
         });
@@ -190,19 +178,6 @@ public class CompletionService {
         UUID user,
         IdentityDirectoryPort.Account a,
         VolunteerTrack track,
-        long present,
-        long total
-    ) {
-        return completionDto(v, user, a, track, present, total, v.campaignId());
-    }
-
-    private CompletionDto completionDto(
-        VolunteerCompletion v,
-        UUID user,
-        IdentityDirectoryPort.Account a,
-        VolunteerTrack track,
-        long present,
-        long total,
         UUID c
     ) {
         return new CompletionDto(
@@ -219,9 +194,7 @@ public class CompletionService {
             v == null ? null : v.verifiedAt(),
             v == null ? null : v.createdAt(),
             v == null ? null : v.updatedAt(),
-            v == null ? null : v.version(),
-            present,
-            total
+            v == null ? null : v.version()
         );
     }
 }

@@ -113,11 +113,6 @@ public class ProposalController {
             .body(qr.data());
     }
 
-    @DeleteMapping("/{id}/donation-qr")
-    public ProposalDetail deleteDonationQr(Authentication auth, @PathVariable UUID id) {
-        return service.clearDonationQr(id, CurrentActor.id(auth));
-    }
-
     @PostMapping(value = "/{id}/cover-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ProposalDetail uploadCoverImage(
         Authentication auth,

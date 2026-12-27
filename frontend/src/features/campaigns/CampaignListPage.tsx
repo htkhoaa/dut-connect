@@ -31,7 +31,7 @@ const initial: CampaignFilters = {
     contributionMode: '',
     sort: 'newest',
 };
-export function CampaignListPage({ scope = 'public' }: { scope?: 'public' | 'mine' | 'admin' }) {
+export function CampaignListPage({ scope = 'public' }: { scope?: 'public' | 'mine' }) {
     useLanguage();
     const [params] = useSearchParams();
     const initialOrgId = params.get('organizationId') || '';
@@ -100,9 +100,7 @@ export function CampaignListPage({ scope = 'public' }: { scope?: 'public' | 'min
                 title={
                     scope === 'mine'
                         ? tr('Chiến dịch của bạn')
-                        : scope === 'admin'
-                          ? tr('Quản lý chiến dịch')
-                          : tr('Tìm nơi bạn muốn góp sức.')
+                        : tr('Tìm nơi bạn muốn góp sức.')
                 }
                 description={
                     scope === 'public'

@@ -45,7 +45,6 @@ interface Props {
     campaignId?: string;
     categoryName?: string;
     organizerName?: string;
-    mode?: string;
 }
 
 function escapeXml(value: string) {

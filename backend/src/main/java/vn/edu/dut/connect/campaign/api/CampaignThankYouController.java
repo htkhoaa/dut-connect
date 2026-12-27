@@ -2,8 +2,6 @@ package vn.edu.dut.connect.campaign.api;
 
 import java.util.Map;
 import java.util.UUID;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.dut.connect.campaign.application.CampaignThankYouContracts.*;
@@ -48,20 +46,6 @@ public class CampaignThankYouController {
         }
         UUID actorId = CurrentActor.id(auth);
         return thankYouService.sendThankYou(id, actorId, request);
-    }
-
-    @GetMapping(
-        value = "/campaigns/{id}/certificate/preview",
-        produces = "image/svg+xml;charset=UTF-8"
-    )
-    public ResponseEntity<String> previewCertificateSvg(
-        @PathVariable UUID id,
-        @RequestParam(defaultValue = "DONATION") String type
-    ) {
-        String svg = thankYouService.previewCertificateSvg(id, type);
-        return ResponseEntity.ok()
-            .contentType(MediaType.parseMediaType("image/svg+xml;charset=UTF-8"))
-            .body(svg);
     }
 
     @GetMapping("/campaigns/{id}/certificate/preview-data")

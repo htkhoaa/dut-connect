@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { login, logout, logoutAll, verifyLoginLink } from './api';
+import { login, logout, logoutAll } from './api';
 import { clearSession, refreshSession } from '../../shared/api/client';
 import { initializeAuthWithRetry } from '../../shared/api/coldStart';
 import { useAuth } from './store';
@@ -28,8 +28,4 @@ export function useLogout() {
 
 export function useLogoutAll() {
     return useMutation({ mutationFn: logoutAll });
-}
-
-export function useVerifyLoginLink() {
-    return useMutation({ mutationFn: verifyLoginLink });
 }

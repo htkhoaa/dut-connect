@@ -151,9 +151,7 @@ function CampaignWorkspace({ campaignId }: { campaignId: string }) {
                 completed={c.status === 'COMPLETED'}
                 mode={c.content.contributionMode}
                 canManage={c.canManage}
-                campaignVersion={c.version}
                 campaignStatus={c.status}
-                onCampaignCompleted={() => void query.refetch()}
             />
 
             <CampaignCoverCard campaign={c} />

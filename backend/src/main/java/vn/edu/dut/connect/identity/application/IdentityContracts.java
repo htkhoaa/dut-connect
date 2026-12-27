@@ -9,21 +9,6 @@ public final class IdentityContracts {
 
     private IdentityContracts() {}
 
-    public record RegisterRequest(
-        @NotBlank
-        @Pattern(regexp = "[0-9]{9}", message = "Student ID must contain exactly 9 digits")
-        String studentId,
-        @NotBlank @Size(max = 150) String fullName,
-        @NotBlank @Email @Size(max = 255) String email,
-        @NotBlank @Size(min = 8, max = 72) String password,
-        @NotBlank @Size(max = 150) String faculty
-    ) {
-        public RegisterRequest {
-            email = email == null ? null : email.trim();
-            studentId = studentId == null ? null : studentId.trim();
-        }
-    }
-
     public record LoginRequest(
         @Size(max = 32) String studentId,
         @Email @Size(max = 255) String email,
@@ -64,12 +49,6 @@ public final class IdentityContracts {
         String tokenType,
         long expiresIn,
         UserSummary user
-    ) {}
-
-    public record LoginLinkRequest(
-        @NotBlank @Email @Size(max = 255) String email,
-        @Size(max = 150) String fullName,
-        @Size(max = 150) String faculty
     ) {}
 
     public record Session(AuthResponse response, String refreshToken) {}

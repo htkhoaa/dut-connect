@@ -24,7 +24,7 @@ public class WebSocketConfig implements WebSocketConfigurer {
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         registry
-            .addHandler(notificationWebSocketHandler, "/ws/notifications", "/ws")
+            .addHandler(notificationWebSocketHandler, "/ws/notifications")
             .setAllowedOrigins(settings.origins().toArray(String[]::new));
     }
 }

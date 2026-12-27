@@ -72,14 +72,6 @@ public class ProposalPersistence implements ProposalRepository {
             .update();
     }
 
-    public void clearDonationQr(UUID proposalId) {
-        jdbc.sql(
-            "update dut_connect.proposals set donation_qr_data=null, donation_qr_content_type=null where id=:id"
-        )
-            .param("id", proposalId)
-            .update();
-    }
-
     public Optional<BinaryMedia> findCoverImage(UUID proposalId) {
         return findBinary(proposalId, "cover_image_data", "cover_image_content_type");
     }

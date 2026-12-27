@@ -49,24 +49,6 @@ public class ApiExceptionHandler {
         return error(r, 400, "VALIDATION_ERROR", "Required file is missing", List.of());
     }
 
-    @ExceptionHandler(vn.edu.dut.connect.finance.domain.ExpenseViolation.class)
-    ResponseEntity<ApiError> expense(
-        vn.edu.dut.connect.finance.domain.ExpenseViolation e,
-        HttpServletRequest r
-    ) {
-        var fields =
-            e.field() == null
-                ? List.<ApiError.FieldError>of()
-                : List.of(new ApiError.FieldError(e.field(), e.getMessage()));
-        return error(
-            r,
-            "VALIDATION_ERROR".equals(e.code()) ? 400 : 409,
-            e.code(),
-            e.getMessage(),
-            fields
-        );
-    }
-
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
     @ExceptionHandler(vn.edu.dut.connect.donation.domain.PaymentViolation.class)

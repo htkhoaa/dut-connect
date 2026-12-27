@@ -38,17 +38,6 @@ public class EmailNotificationService {
         this.from = from;
     }
 
-    public void loginLink(String email, String link) {
-        send(
-            email,
-            "Đăng nhập DUT Connect",
-            "<p>Nhấn vào liên kết sau để đăng nhập DUT Connect:</p><p><a href=\"" +
-                escape(link) +
-                "\">Đăng nhập an toàn</a></p><p>Liên kết có hiệu lực trong 15 phút và chỉ dùng một lần.</p>",
-            null
-        );
-    }
-
     @org.springframework.scheduling.annotation.Async
     public void participationAccepted(String email, String name, String campaign) {
         String subject = "Bạn đã được chấp nhận tham gia chiến dịch";

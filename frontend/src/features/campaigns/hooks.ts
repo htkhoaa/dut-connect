@@ -8,7 +8,7 @@ import type {
     SkillInput,
     CategoryWrite,
 } from './types';
-export function useCampaigns(scope: 'public' | 'mine' | 'admin', filters: CampaignFilters) {
+export function useCampaigns(scope: 'public' | 'mine', filters: CampaignFilters) {
     const { user, initialized } = useAuth();
     return useQuery({
         queryKey: ['campaigns', scope, user?.id, filters],

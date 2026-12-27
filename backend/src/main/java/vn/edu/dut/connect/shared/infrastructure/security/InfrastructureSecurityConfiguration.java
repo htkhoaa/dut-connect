@@ -167,13 +167,7 @@ public class InfrastructureSecurityConfiguration {
                         "/api/v1/campaigns/*"
                     )
                     .permitAll()
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/v1/campaigns/*/financial-summary",
-                        "/api/v1/campaigns/*/expenses"
-                    )
-                    .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/expenses/*/receipt")
+                    .requestMatchers(HttpMethod.GET, "/api/v1/campaigns/*/financial-summary")
                     .permitAll()
                     .requestMatchers(
                         HttpMethod.GET,
@@ -188,15 +182,6 @@ public class InfrastructureSecurityConfiguration {
                         "/api/v1/auth/microsoft/configuration",
                         "/api/v1/auth/microsoft/authorize",
                         "/api/v1/auth/microsoft/callback"
-                    )
-                    .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/auth/google/configuration")
-                    .permitAll()
-                    .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/v1/auth/google/challenge",
-                        "/api/v1/auth/google/login",
-                        "/api/v1/auth/google/register"
                     )
                     .permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/auth/me")

@@ -17,31 +17,31 @@ Yêu cầu khi chạy trực tiếp: Java 21, Node.js từ 22.12, npm từ 10 v�
 
 ## Chức năng chính
 
-- Đăng ký, đăng nhập bằng tài khoản sinh viên; Microsoft DUT hoặc các phương thức đăng nhập khác hoạt động khi đã cấu hình tương ứng.
-- Hồ sơ, ảnh đại diện, kỹ năng, lịch sử tham gia và số giờ tình nguyện được xác minh.
-- Tổ chức: tạo hồ sơ, quản lý thành viên, phân quyền đại diện và xác minh tổ chức.
-- Đề xuất chiến dịch: tạo, lưu nháp, gửi xét duyệt, bổ sung nội dung hoặc hủy theo trạng thái cho phép.
-- Chiến dịch: xem nội dung, đăng ký tình nguyện, quản lý đội, nhiệm vụ, lịch họp, điểm danh và xác minh hoàn thành.
-- Quyên góp: tạo giao dịch, theo dõi thanh toán, tiến độ gây quỹ, chi phí công khai và giải ngân.
-- Dashboard, báo cáo, xuất tài liệu, poster kết quả, thông báo và lời cảm ơn sau chiến dịch.
-- Giao diện tiếng Việt/Anh; hướng dẫn tham gia và trang tập hợp chức năng cá nhân.
+- Đăng nhập sinh viên bằng tài khoản Microsoft DUT (Entra ID OIDC) tại `/login`; đăng nhập quản trị hệ thống bằng email/mật khẩu tại `/login-admin`.
+- Hồ sơ sinh viên: ảnh đại diện, khoa, lớp sinh hoạt, kỹ năng, lịch sử tham gia và kết quả hoàn thành chiến dịch.
+- Tổ chức: tạo hồ sơ, quản lý thành viên, phân quyền đại diện (`OWNER`, `MANAGER`, `MEMBER`) và xét duyệt/xác minh tổ chức.
+- Đề xuất chiến dịch: tạo, lưu nháp (`DRAFT`), tải ảnh bìa/ảnh hoạt động/QR nhận giải ngân, gửi xét duyệt (`PENDING`), chỉnh sửa hoặc hủy theo trạng thái cho phép.
+- Chiến dịch: xem nội dung, thư viện ảnh/video, bảng tin hoạt động, đăng ký tình nguyện, quản lý đội, nhiệm vụ, lịch họp và xác minh hoàn thành.
+- Quyên góp & giải ngân: tạo giao dịch qua PayOS VietQR (hoặc cổng mock cục bộ ở môi trường dev), hỗ trợ quyên góp ẩn danh, cập nhật tiến độ realtime qua WebSocket, tổng hợp tài chính và xác nhận giải ngân kèm biên lai.
+- Dashboard tổng quan (Admin & Chiến dịch), xuất báo cáo Excel (tình nguyện viên, tài chính/quyên góp) và PDF tổng kết, poster kết quả chiến dịch, thông báo realtime (WebSocket) và gửi email cảm ơn kèm chứng nhận PNG sau chiến dịch.
+- Giao diện song ngữ Việt/Anh; trang hướng dẫn tham gia (`/guide`), tin hoạt động DUT (`/activities/:id`) và không gian cá nhân (`/me`).
 
 ### Vai trò và các quy tắc cần nhớ
 
 | Vai trò | Trách nhiệm |
 |---|---|
-| Khách | Xem chiến dịch, tổ chức đã xác minh và nội dung công khai |
-| Sinh viên | Quản lý hồ sơ, đăng ký, quyên góp và theo dõi công việc của mình |
-| Chủ sở hữu/người quản lý tổ chức | Đại diện tổ chức theo quyền được cấp |
-| Người đề xuất/quản lý chiến dịch | Điều phối chiến dịch và các thành viên theo quyền của chiến dịch |
-| Quản trị hệ thống | Xét duyệt đề xuất, xác minh tổ chức, quản lý người dùng, chi phí, danh mục và giải ngân |
+| Khách | Xem chiến dịch, tổ chức đã xác minh, tin hoạt động DUT và nội dung công khai |
+| Sinh viên | Quản lý hồ sơ, đăng ký tình nguyện, quyên góp, theo dõi nhiệm vụ, lịch họp và lịch sử tham gia |
+| Chủ sở hữu/người quản lý tổ chức | Đại diện tổ chức gửi đề xuất và quản lý thành viên theo quyền được cấp |
+| Chủ sở hữu chiến dịch (`OWNER`) | Điều phối chiến dịch, duyệt tình nguyện viên, giao nhiệm vụ, lịch họp, công nhận hoàn thành, xuất báo cáo và gửi thư cảm ơn |
+| Quản trị hệ thống (`ADMIN`) | Xét duyệt đề xuất, xác minh tổ chức, xác nhận giải ngân, quản lý người dùng và danh mục chiến dịch |
 
-- Tổ chức phải được xác minh; người tạo đề xuất phải có quyền đại diện. Quyền admin không tự động thay thế tư cách đại diện tổ chức.
-- Đề xuất được duyệt tạo chiến dịch và cấp quyền quản lý cho người đề xuất. Nội dung và trạng thái tuân theo kiểm tra của backend.
-- Các trạng thái chiến dịch: `DRAFT`, `OPEN`, `ACTIVE`, `COMPLETED`, `CANCELLED`. Không thực hiện thao tác điều phối nếu trạng thái không cho phép.
-- Chỉ quyên góp `PAID` được tính vào gây quỹ; chi phí công khai là chi phí đã duyệt. Không lấy kết quả trên giao diện làm bằng chứng thanh toán.
-- Chỉ người tham gia đủ điều kiện mới được xác minh hoàn thành. Mã QR chỉ dùng trong thời hạn và theo quyền điểm danh.
-- Các cập nhật có trường `version` dùng để phát hiện dữ liệu đã bị người khác thay đổi; cần tải lại khi có xung đột.
+- Tổ chức phải được xác minh (`VERIFIED`); người tạo đề xuất đại diện tổ chức phải có quyền `OWNER`/`MANAGER`. Quyền admin không tự động thay thế tư cách đại diện tổ chức.
+- Đề xuất được duyệt sẽ tạo chiến dịch ở trạng thái `ACTIVE` và gán người đề xuất làm chủ sở hữu chiến dịch (`OWNER`). Nội dung và trạng thái tuân theo kiểm tra của backend.
+- Các trạng thái chiến dịch: `DRAFT`, `OPEN`, `ACTIVE`, `COMPLETED`, `CANCELLED` (chiến dịch mới tạo từ đề xuất được duyệt bắt đầu ngay ở `ACTIVE`). Không thực hiện thao tác điều phối khi chiến dịch đã `COMPLETED` hoặc `CANCELLED`.
+- Chỉ quyên góp `PAID` được tính vào gây quỹ. Không lấy kết quả hiển thị trên giao diện làm bằng chứng thanh toán (backend xác minh qua webhook/API PayOS).
+- Chỉ tình nguyện viên đã được chấp nhận (`ACCEPTED`) mới được giao nhiệm vụ và xác minh hoàn thành.
+- Các cập nhật có trường `version` dùng optimistic locking để phát hiện xung đột dữ liệu; cần tải lại khi có thay đổi đồng thời.
 
 ## Chạy nhanh bằng Docker
 
@@ -126,38 +126,19 @@ Các tên biến và giá trị mẫu đầy đủ nằm trong `.env.example` v�
 | Admin ban đầu | `APP_BOOTSTRAP_ADMIN_*` |
 | Microsoft DUT | `MICROSOFT_ENABLED`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_TENANT_ID`, `MICROSOFT_REDIRECT_URI` |
 | Thanh toán | `PAYMENT_PROVIDER`, `PAYOS_*` |
-| Email | `APP_MAIL_ENABLED`, `APP_MAIL_FROM`, `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, cấu hình SMTP AUTH/STARTTLS |
+| Email | `APP_BREVO_API_KEY`, `APP_MAIL_FROM`, `APP_MAIL_FROM_NAME` (ưu tiên Brevo HTTP API v3); tùy chọn SMTP local (`APP_MAIL_ENABLED`, `SPRING_MAIL_*`) |
 | Danh mục mẫu DUT | `APP_DUT_CATALOGUE_ENABLED` |
 
 Chỉ đặt biến công khai `VITE_*` ở frontend. Thông tin database, JWT, thanh toán, email và OAuth secret nằm ở môi trường backend. Access token giữ trong bộ nhớ; refresh token dùng cookie HttpOnly và có cơ chế xoay token.
 
-### Trạng thái gửi thư cảm ơn
+### Gửi email thông báo và thư cảm ơn
 
-Backend vẫn quyết định người nhận và lưu trạng thái. Ở production, SMTP của thư cảm ơn được chuyển qua API máy chủ Vercel để không cần kết nối SMTP từ Render:
+Hệ thống thống nhất gửi email giao dịch (thư cảm ơn kèm chứng nhận PNG sau chiến dịch, thông báo chấp nhận tình nguyện viên và chứng nhận hoàn thành) trực tiếp qua **Brevo HTTP API v3** (`HTTPS 443`, hoạt động trực tiếp trên Render Free mà không cần cổng SMTP):
 
-- Chỉ gửi sau khi chiến dịch hoàn thành và người thao tác đủ quyền.
-- Người nhận là email tài khoản đã quyên góp thành công hoặc tình nguyện viên đã xác minh hoàn thành. Email Outlook là địa chỉ nhận; đăng nhập website không cấp quyền gửi từ hộp thư đó.
-- Giao diện hiển thị kết quả từng người nhận. Database lưu `SENDING`, `SENT`, `FAILED`; không gửi lại thư đã thành công hoặc chưa xác định xong kết quả.
-- Dịch vụ tiếp nhận thư không đồng nghĩa thư chắc chắn nằm trong inbox. Người nhận cần xem cả thư rác.
-- Email production chỉ được coi là hoạt động sau khi đã lưu cấu hình SMTP trên Vercel và kiểm tra gửi thật. Không tạo thêm dịch vụ hoặc nâng gói trả phí.
-- Local vẫn dùng SMTP/Mailpit như trước. Cấu hình xác thực và địa chỉ gửi phải theo nhà cung cấp hộp thư.
-
-Trên Vercel, đặt các biến **server-only** ở môi trường Production:
-
-```env
-APP_MAIL_ENABLED=true
-APP_MAIL_FROM=dia_chi_gui_da_xac_minh
-SPRING_MAIL_HOST=smtp-relay.brevo.com
-SPRING_MAIL_PORT=2525
-SPRING_MAIL_USERNAME=smtp_login_cua_brevo
-SPRING_MAIL_PASSWORD=smtp_key_cua_brevo
-```
-
-Không đặt SMTP key vào biến `VITE_*`, file nguồn hoặc GitHub. Địa chỉ From phải được xác minh trong Brevo; SMTP login không phải địa chỉ From. Sau khi đổi biến môi trường Vercel phải redeploy.
-
-`frontend/api/mail-relay.mjs` chỉ nhận nội dung có token 60 giây do backend ký. Token gắn với SHA-256 của đúng nội dung thư, được backend kiểm tra chữ ký/tài khoản trước khi Vercel gửi SMTP. Token đăng nhập thông thường không dùng được để gửi thư tùy ý. Chứng nhận và sổ theo dõi gửi vẫn do backend quản lý.
-
-Profile `prod` mặc định dùng `https://dutconnect.vercel.app/api/mail-relay`. Có thể đổi bằng `APP_CAMPAIGN_MAIL_RELAY_URL`; đặt rỗng để dùng lại SMTP trực tiếp. Backend phải được triển khai từ bản code có `CampaignMailDelivery` trước khi dùng luồng mới. Các email đăng nhập/thông báo khác vẫn theo cấu hình SMTP backend cũ.
+- Cấu hình trên backend production: `APP_BREVO_API_KEY`, `APP_MAIL_FROM` (địa chỉ đã xác minh trên Brevo), `APP_MAIL_FROM_NAME`.
+- Thư cảm ơn chỉ gửi sau khi chiến dịch hoàn thành (`COMPLETED`) và người thao tác đủ quyền.
+- Người nhận là email tài khoản đã quyên góp `PAID` hoặc tình nguyện viên đã xác minh hoàn thành (`VERIFIED`). Database lưu trạng thái từng người nhận trong bảng `campaign_thank_you_deliveries` (`SENDING`, `SENT`, `FAILED`) để chống gửi trùng.
+- Nếu chưa cấu hình `APP_BREVO_API_KEY`: ở môi trường local có thể dùng SMTP/Mailpit (`APP_MAIL_ENABLED=true`); ở production vẫn giữ phương án dự phòng qua Vercel mail relay (`frontend/api/mail-relay.mjs`, cấu hình `APP_CAMPAIGN_MAIL_RELAY_URL`) với token ngắn hạn 60 giây gắn SHA-256 nội dung thư.
 
 ### Dữ liệu mẫu
 
@@ -198,7 +179,7 @@ Quy ước của nhóm:
 5. Giữ query key, API contract, quy tắc quyền, giao diện và nội dung dịch khi chỉ refactor.
 6. Thay đổi nghiệp vụ phải tách riêng với việc định dạng/làm sạch code.
 
-## Định dạng và build
+## Định dạng, kiểm thử và build
 
 `.editorconfig`, `.prettierrc.json` và `.gitattributes` thống nhất thụt dòng/xuống dòng giữa các máy. Công cụ định dạng là tùy chọn cho phát triển, không nằm trong dependency chạy ứng dụng.
 
@@ -211,18 +192,18 @@ npm install --prefix .local/code-cleanup-tools --no-audit --no-fund prettier@3.1
 ```sh
 node scripts/format-code.mjs --check
 node scripts/format-code.mjs --write
+npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-Build backend trong thư mục `backend`:
+Kiểm thử và build backend trong thư mục `backend`:
 
 ```powershell
+.\mvnw.cmd -B test
 .\mvnw.cmd -Dmaven.test.skip=true package
 ```
 
-Bản JAR nằm ở `backend/target/dut-connect.jar`. Lệnh trên bỏ qua test; build thành công là kiểm tra biên dịch/đóng gói, không chứng minh mọi luồng nghiệp vụ đã chạy đúng.
-
-Đợt làm sạch code giữ nguyên 1.052 mục dịch; đối chiếu tĩnh nhãn giao diện, class CSS, template, câu SQL và khai báo endpoint với bản trước. Không đổi cấu hình gửi thư, thanh toán hoặc thêm dịch vụ.
+Bản JAR nằm ở `backend/target/dut-connect.jar`. Schema tài liệu database (Flyway V1–V37) nằm ở `docs/dut-connect.dbml`.
 
 ## Triển khai hiện tại
 

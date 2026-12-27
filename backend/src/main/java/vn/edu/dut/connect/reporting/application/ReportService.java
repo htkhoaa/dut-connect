@@ -42,8 +42,6 @@ public class ReportService {
                     "Campaign",
                     "Assigned Contribution Track",
                     "Application Status",
-                    "Present Attendance Sessions",
-                    "Total Attendance Sessions",
                     "Completion Status",
                     "Verified Hours",
                     "Verified At"
@@ -67,8 +65,6 @@ public class ReportService {
                     "Sponsor Funding",
                     "Verified Donations",
                     "Total Funding",
-                    "Approved Expenses",
-                    "Remaining Funds",
                     "Successful Donation Count"
                 ),
                 List.of(
@@ -79,8 +75,6 @@ public class ReportService {
                         summary.sponsorFunding(),
                         summary.verifiedDonations(),
                         summary.totalFunding(),
-                        summary.approvedExpenses(),
-                        summary.remainingFunds(),
                         Long.toString(summary.successfulDonationCount())
                     )
                 )
@@ -98,20 +92,6 @@ public class ReportService {
                     "Provider Transaction Reference"
                 ),
                 query.donations(id)
-            ),
-            new Sheet(
-                "Expenses",
-                List.of(
-                    "Expense",
-                    "Category",
-                    "Amount",
-                    "Expense Date",
-                    "Status",
-                    "Submitted By",
-                    "Reviewed By",
-                    "Reviewed At"
-                ),
-                query.expenses(id)
             )
         );
     }

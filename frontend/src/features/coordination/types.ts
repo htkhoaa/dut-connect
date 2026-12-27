@@ -59,8 +59,6 @@ export interface Completion {
     verifiedByUserId: string | null;
     verifiedAt: string | null;
     version: number | null;
-    presentSessions: number;
-    totalSessions: number;
 }
 
 export interface History {
@@ -72,8 +70,6 @@ export interface History {
     verifiedHours: string | null;
     verifiedAt: string | null;
     note: string | null;
-    presentSessions: number;
-    totalSessions: number;
 }
 
 export const taskStatuses = {

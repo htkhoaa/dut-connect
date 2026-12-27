@@ -30,8 +30,7 @@ public class CookieOriginFilter extends OncePerRequestFilter {
             (path.equals("/api/v1/auth/login") ||
                 path.equals("/api/v1/auth/refresh") ||
                 path.equals("/api/v1/auth/logout") ||
-                path.equals("/api/v1/auth/logout-all") ||
-                path.startsWith("/api/v1/auth/google/"));
+                path.equals("/api/v1/auth/logout-all"));
         if (authPost && !settings.origins().contains(request.getHeader("Origin"))) {
             errors.write(
                 request,

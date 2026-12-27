@@ -4,8 +4,8 @@ import {returnPath} from '../src/features/auth/returnPath.ts';
 
 const origin = 'https://example.test';
 
-test('login keeps the QR check-in token and payment return parameters', () => {
-    for (const path of ['/attendance/checkin?token=abc', '/payment/result?donationId=123', '/admin/payouts'])
+test('login keeps campaign filter and payment return parameters', () => {
+    for (const path of ['/campaigns?categoryId=123', '/payment/result?donationId=123', '/admin/payouts'])
         assert.equal(returnPath(path, origin), path);
 });
 

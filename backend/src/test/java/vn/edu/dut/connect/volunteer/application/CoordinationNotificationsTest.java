@@ -6,19 +6,12 @@ import static org.mockito.Mockito.*;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 import vn.edu.dut.connect.campaign.application.CampaignAccessPort;
 import vn.edu.dut.connect.campaign.domain.CampaignStatus;
 import vn.edu.dut.connect.campaign.domain.ContributionMode;
-import vn.edu.dut.connect.finance.application.ExpenseRepository;
-import vn.edu.dut.connect.finance.application.ExpenseService;
-import vn.edu.dut.connect.finance.application.FinanceAuthorization;
-import vn.edu.dut.connect.finance.application.FinanceContracts;
-import vn.edu.dut.connect.finance.application.FinanceReadService;
-import vn.edu.dut.connect.finance.domain.Expense;
 import vn.edu.dut.connect.identity.application.IdentityDirectoryPort;
 import vn.edu.dut.connect.notification.application.NotificationService;
 import vn.edu.dut.connect.notification.domain.Notification;
@@ -247,16 +240,14 @@ class CoordinationNotificationsTest {
     }
 
     @Test
-    void completionAndExpenseApprovalNotifyExpectedRecipients() {
+    void completionVerificationNotifiesExpectedRecipient() {
         UUID campaignId = UUID.randomUUID();
         UUID ownerId = UUID.randomUUID();
         UUID volunteerId = UUID.randomUUID();
-        UUID adminId = UUID.randomUUID();
 
-        // 1. Completion verified -> notifies volunteer
+        // Completion verified -> notifies volunteer
         var compRepo = mock(CompletionRepository.class);
         var volunteers = mock(AcceptedVolunteerRepository.class);
-        var attendance = mock(AttendanceRepository.class);
         var coordAccess = mock(CoordinationAuthorization.class);
         var identities = mock(IdentityDirectoryPort.class);
         var campaigns = mock(CampaignAccessPort.class);
@@ -266,7 +257,6 @@ class CoordinationNotificationsTest {
         var completionService = new CompletionService(
             compRepo,
             volunteers,
-            attendance,
             coordAccess,
             identities,
             campaigns,
@@ -291,10 +281,6 @@ class CoordinationNotificationsTest {
         when(volunteers.accepted(campaignId, Set.of(volunteerId))).thenReturn(
             Map.of(volunteerId, VolunteerTrack.TECHNICAL)
         );
-        when(attendance.presentCounts(campaignId, Set.of(volunteerId))).thenReturn(
-            Map.of(volunteerId, 2L)
-        );
-        when(attendance.sessionCount(campaignId)).thenReturn(2L);
 
         completionService.record(
             campaignId,
@@ -313,44 +299,6 @@ class CoordinationNotificationsTest {
             eq("COMPLETION_VERIFIED"),
             anyString(),
             contains("12 giờ"),
-            eq("CAMPAIGN"),
-            eq(campaignId)
-        );
-
-        // 2. Expense approved by admin -> notifies campaign owner & submitter
-        var expenseRepo = mock(ExpenseRepository.class);
-        var financeAccess = mock(FinanceAuthorization.class);
-        var financeReads = mock(FinanceReadService.class);
-        var expenseService = new ExpenseService(
-            expenseRepo,
-            campaigns,
-            financeAccess,
-            financeReads,
-            identities,
-            notifications
-        );
-        var expense = new Expense(
-            campaignId,
-            ownerId,
-            "Mua áo tình nguyện",
-            "Hậu cần",
-            new BigDecimal("500000"),
-            LocalDate.now(),
-            null,
-            null
-        );
-        ReflectionTestUtils.setField(expense, "version", 0L);
-        when(expenseRepo.find(expense.id())).thenReturn(Optional.of(expense));
-        when(campaigns.managers(campaignId)).thenReturn(List.of(ownerId));
-        when(financeReads.detail(expense)).thenReturn(mock(FinanceContracts.ExpenseDto.class));
-
-        expenseService.approve(expense.id(), adminId, 0L);
-        verify(notifications).notifyUsers(
-            argThat(ids -> ids.contains(ownerId)),
-            eq(adminId),
-            eq("EXPENSE_APPROVED"),
-            contains("Mua áo tình nguyện"),
-            anyString(),
             eq("CAMPAIGN"),
             eq(campaignId)
         );

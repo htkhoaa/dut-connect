@@ -17,7 +17,6 @@ public interface ProposalRepository {
     MediaFlags mediaFlags(UUID proposalId);
     Optional<BinaryMedia> findDonationQr(UUID proposalId);
     void saveDonationQr(UUID proposalId, byte[] data, String contentType);
-    void clearDonationQr(UUID proposalId);
     Optional<BinaryMedia> findCoverImage(UUID proposalId);
     void saveCoverImage(UUID proposalId, byte[] data, String contentType);
     void clearCoverImage(UUID proposalId);

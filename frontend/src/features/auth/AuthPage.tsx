@@ -7,7 +7,7 @@ import { dutPhotography } from '../../shared/lib/dutPhotography';
 import { z } from 'zod';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './store';
-import { useLogin, useVerifyLoginLink } from './hooks';
+import { useLogin } from './hooks';
 import type { LoginValues } from './types';
 import { apiError, errorMessage } from '../../shared/api/errors';
 import { FormField } from '../../shared/components/FormField';
@@ -28,7 +28,6 @@ export function AuthPage({ admin = false }: { admin?: boolean }) {
     const form = useForm<LoginValues>();
     const [showPassword, setShowPassword] = useState(false);
     const login = useLogin();
-    const verifyLink = useVerifyLoginLink();
     const navigate = useNavigate();
     const location = useLocation();
     const { initialized, user, wakingUp } = useAuth();
@@ -65,14 +64,6 @@ export function AuthPage({ admin = false }: { admin?: boolean }) {
         }
         window.location.assign(`${apiClient.defaults.baseURL}/auth/microsoft/authorize`);
     };
-    useEffect(() => {
-        const token = new URLSearchParams(location.search).get('token');
-        if (token)
-            void verifyLink
-                .mutateAsync(token)
-                .then(() => navigate('/me/profile', { replace: true }))
-                .catch(() => undefined);
-    }, []);
     const mutation = login;
     if (!initialized)
         return (

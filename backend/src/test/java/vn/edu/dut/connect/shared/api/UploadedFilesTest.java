@@ -29,9 +29,8 @@ class UploadedFilesTest {
         assertThrows(ApplicationFailure.class, () -> UploadedFiles.image(file));
     }
 
-    @Test void acceptsPdfReceiptButNotAsGalleryImage() throws Exception {
-        var file = new MockMultipartFile("file", "receipt.pdf", "application/pdf", "%PDF-1.4\nexample".getBytes());
-        assertEquals("application/pdf", UploadedFiles.receipt(file).contentType());
+    @Test void rejectsPdfAsImage() {
+        var file = new MockMultipartFile("file", "document.pdf", "application/pdf", "%PDF-1.4\nexample".getBytes());
         assertThrows(ApplicationFailure.class, () -> UploadedFiles.image(file));
     }
 

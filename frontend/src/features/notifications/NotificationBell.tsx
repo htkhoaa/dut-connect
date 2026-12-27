@@ -9,11 +9,9 @@ import { ErrorState } from '../../shared/components/ErrorState';
 import { errorMessage } from '../../shared/api/errors';
 
 export function notificationIcon(type: string): IconName {
-    if (type.includes('DONATION') || type.includes('EXPENSE') || type.includes('PAYOUT'))
-        return 'wallet';
+    if (type.includes('DONATION') || type.includes('PAYOUT')) return 'wallet';
     if (type.includes('TASK')) return 'checkCircle';
     if (type.includes('MEETING')) return 'calendar';
-    if (type.includes('ATTENDANCE')) return 'clock';
     if (type.includes('COMPLETION') || type.includes('THANK_YOU')) return 'award';
     if (type.includes('VOLUNTEER')) return 'users';
     if (type.includes('ORGANIZATION')) return 'building';
@@ -35,24 +33,14 @@ export function notificationPath(
         if (
             type === 'MEETING_CREATED' ||
             type === 'MEETING_UPDATED' ||
-            type === 'MEETING_CANCELLED' ||
-            type === 'ATTENDANCE_SESSION_CREATED'
+            type === 'MEETING_CANCELLED'
         ) {
             return `/me/campaigns/${entityId}/meetings`;
         }
-        if (
-            type === 'ATTENDANCE_RECORDED' ||
-            type === 'COMPLETION_VERIFIED' ||
-            type === 'COMPLETION_UPDATED'
-        ) {
+        if (type === 'COMPLETION_VERIFIED' || type === 'COMPLETION_UPDATED') {
             return '/me/history';
         }
-        if (
-            type === 'EXPENSE_SUBMITTED' ||
-            type === 'EXPENSE_APPROVED' ||
-            type === 'EXPENSE_REJECTED' ||
-            type === 'CAMPAIGN_PAYOUT_CONFIRMED'
-        ) {
+        if (type === 'CAMPAIGN_PAYOUT_CONFIRMED') {
             return `/manage/campaigns/${entityId}/finance`;
         }
         return `/campaigns/${entityId}`;

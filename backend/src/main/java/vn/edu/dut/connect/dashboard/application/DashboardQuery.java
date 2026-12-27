@@ -13,18 +13,15 @@ public interface DashboardQuery {
         long uniqueAcceptedVolunteers,
         String verifiedVolunteerHours,
         String successfulDonationVolume,
-        long activeFundraisingCampaigns,
-        long pendingExpenses
+        long activeFundraisingCampaigns
     ) {}
 
     record Campaign(
         Map<String, Long> applications,
         Map<String, Long> assignedTracks,
         Map<String, Long> tasks,
-        long attendanceSessionCount,
         long verifiedCompletionCount,
-        String verifiedVolunteerHours,
-        long pendingExpenseCount
+        String verifiedVolunteerHours
     ) {}
 
     Admin admin();

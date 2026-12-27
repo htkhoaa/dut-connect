@@ -49,11 +49,7 @@ public class PoiExcelReportWriter implements ExcelReportWriter {
                         cell.setCellValue(label);
                         cell.setCellStyle(header);
                         sheet.setColumnWidth(col, widths[col] * 256);
-                        if (
-                            label.equals("Verified At") ||
-                            label.equals("Paid At") ||
-                            label.equals("Reviewed At")
-                        ) {
+                        if (label.equals("Verified At") || label.equals("Paid At")) {
                             var anchor = workbook.getCreationHelper().createClientAnchor();
                             anchor.setCol1(col);
                             anchor.setCol2(col + 3);
@@ -80,11 +76,9 @@ public class PoiExcelReportWriter implements ExcelReportWriter {
                             var label = data.headers().get(col);
                             var value = values.get(col);
                             cell.setCellStyle(body);
-                            if (
-                                label.equals("Present Attendance Sessions") ||
-                                label.equals("Total Attendance Sessions") ||
-                                label.equals("Successful Donation Count")
-                            ) cell.setCellValue(Long.parseLong(value));
+                            if (label.equals("Successful Donation Count")) cell.setCellValue(
+                                Long.parseLong(value)
+                            );
                             else if (
                                 label.endsWith("Status") ||
                                 label.equals("Assigned Contribution Track")

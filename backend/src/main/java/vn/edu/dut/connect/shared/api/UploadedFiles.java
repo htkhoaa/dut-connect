@@ -8,7 +8,7 @@ import javax.imageio.ImageIO;
 import org.springframework.web.multipart.MultipartFile;
 import vn.edu.dut.connect.shared.application.ApplicationFailure;
 
-/** Small shared validation for gallery media and receipts. Never trust the browser MIME type. */
+/** Small shared validation for gallery media and images. Never trust the browser MIME type. */
 public final class UploadedFiles {
 
     public static final long MAX_IMAGE_BYTES = 5L * 1024 * 1024;
@@ -40,17 +40,6 @@ public final class UploadedFiles {
         } catch (ApplicationFailure e) {
             throw invalidGalleryMedia();
         }
-    }
-
-    public static FileData receipt(MultipartFile file) throws IOException {
-        byte[] bytes = read(file, MAX_IMAGE_BYTES);
-        if (
-            bytes.length >= 5 &&
-            new String(bytes, 0, 5, StandardCharsets.US_ASCII).equals("%PDF-")
-        ) {
-            return new FileData(bytes, "application/pdf");
-        }
-        return decodeImage(bytes);
     }
 
     private static FileData decodeImage(byte[] bytes) throws IOException {
@@ -120,7 +109,7 @@ public final class UploadedFiles {
         return new ApplicationFailure(
             400,
             "VALIDATION_ERROR",
-            "Use a PNG/JPEG image up to 5 MB, 4096 pixels per side and 8 megapixels (or PDF for an expense receipt)"
+            "Use a PNG/JPEG image up to 5 MB, 4096 pixels per side and 8 megapixels"
         );
     }
 

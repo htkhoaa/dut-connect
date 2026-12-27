@@ -1,5 +1,6 @@
-// Paste into dbdiagram.io. Exported from PostgreSQL 16 after Flyway V1–V20.
+// Paste into dbdiagram.io. Updated to match PostgreSQL 16 schema across Flyway V1–V37.
 // Flyway remains authoritative; DBML is documentation, not a migration.
+// Tables marked [LEGACY] exist in PostgreSQL for Flyway history only and are no longer used by the application.
 Table dut_connect.catalogue_seed_records {
  seed_key varchar(100) [pk, not null]
  organization_id uuid
@@ -32,6 +33,7 @@ Table dut_connect.attendance_records {
  checks {
   `(((status)::text = ANY ((ARRAY['PRESENT'::character varying, 'ABSENT'::character varying])::text[])))` [name: 'attendance_records_status_check']
  }
+ Note: '[LEGACY - Attendance feature removed from application; retained only for Flyway history.]'
 }
 
 Table dut_connect.attendance_sessions {
@@ -40,6 +42,8 @@ Table dut_connect.attendance_sessions {
  title varchar(200) [not null]
  starts_at timestamptz [not null]
  ends_at timestamptz [not null]
+ qr_token varchar(64)
+ qr_expires_at timestamptz
  created_by_user_id uuid [not null]
  created_at timestamptz [not null]
  updated_at timestamptz [not null]
@@ -48,7 +52,7 @@ Table dut_connect.attendance_sessions {
   `((length(TRIM(BOTH FROM title)) > 0))` [name: 'attendance_sessions_title_check']
   `((ends_at > starts_at))` [name: 'attendance_sessions_check']
  }
- Note: 'PostgreSQL indexes (including partial/expression indexes):\nCREATE INDEX idx_attendance_campaign_start ON dut_connect.attendance_sessions USING btree (campaign_id, starts_at, id)'
+ Note: '[LEGACY - Attendance feature removed from application; retained only for Flyway history.]'
 }
 
 Table dut_connect.campaign_categories {
@@ -76,6 +80,8 @@ Table dut_connect.campaign_expenses {
  expense_date date [not null]
  description varchar(2000)
  proof_reference varchar(1000)
+ receipt_data bytea
+ receipt_content_type varchar(100)
  status varchar(20) [not null]
  submitted_by_user_id uuid [not null]
  reviewed_by_user_id uuid
@@ -95,7 +101,38 @@ Table dut_connect.campaign_expenses {
   `((length(TRIM(BOTH FROM category)) > 0))` [name: 'campaign_expenses_category_check']
   `((amount > (0)::numeric))` [name: 'campaign_expenses_amount_check']
  }
- Note: 'PostgreSQL indexes (including partial/expression indexes):\nCREATE INDEX idx_expenses_campaign_status ON dut_connect.campaign_expenses USING btree (campaign_id, status, created_at DESC, id)\nCREATE INDEX idx_expenses_status_created ON dut_connect.campaign_expenses USING btree (status, created_at DESC, id)'
+ Note: '[LEGACY - Expense feature removed from application; retained only for Flyway history.]'
+}
+
+Table dut_connect.campaign_gallery {
+ id uuid [pk, not null]
+ campaign_id uuid
+ proposal_id uuid
+ image_data bytea [not null]
+ content_type varchar(100) [not null]
+ caption varchar(300)
+ sort_order integer [default: `0`]
+ created_at timestamptz [not null, default: `now()`]
+ created_by uuid
+ Note: 'V27 + V29: Stores campaign and proposal gallery images/videos (up to 15 items, max 2 videos).'
+}
+
+Table dut_connect.campaign_thank_you_deliveries {
+ campaign_id uuid [not null]
+ user_id uuid [not null]
+ contribution_type varchar(20) [not null]
+ status varchar(20) [not null]
+ error_code varchar(60)
+ sent_at timestamptz
+ updated_at timestamptz [not null, default: `now()`]
+ indexes {
+  (campaign_id, user_id, contribution_type) [pk, name: 'campaign_thank_you_deliveries_pkey']
+ }
+ checks {
+  `(((contribution_type)::text = ANY ((ARRAY['DONATION'::character varying, 'VOLUNTEER'::character varying])::text[])))`
+  `(((status)::text = ANY ((ARRAY['SENDING'::character varying, 'SENT'::character varying, 'FAILED'::character varying])::text[])))`
+ }
+ Note: 'V31: Tracks per-recipient thank-you email and certificate delivery.'
 }
 
 Table dut_connect.campaign_managers {
@@ -152,6 +189,19 @@ Table dut_connect.campaigns {
  sponsor_name varchar(200)
  sponsor_funding numeric(19,0) [not null, default: `0`]
  estimated_budget numeric(19,0)
+ donation_bank_name varchar(120)
+ donation_account_number varchar(64)
+ donation_account_holder varchar(200)
+ donation_qr_data bytea
+ donation_qr_content_type varchar(100)
+ cover_image_data bytea
+ cover_image_content_type varchar(100)
+ payout_status varchar(30) [default: `'PENDING_FUNDS'`]
+ payout_receipt_data bytea
+ payout_receipt_content_type varchar(100)
+ payout_amount numeric(19,0)
+ payout_transferred_at timestamptz
+ payout_note text
  status varchar(20) [not null]
  created_at timestamptz [not null]
  updated_at timestamptz [not null]
@@ -186,6 +236,7 @@ Table dut_connect.donations {
  campaign_id uuid [not null]
  donor_user_id uuid [not null]
  amount numeric(19,0) [not null]
+ anonymous boolean [not null, default: `false`]
  status varchar(30) [not null]
  created_at timestamptz [not null]
  updated_at timestamptz [not null]
@@ -198,6 +249,21 @@ Table dut_connect.donations {
  Note: 'PostgreSQL indexes (including partial/expression indexes):\nCREATE INDEX idx_donations_campaign_status ON dut_connect.donations USING btree (campaign_id, status)\nCREATE INDEX idx_donations_donor_created ON dut_connect.donations USING btree (donor_user_id, created_at DESC, id)\nCREATE INDEX idx_donations_created ON dut_connect.donations USING btree (created_at)'
 }
 
+Table dut_connect.email_login_tokens {
+ id uuid [pk, not null]
+ email varchar(255) [not null]
+ token_hash character(64) [not null]
+ full_name varchar(150)
+ faculty varchar(150)
+ expires_at timestamptz [not null]
+ consumed_at timestamptz
+ created_at timestamptz [not null]
+ indexes {
+  (token_hash) [unique, name: 'email_login_tokens_token_hash_key']
+ }
+ Note: '[LEGACY - Passwordless email login link removed from application; retained only for Flyway history.]'
+}
+
 Table dut_connect.google_auth_challenges {
  id uuid [pk, not null]
  nonce_hash character(64) [not null]
@@ -207,7 +273,7 @@ Table dut_connect.google_auth_challenges {
  indexes {
   (nonce_hash) [unique, name: 'google_auth_challenges_nonce_hash_key']
  }
- Note: 'PostgreSQL indexes (including partial/expression indexes):\nCREATE INDEX idx_google_challenges_expiry ON dut_connect.google_auth_challenges USING btree (expires_at)'
+ Note: '[LEGACY - Google sign-in removed from application; retained only for Flyway history.]'
 }
 
 Table dut_connect.google_identities {
@@ -217,6 +283,32 @@ Table dut_connect.google_identities {
  indexes {
   (subject) [unique, name: 'google_identities_subject_key']
  }
+ Note: '[LEGACY - Google sign-in removed from application; retained only for Flyway history.]'
+}
+
+Table dut_connect.microsoft_identities {
+ user_id uuid [pk, not null]
+ subject varchar(255) [not null]
+ tenant_id varchar(64) [not null]
+ email varchar(255) [not null]
+ created_at timestamptz [not null]
+ indexes {
+  (subject) [unique, name: 'microsoft_identities_subject_key']
+ }
+ Note: 'V22: Links student accounts to Microsoft Entra ID DUT single-tenant OIDC.'
+}
+
+Table dut_connect.notifications {
+ id uuid [pk, not null]
+ user_id uuid [not null]
+ type varchar(50) [not null]
+ title varchar(200) [not null]
+ body text
+ entity_type varchar(50)
+ entity_id uuid
+ is_read boolean [not null, default: `false`]
+ created_at timestamptz [not null, default: `now()`]
+ Note: 'V27: Persistent in-app notifications paired with WebSocket push.'
 }
 
 Table dut_connect.meetings {
@@ -301,6 +393,9 @@ Table dut_connect.payment_transactions {
  provider_transaction_id varchar(100)
  amount numeric(19,0) [not null]
  checkout_url varchar(2000)
+ payos_order_code bigint
+ payos_payment_link_id varchar(100)
+ qr_code_url text
  provider_response_code varchar(100)
  failure_reason varchar(1000)
  expires_at timestamptz
@@ -356,6 +451,13 @@ Table dut_connect.proposals {
  sponsor_name varchar(200)
  sponsor_funding numeric(19,0) [not null, default: `0`]
  estimated_budget numeric(19,0)
+ donation_bank_name varchar(120)
+ donation_account_number varchar(64)
+ donation_account_holder varchar(200)
+ donation_qr_data bytea
+ donation_qr_content_type varchar(100)
+ cover_image_data bytea
+ cover_image_content_type varchar(100)
  status varchar(20) [not null]
  rejection_reason varchar(1000)
  reviewed_by_user_id uuid
@@ -367,7 +469,7 @@ Table dut_connect.proposals {
   `(((target_volunteer_count IS NULL) OR (target_volunteer_count >= 0)))` [name: 'proposals_target_volunteer_count_check']
   `(((target_technical_count IS NULL) OR (target_technical_count >= 0)))` [name: 'proposals_target_technical_count_check']
   `(((target_logistics_count IS NULL) OR (target_logistics_count >= 0)))` [name: 'proposals_target_logistics_count_check']
-  `(((status)::text = ANY ((ARRAY['PENDING'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying])::text[])))` [name: 'proposals_status_check']
+  `(((status)::text = ANY ((ARRAY['DRAFT'::character varying, 'PENDING'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'CANCELLED'::character varying])::text[])))` [name: 'proposals_status_check']
   `(((organizer_type)::text = ANY ((ARRAY['INDIVIDUAL'::character varying, 'ORGANIZATION'::character varying])::text[])))` [name: 'proposals_organizer_type_check']
   `(((fundraising_goal IS NULL) OR (fundraising_goal > (0)::numeric)))` [name: 'proposals_fundraising_goal_check']
   `(((estimated_budget IS NULL) OR (estimated_budget >= (0)::numeric)))` [name: 'proposals_estimated_budget_check']
@@ -380,7 +482,7 @@ Table dut_connect.proposals {
   `((end_date >= start_date))` [name: 'proposals_check4']
   `((((organizer_type)::text = 'ORGANIZATION'::text) = (organization_id IS NOT NULL)))` [name: 'proposals_check3']
   `((((status)::text <> 'REJECTED'::text) OR ((rejection_reason IS NOT NULL) AND (length(TRIM(BOTH FROM rejection_reason)) > 0))))` [name: 'proposals_check2']
-  `((((status)::text = 'PENDING'::text) OR (reviewed_at IS NOT NULL)))` [name: 'proposals_check1']
+  `((((status)::text = ANY ((ARRAY['DRAFT'::character varying, 'PENDING'::character varying, 'CANCELLED'::character varying])::text[])) OR (reviewed_at IS NOT NULL)))` [name: 'proposals_reviewed_at_status_check']
   `(((reviewed_by_user_id IS NULL) = (reviewed_at IS NULL)))` [name: 'proposals_check']
   `(((institutional_funding <> 'NaN'::numeric) AND (sponsor_funding <> 'NaN'::numeric) AND (fundraising_goal <> 'NaN'::numeric) AND (estimated_budget <> 'NaN'::numeric)))` [name: 'ck_proposal_finite_funding']
  }
@@ -433,6 +535,7 @@ Table dut_connect.skills {
 Table dut_connect.student_profiles {
  user_id uuid [pk, not null]
  faculty varchar(150) [not null]
+ class_name varchar(50)
  bio varchar(500)
  preferred_track varchar(20)
  experience text
@@ -617,3 +720,10 @@ Ref volunteer_registrations_reviewed_by_user_id_fkey: dut_connect.volunteer_regi
 Ref volunteer_tasks_campaign_id_fkey: dut_connect.volunteer_tasks.campaign_id > dut_connect.campaigns.id [delete: cascade]
 Ref volunteer_tasks_verified_by_user_id_fkey: dut_connect.volunteer_tasks.verified_by_user_id > dut_connect.users.id [delete: no action]
 Ref volunteer_tasks_created_by_user_id_fkey: dut_connect.volunteer_tasks.created_by_user_id > dut_connect.users.id [delete: no action]
+Ref microsoft_identities_user_id_fkey: dut_connect.users.id - dut_connect.microsoft_identities.user_id [delete: cascade]
+Ref campaign_gallery_campaign_id_fkey: dut_connect.campaign_gallery.campaign_id > dut_connect.campaigns.id [delete: cascade]
+Ref campaign_gallery_proposal_id_fkey: dut_connect.campaign_gallery.proposal_id > dut_connect.proposals.id [delete: cascade]
+Ref campaign_gallery_created_by_fkey: dut_connect.campaign_gallery.created_by > dut_connect.users.id [delete: no action]
+Ref notifications_user_id_fkey: dut_connect.notifications.user_id > dut_connect.users.id [delete: cascade]
+Ref campaign_thank_you_deliveries_campaign_id_fkey: dut_connect.campaign_thank_you_deliveries.campaign_id > dut_connect.campaigns.id [delete: no action]
+Ref campaign_thank_you_deliveries_user_id_fkey: dut_connect.campaign_thank_you_deliveries.user_id > dut_connect.users.id [delete: no action]

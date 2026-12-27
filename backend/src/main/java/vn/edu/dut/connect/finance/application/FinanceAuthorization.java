@@ -30,14 +30,6 @@ public class FinanceAuthorization {
         return account;
     }
 
-    public void admin(UUID actor) {
-        if (!active(actor).admin()) denied();
-    }
-
-    public void manager(UUID campaign, UUID actor) {
-        if (!active(actor).admin() && !campaigns.isManager(campaign, actor)) denied();
-    }
-
     public void visible(CampaignAccessPort.Snapshot c, UUID actor) {
         if (
             c.status() == CampaignStatus.DRAFT &&
@@ -56,16 +48,6 @@ public class FinanceAuthorization {
         if (
             !active(actor).admin() && !campaigns.managedCampaigns(drafts, actor).containsAll(drafts)
         ) throw ApplicationFailure.missing("Campaign not found");
-    }
-
-    public void mutable(CampaignAccessPort.Snapshot c) {
-        if (
-            c.status() == CampaignStatus.COMPLETED || c.status() == CampaignStatus.CANCELLED
-        ) throw new ApplicationFailure(
-            409,
-            "INVALID_STATE_TRANSITION",
-            "Completed and cancelled campaigns do not accept expense submission or editing"
-        );
     }
 
     private static void denied() {

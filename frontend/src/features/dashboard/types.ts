@@ -9,7 +9,6 @@ export interface AdminDashboard {
     verifiedVolunteerHours: string;
     successfulDonationVolume: string;
     activeFundraisingCampaigns: number;
-    pendingExpenses: number;
 }
 export interface CampaignDashboard {
     campaignId: string;
@@ -17,10 +16,8 @@ export interface CampaignDashboard {
         applications: Record<'TOTAL' | 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED', number>;
         assignedTracks: Record<'TECHNICAL' | 'LOGISTICS', number>;
         tasks: Record<'TODO' | 'IN_PROGRESS' | 'DONE' | 'VERIFIED', number>;
-        attendanceSessionCount: number;
         verifiedCompletionCount: number;
         verifiedVolunteerHours: string;
-        pendingExpenseCount: number;
     };
     financialSummary: FinancialSummary;
 }

@@ -200,17 +200,6 @@ public class Proposal {
         touch();
     }
 
-    public void clearDonationQr() {
-        if (status == ProposalStatus.APPROVED || status == ProposalStatus.CANCELLED) {
-            throw new CampaignViolation(
-                "INVALID_STATE_TRANSITION",
-                "Proposal no longer accepts QR image changes"
-            );
-        }
-        this.donationQrContentType = null;
-        touch();
-    }
-
     public String coverImageContentType() {
         return coverImageContentType;
     }

@@ -30,24 +30,6 @@ public class CampaignSkillsService {
         this.views = views;
     }
 
-    @Transactional(readOnly = true)
-    public PageResult<SkillDto> list(UUID id, UUID actor, CampaignQuery query) {
-        campaigns.find(id).orElseThrow(() -> ApplicationFailure.missing("Campaign not found"));
-        access.manager(id, actor);
-        var items = views.skills(id);
-        int start = (int) Math.min(items.size(), (long) query.page() * query.size());
-        int pages = (items.size() + query.size() - 1) / query.size();
-        return new PageResult<>(
-            items.subList(start, Math.min(items.size(), start + query.size())),
-            query.page(),
-            query.size(),
-            items.size(),
-            pages,
-            query.page() + 1L < pages,
-            query.page() > 0
-        );
-    }
-
     @Transactional
     public CampaignDetail replace(UUID id, UUID actor, SkillsRequest request) {
         var campaign = campaigns

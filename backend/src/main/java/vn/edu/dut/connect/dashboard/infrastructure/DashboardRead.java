@@ -33,8 +33,7 @@ public class DashboardRead implements DashboardQuery {
             count(
                 "campaigns",
                 "status in ('OPEN','ACTIVE') and contribution_mode in ('DONATION_ONLY','HYBRID') and (fundraising_deadline is null or fundraising_deadline>=CURRENT_TIMESTAMP)"
-            ),
-            count("campaign_expenses", "status='PENDING'")
+            )
         );
     }
 
@@ -67,7 +66,6 @@ public class DashboardRead implements DashboardQuery {
                     List.of("TODO", "IN_PROGRESS", "DONE", "VERIFIED")
                 )
             ),
-            campaignCount("attendance_sessions", id, ""),
             campaignCount("volunteer_completions", id, "and status='VERIFIED'"),
             jdbc
                 .sql(
@@ -75,8 +73,7 @@ public class DashboardRead implements DashboardQuery {
                 )
                 .param("id", id)
                 .query(String.class)
-                .single(),
-            campaignCount("campaign_expenses", id, "and status='PENDING'")
+                .single()
         );
     }
 

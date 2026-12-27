@@ -154,18 +154,6 @@ public class ProposalService {
         return detail(proposal, actor);
     }
 
-    @Transactional
-    public ProposalDetail clearDonationQr(UUID id, UUID actor) {
-        var proposal = proposals
-            .lock(id)
-            .orElseThrow(() -> ApplicationFailure.missing("Proposal not found"));
-        access.proposer(proposal, actor);
-        proposal.clearDonationQr();
-        proposals.save(proposal);
-        proposals.clearDonationQr(id);
-        return detail(proposal, actor);
-    }
-
     @Transactional(readOnly = true)
     public BinaryMedia loadDonationQr(UUID id, UUID actor) {
         requirePrivateRead(id, actor);

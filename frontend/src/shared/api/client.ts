@@ -31,9 +31,7 @@ export async function loginSession(values: LoginValues) {
     try {
         // Cookie responses must finish in order, including a failed rotation.
         if (refreshRequest) await refreshRequest.catch(() => undefined);
-        const credentials = values.email
-            ? { email: values.email.trim(), password: values.password }
-            : { studentId: values.studentId?.trim(), password: values.password };
+        const credentials = { email: values.email.trim(), password: values.password };
         const { data } = await apiClient.post<AuthResponse>('/auth/login', credentials);
         queryClient.clear();
         useAuth.getState().accept(data);
@@ -107,10 +105,7 @@ apiClient.interceptors.request.use(
         const sessionConfig = config as typeof config & { sessionGeneration?: number };
         sessionConfig.sessionGeneration ??= sessionGeneration;
         const token = useAuth.getState().accessToken;
-        if (
-            token &&
-            !['/auth/login', '/auth/register', '/auth/refresh'].includes(config.url || '')
-        ) {
+        if (token && !['/auth/login', '/auth/refresh'].includes(config.url || '')) {
             config.headers.set('Authorization', 'Bearer ' + token);
         }
         return config;
@@ -155,7 +150,7 @@ apiClient.interceptors.response.use(
         if (
             !config ||
             error.response?.status !== 401 ||
-            ['/auth/login', '/auth/register', '/auth/refresh'].includes(config.url || '')
+            ['/auth/login', '/auth/refresh'].includes(config.url || '')
         )
             throw error;
         // Never retry an old account's request using a new account's credentials.

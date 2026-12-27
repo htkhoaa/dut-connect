@@ -8,6 +8,5 @@ public interface ReportQuery {
 
     List<List<String>> volunteers(UUID campaign);
     List<List<String>> donations(UUID campaign);
-    List<List<String>> expenses(UUID campaign);
     String sponsor(UUID campaign);
 }

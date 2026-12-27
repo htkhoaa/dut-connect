@@ -86,10 +86,6 @@ class EmailNotificationServiceTest {
         assertDoesNotThrow(() ->
             service.completionCertificate("123456789@sv1.dut.udn.vn", "Nguyen Van A", "Mùa hè xanh", "12")
         );
-        // loginLink must not invoke Brevo HTTP API
-        assertDoesNotThrow(() ->
-            service.loginLink("123456789@sv1.dut.udn.vn", "https://dutconnect.vercel.app/login?token=abc")
-        );
         server.verify();
     }
 
@@ -129,7 +125,6 @@ class EmailNotificationServiceTest {
             "noreply@dut-connect.local"
         );
 
-        assertDoesNotThrow(() -> service.loginLink("123456789@sv1.dut.udn.vn", "https://dutconnect.vercel.app/login?token=abc"));
         assertDoesNotThrow(() -> service.participationAccepted("123456789@sv1.dut.udn.vn", "Nguyen Van A", "Mua he xanh"));
         assertDoesNotThrow(() -> service.completionCertificate("123456789@sv1.dut.udn.vn", "Nguyen Van A", "Mua he xanh", "12"));
     }
@@ -151,7 +146,6 @@ class EmailNotificationServiceTest {
             "noreply@dut-connect.local"
         );
 
-        assertDoesNotThrow(() -> service.loginLink("123456789@sv1.dut.udn.vn", "https://dutconnect.vercel.app/login?token=abc"));
         assertDoesNotThrow(() -> service.participationAccepted("123456789@sv1.dut.udn.vn", "Nguyen Van A", "Mua he xanh"));
         assertDoesNotThrow(() -> service.completionCertificate("123456789@sv1.dut.udn.vn", "Nguyen Van A", "Mua he xanh", "12"));
     }

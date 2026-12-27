@@ -16,8 +16,6 @@ import org.springframework.security.authentication.TestingAuthenticationToken;
 import vn.edu.dut.connect.campaign.application.*;
 import vn.edu.dut.connect.campaign.domain.*;
 import vn.edu.dut.connect.campaign.infrastructure.persistence.CampaignGalleryRepository;
-import vn.edu.dut.connect.finance.api.ExpenseReceiptController;
-import vn.edu.dut.connect.finance.application.ExpenseReceiptService;
 import vn.edu.dut.connect.identity.application.IdentityDirectoryPort;
 import vn.edu.dut.connect.shared.application.ApplicationFailure;
 
@@ -241,7 +239,7 @@ class CampaignGalleryControllerTest {
         assertTrue(proposalCache.contains("no-store"));
         assertTrue(proposalCache.contains("private"));
 
-        // Verify cover image and expense receipt controllers split public vs private CacheControl
+        // Verify cover image controller splits public vs private CacheControl
         var commands = mock(CampaignCommandService.class);
         var campaignController = new CampaignController(mock(CampaignReadService.class), commands);
         when(commands.loadCoverImage(activeCampaignId, null)).thenReturn(
@@ -260,26 +258,5 @@ class CampaignGalleryControllerTest {
             .getFirst(HttpHeaders.CACHE_CONTROL);
         assertTrue(publicCoverCache != null && publicCoverCache.contains("public") && publicCoverCache.contains("max-age=300"));
         assertTrue(draftCoverCache != null && draftCoverCache.contains("no-store") && draftCoverCache.contains("private"));
-
-        var receiptService = mock(ExpenseReceiptService.class);
-        var receiptController = new ExpenseReceiptController(receiptService);
-        UUID approvedExpenseId = UUID.randomUUID();
-        UUID pendingExpenseId = UUID.randomUUID();
-        when(receiptService.download(approvedExpenseId, null)).thenReturn(
-            new ExpenseReceiptService.ReceiptData(new byte[] { 1 }, "image/png", true)
-        );
-        when(receiptService.download(pendingExpenseId, adminId)).thenReturn(
-            new ExpenseReceiptService.ReceiptData(new byte[] { 1 }, "image/png", false)
-        );
-        String approvedReceiptCache = receiptController
-            .download(approvedExpenseId, null)
-            .getHeaders()
-            .getFirst(HttpHeaders.CACHE_CONTROL);
-        String pendingReceiptCache = receiptController
-            .download(pendingExpenseId, adminAuth)
-            .getHeaders()
-            .getFirst(HttpHeaders.CACHE_CONTROL);
-        assertTrue(approvedReceiptCache != null && approvedReceiptCache.contains("public") && approvedReceiptCache.contains("max-age=300"));
-        assertTrue(pendingReceiptCache != null && pendingReceiptCache.contains("no-store") && pendingReceiptCache.contains("private"));
     }
 }

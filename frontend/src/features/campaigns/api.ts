@@ -13,14 +13,10 @@ import type {
     SkillOption,
     OrganizationOption,
 } from './types';
-export async function campaignList(scope: 'public' | 'mine' | 'admin', filters: CampaignFilters) {
+export async function campaignList(scope: 'public' | 'mine', filters: CampaignFilters) {
     return (
         await apiClient.get<PageResponse<CampaignSummary>>(
-            scope === 'mine'
-                ? '/me/campaigns'
-                : scope === 'admin'
-                  ? '/admin/campaigns'
-                  : '/campaigns',
+            scope === 'mine' ? '/me/campaigns' : '/campaigns',
             {
                 params: {
                     ...filters,

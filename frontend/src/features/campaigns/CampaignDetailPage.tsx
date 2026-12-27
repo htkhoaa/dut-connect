@@ -453,7 +453,6 @@ export function CampaignDetailPage() {
                                 campaignId={c.id}
                                 categoryName={c.categoryName}
                                 organizerName={c.organizerName}
-                                mode={c.content.contributionMode}
                             />
                             <div className="flex justify-end pt-2">
                                 <Button

@@ -20,7 +20,6 @@ export interface AuthResponse {
 }
 
 export interface LoginValues {
-    studentId?: string;
-    email?: string;
+    email: string;
     password: string;
 }

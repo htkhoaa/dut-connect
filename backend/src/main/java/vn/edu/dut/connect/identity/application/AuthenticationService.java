@@ -18,7 +18,6 @@ import vn.edu.dut.connect.shared.application.UserSessionsRevokedEvent;
 public class AuthenticationService {
 
     private final UserRepository users;
-    private final ProfileRepository profiles;
     private final RefreshTokenRepository refreshTokens;
     private final TokenIssuer tokens;
     private final PasswordEncoder passwords;
@@ -27,48 +26,17 @@ public class AuthenticationService {
 
     public AuthenticationService(
         UserRepository users,
-        ProfileRepository profiles,
         RefreshTokenRepository refreshTokens,
         TokenIssuer tokens,
         PasswordEncoder passwords,
         ApplicationEventPublisher events
     ) {
         this.users = users;
-        this.profiles = profiles;
         this.refreshTokens = refreshTokens;
         this.tokens = tokens;
         this.passwords = passwords;
         this.events = events;
         absentUserHash = passwords.encode(UUID.randomUUID().toString());
-    }
-
-    @Transactional
-    public UserSummary register(RegisterRequest request) {
-        RegistrationRules.password(request.password());
-        String email = RegistrationRules.email(request.email()),
-            studentId = RegistrationRules.studentId(request.studentId());
-        if (
-            !studentId.matches("[0-9]{9}") || !email.equals(studentId + "@sv1.dut.udn.vn")
-        ) throw new ApplicationFailure(
-            400,
-            "VALIDATION_ERROR",
-            "Student email must match the 9-digit student ID at sv1.dut.udn.vn"
-        );
-        Faculties.require(request.faculty());
-        if (
-            users.findEmail(email).isPresent() || users.studentIdExists(studentId)
-        ) throw ApplicationFailure.conflict("Email or student ID already registered");
-        User user = users.saveUser(
-            new User(
-                studentId,
-                email,
-                passwords.encode(request.password()),
-                request.fullName().trim(),
-                GlobalRole.USER
-            )
-        );
-        profiles.saveProfile(new StudentProfile(user.id(), request.faculty().trim()));
-        return UserSummary.from(user);
     }
 
     @Transactional

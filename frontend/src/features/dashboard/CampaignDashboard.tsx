@@ -11,11 +11,9 @@ import { LoadingState } from '../../shared/components/LoadingState';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { errorMessage } from '../../shared/api/errors';
 import { CampaignFinalResult } from './CampaignFinalResult';
-import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
-import { useTransitionCampaign, useCampaign } from '../campaigns/hooks';
+import { useCampaign } from '../campaigns/hooks';
 import { CampaignThankYouModal } from '../campaigns/components/CampaignThankYouModal';
 import { useAuth } from '../auth/store';
-import { useQueryClient } from '@tanstack/react-query';
 
 export function CampaignDashboard({
     campaignId,
@@ -23,26 +21,19 @@ export function CampaignDashboard({
     completed = false,
     mode,
     canManage = false,
-    campaignVersion,
     campaignStatus,
-    onCampaignCompleted,
 }: {
     campaignId: string;
     title?: string;
     completed?: boolean;
     mode?: ContributionMode;
     canManage?: boolean;
-    campaignVersion?: number;
     campaignStatus?: string;
-    onCampaignCompleted?: () => void;
 }) {
     useLanguage();
-    const qc = useQueryClient();
     const user = useAuth((s) => s.user);
     const campaignDetail = useCampaign(campaignId);
     const query = useCampaignDashboard(campaignId);
-    const transitionMutation = useTransitionCampaign(campaignId);
-    const currentVersion = campaignVersion ?? campaignDetail.data?.version;
     const isCompleted =
         completed || campaignStatus === 'COMPLETED' || campaignDetail.data?.status === 'COMPLETED';
     const hasManageAccess =
@@ -53,12 +44,11 @@ export function CampaignDashboard({
             user?.role === 'ADMIN',
         );
     const [showPoster, setShowPoster] = useState(isCompleted);
-    const [confirmEndOpen, setConfirmEndOpen] = useState(false);
     const [showThankYouModal, setShowThankYouModal] = useState(false);
 
     const getItems = () => {
         if (!query.data) return [];
-        const volunteerItems: [string, any][] = [
+        const volunteerItems: [string, string | number][] = [
             [tr('Tổng đăng ký'), query.data.operations.applications.TOTAL],
             [tr('Đăng ký chờ duyệt'), query.data.operations.applications.PENDING],
             [tr('Tình nguyện viên đã duyệt'), query.data.operations.applications.ACCEPTED],
@@ -73,7 +63,7 @@ export function CampaignDashboard({
             [tr('Hoàn thành đã công nhận'), query.data.operations.verifiedCompletionCount],
         ];
 
-        const financialItems: [string, any][] = [
+        const financialItems: [string, string | number][] = [
             [tr('Đã quyên góp'), vnd(query.data.financialSummary.verifiedDonations)],
             [
                 tr('Mục tiêu gây quỹ'),
@@ -162,40 +152,10 @@ export function CampaignDashboard({
                             campaignId={campaignId}
                             categoryName={campaignDetail.data?.categoryName}
                             organizerName={campaignDetail.data?.organizerName}
-                            mode={mode}
                         />
                     </div>
                 ),
             )}
-
-            <ConfirmDialog
-                open={confirmEndOpen}
-                title={tr('Kết thúc chiến dịch sớm?')}
-                message={tr(
-                    "Sau khi kết thúc, chiến dịch sẽ chuyển sang trạng thái Đã hoàn thành (COMPLETED), ngừng tiếp nhận ủng hộ và sẽ hiện ra 2 nút: 'Tạo post kết quả' và 'Gửi lời cảm ơn'. Bạn có chắc chắn muốn kết thúc chiến dịch?",
-                )}
-                confirmLabel={tr('Xác nhận kết thúc')}
-                busy={transitionMutation.isPending}
-                onClose={() => setConfirmEndOpen(false)}
-                onConfirm={async () => {
-                    if (currentVersion !== undefined) {
-                        try {
-                            await transitionMutation.mutateAsync({
-                                command: 'complete',
-                                version: currentVersion,
-                            });
-                            setConfirmEndOpen(false);
-                            setShowPoster(true);
-                            void qc.invalidateQueries({ queryKey: ['campaign', campaignId] });
-                            void qc.invalidateQueries({ queryKey: ['campaigns'] });
-                            void qc.invalidateQueries({ queryKey: ['dashboard'] });
-                            onCampaignCompleted?.();
-                        } catch (err) {
-                            alert(errorMessage(err));
-                        }
-                    }
-                }}
-            />
 
             {showThankYouModal && (
                 <CampaignThankYouModal
