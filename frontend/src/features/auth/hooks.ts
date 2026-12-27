@@ -1,15 +1,20 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { login, logout, logoutAll, verifyLoginLink } from './api';
-import { refreshSession } from '../../shared/api/client';
+import { clearSession, refreshSession } from '../../shared/api/client';
+import { initializeAuthWithRetry } from '../../shared/api/coldStart';
+import { useAuth } from './store';
 
 let initialization: Promise<void> | undefined;
 
 export function useInitializeAuth() {
     useEffect(() => {
-        initialization ??= refreshSession()
-            .then(() => undefined)
-            .catch(() => undefined);
+        initialization ??= initializeAuthWithRetry({
+            refresh: () => refreshSession({ deferInitOnTransientError: true }),
+            clearSession,
+            markInitialized: () => useAuth.getState().markInitialized(),
+            onWakingUp: (waking) => useAuth.getState().setWakingUp(waking),
+        });
     }, []);
 }
 

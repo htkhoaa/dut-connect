@@ -31,7 +31,7 @@ export function AuthPage({ admin = false }: { admin?: boolean }) {
     const verifyLink = useVerifyLoginLink();
     const navigate = useNavigate();
     const location = useLocation();
-    const { initialized, user } = useAuth();
+    const { initialized, user, wakingUp } = useAuth();
     const { show } = useToast();
     const configuration = useQuery({
         queryKey: ['microsoft-configuration'],
@@ -74,7 +74,16 @@ export function AuthPage({ admin = false }: { admin?: boolean }) {
                 .catch(() => undefined);
     }, []);
     const mutation = login;
-    if (!initialized) return <LoadingState message={tr('Đang khôi phục phiên đăng nhập…')} />;
+    if (!initialized)
+        return (
+            <LoadingState
+                message={tr(
+                    wakingUp
+                        ? 'Máy chủ đang khởi động lại, vui lòng chờ giây lát…'
+                        : 'Đang khôi phục phiên đăng nhập…',
+                )}
+            />
+        );
     if (initialized && user)
         return (
             <Navigate

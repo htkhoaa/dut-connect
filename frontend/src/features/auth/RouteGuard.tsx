@@ -4,9 +4,18 @@ import { useAuth } from './store';
 
 export function RouteGuard({ admin = false }: { admin?: boolean }) {
     useLanguage();
-    const { initialized, user } = useAuth();
+    const { initialized, user, wakingUp } = useAuth();
     const location = useLocation();
-    if (!initialized) return <p role="status">{tr('Đang khôi phục phiên đăng nhập…')}</p>;
+    if (!initialized)
+        return (
+            <p role="status">
+                {tr(
+                    wakingUp
+                        ? 'Máy chủ đang khởi động lại, vui lòng chờ giây lát…'
+                        : 'Đang khôi phục phiên đăng nhập…',
+                )}
+            </p>
+        );
     if (!user)
         return (
             <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />

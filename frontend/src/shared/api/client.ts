@@ -1,11 +1,12 @@
 import axios, { AxiosError, AxiosHeaders } from 'axios';
 import type { AuthResponse, LoginValues } from '../../features/auth/types';
 import { useAuth } from '../../features/auth/store';
+import { API_TIMEOUT_MS, handleRefreshFailure } from './coldStart';
 import { queryClient } from './queryClient';
 
 export const apiClient = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
-    timeout: 10_000,
+    timeout: API_TIMEOUT_MS,
     withCredentials: true,
 });
 
@@ -65,12 +66,14 @@ export async function logoutSession(allDevices = false) {
     }
 }
 
-export function refreshSession(): Promise<AuthResponse> {
-    if (changingSession) return Promise.reject(new Error('A session change is in progress'));
-    return rotateSession();
+export function refreshSession(options?: {
+    deferInitOnTransientError?: boolean;
+}): Promise<AuthResponse> {
+    if (changingSession) return Promise.reject(new Error('A session change is already in progress'));
+    return rotateSession(options?.deferInitOnTransientError ?? false);
 }
 
-function rotateSession(): Promise<AuthResponse> {
+function rotateSession(deferInitOnTransientError = false): Promise<AuthResponse> {
     if (!refreshRequest) {
         const generation = sessionGeneration;
         refreshRequest = apiClient
@@ -80,7 +83,16 @@ function rotateSession(): Promise<AuthResponse> {
                 return response.data;
             })
             .catch((error: unknown) => {
-                if (generation === sessionGeneration) clearSession();
+                if (generation === sessionGeneration) {
+                    handleRefreshFailure(
+                        error,
+                        {
+                            clearSession,
+                            markInitialized: () => useAuth.getState().markInitialized(),
+                        },
+                        deferInitOnTransientError,
+                    );
+                }
                 throw error;
             })
             .finally(() => {

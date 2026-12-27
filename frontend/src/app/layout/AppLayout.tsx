@@ -20,7 +20,7 @@ export function AppLayout() {
     useLanguage();
     useInitializeAuth();
     useGlobalRealtime();
-    const { user, initialized } = useAuth();
+    const { user, initialized, wakingUp } = useAuth();
     const logout = useLogout();
     const { pathname } = useLocation();
     const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -468,6 +468,14 @@ export function AppLayout() {
             </header>
 
             {/* MAIN CONTENT AREA */}
+            {wakingUp && (
+                <div
+                    role="status"
+                    className="border-b border-info-border bg-info-light px-4 py-2 text-center text-xs font-medium text-text-primary"
+                >
+                    {tr('Máy chủ đang khởi động lại, vui lòng chờ giây lát…')}
+                </div>
+            )}
             <FloatingNotificationContainer />
             {isAdmin && isAdminRoute ? (
                 <div className="flex w-full flex-1">
