@@ -8,10 +8,17 @@ import { LoadingState } from '../../shared/components/LoadingState';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { errorMessage } from '../../shared/api/errors';
 
-function notificationIcon(type: string): IconName {
-    if (type.includes('DONATION')) return 'wallet';
+export function notificationIcon(type: string): IconName {
+    if (type.includes('DONATION') || type.includes('EXPENSE') || type.includes('PAYOUT'))
+        return 'wallet';
+    if (type.includes('TASK')) return 'checkCircle';
+    if (type.includes('MEETING')) return 'calendar';
+    if (type.includes('ATTENDANCE')) return 'clock';
+    if (type.includes('COMPLETION') || type.includes('THANK_YOU')) return 'award';
     if (type.includes('VOLUNTEER')) return 'users';
+    if (type.includes('ORGANIZATION')) return 'building';
     if (type.includes('PROPOSAL')) return 'file';
+    if (type.includes('CAMPAIGN')) return 'megaphone';
     return 'bell';
 }
 
@@ -22,7 +29,32 @@ export function notificationPath(
 ): string | null {
     if (!entityType || !entityId) return null;
     if (entityType === 'CAMPAIGN') {
-        if (type === 'VOLUNTEER_APPLIED') return `/manage/campaigns/${entityId}/applications`;
+        if (type === 'VOLUNTEER_APPLIED' || type === 'VOLUNTEER_CANCELLED') {
+            return `/manage/campaigns/${entityId}/applications`;
+        }
+        if (
+            type === 'MEETING_CREATED' ||
+            type === 'MEETING_UPDATED' ||
+            type === 'MEETING_CANCELLED' ||
+            type === 'ATTENDANCE_SESSION_CREATED'
+        ) {
+            return `/me/campaigns/${entityId}/meetings`;
+        }
+        if (
+            type === 'ATTENDANCE_RECORDED' ||
+            type === 'COMPLETION_VERIFIED' ||
+            type === 'COMPLETION_UPDATED'
+        ) {
+            return '/me/history';
+        }
+        if (
+            type === 'EXPENSE_SUBMITTED' ||
+            type === 'EXPENSE_APPROVED' ||
+            type === 'EXPENSE_REJECTED' ||
+            type === 'CAMPAIGN_PAYOUT_CONFIRMED'
+        ) {
+            return `/manage/campaigns/${entityId}/finance`;
+        }
         return `/campaigns/${entityId}`;
     }
     if (entityType === 'PROPOSAL') return `/proposals/${entityId}`;

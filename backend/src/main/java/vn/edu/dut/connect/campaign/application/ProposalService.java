@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.dut.connect.campaign.domain.*;
 import vn.edu.dut.connect.identity.application.*;
+import vn.edu.dut.connect.notification.application.NotificationService;
 import vn.edu.dut.connect.organization.application.OrganizationAccessPort;
 import vn.edu.dut.connect.shared.application.*;
 
@@ -23,6 +24,7 @@ public class ProposalService {
     private final PlanEligibility eligibility;
     private final IdentityDirectoryPort identities;
     private final OrganizationAccessPort organizations;
+    private final NotificationService notifications;
 
     public ProposalService(
         ProposalRepository proposals,
@@ -31,7 +33,8 @@ public class ProposalService {
         CampaignAuthorization access,
         PlanEligibility eligibility,
         IdentityDirectoryPort identities,
-        OrganizationAccessPort organizations
+        OrganizationAccessPort organizations,
+        NotificationService notifications
     ) {
         this.proposals = proposals;
         this.campaigns = campaigns;
@@ -40,6 +43,7 @@ public class ProposalService {
         this.eligibility = eligibility;
         this.identities = identities;
         this.organizations = organizations;
+        this.notifications = notifications;
     }
 
     @Transactional(readOnly = true)
@@ -85,6 +89,9 @@ public class ProposalService {
             proposal.id(),
             initialStatus
         );
+        if (initialStatus == ProposalStatus.PENDING) {
+            notifyAdminsProposalSubmitted(proposal, actor);
+        }
         return detail(proposal, actor);
     }
 
@@ -107,7 +114,27 @@ public class ProposalService {
         }
         proposal.submit();
         proposals.save(proposal);
+        notifyAdminsProposalSubmitted(proposal, actor);
         return detail(proposal, actor);
+    }
+
+    private void notifyAdminsProposalSubmitted(Proposal proposal, UUID actor) {
+        String proposerName = identities
+            .findAccount(actor)
+            .map(IdentityDirectoryPort.Account::fullName)
+            .orElse("Một sinh viên");
+        notifications.notifyUsers(
+            identities.activeAdminIds(),
+            actor,
+            "PROPOSAL_SUBMITTED",
+            "Đề xuất chiến dịch mới chờ duyệt",
+            proposerName +
+                " vừa gửi đề xuất chiến dịch '" +
+                proposal.content().title() +
+                "' chờ xét duyệt.",
+            "PROPOSAL",
+            proposal.id()
+        );
     }
 
     @Transactional

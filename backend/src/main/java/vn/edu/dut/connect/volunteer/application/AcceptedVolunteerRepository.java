@@ -13,4 +13,8 @@ public interface AcceptedVolunteerRepository {
     Map<UUID, VolunteerTrack> accepted(UUID campaign, Set<UUID> users);
 
     PageResult<VolunteerRegistration> acceptedPage(UUID campaign, UUID user, Pagination page);
+
+    default List<UUID> acceptedUserIds(UUID campaignId) {
+        return List.of();
+    }
 }

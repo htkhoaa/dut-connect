@@ -143,6 +143,34 @@ export function useGlobalRealtime() {
                             } else if (notifType.includes('VOLUNTEER')) {
                                 void qc.invalidateQueries({ queryKey: ['applications'] });
                                 void qc.invalidateQueries({ queryKey: ['coordination'] });
+                            } else if (notifType.includes('TASK')) {
+                                void qc.invalidateQueries({ queryKey: ['tasks'] });
+                                void qc.invalidateQueries({ queryKey: ['coordination'] });
+                            } else if (
+                                notifType.includes('MEETING') ||
+                                notifType.includes('ATTENDANCE')
+                            ) {
+                                void qc.invalidateQueries({ queryKey: ['meetings'] });
+                                void qc.invalidateQueries({ queryKey: ['attendance'] });
+                                void qc.invalidateQueries({ queryKey: ['coordination'] });
+                                void qc.invalidateQueries({ queryKey: ['history'] });
+                            } else if (notifType.includes('COMPLETION')) {
+                                void qc.invalidateQueries({ queryKey: ['completions'] });
+                                void qc.invalidateQueries({ queryKey: ['history'] });
+                                void qc.invalidateQueries({ queryKey: ['coordination'] });
+                            } else if (
+                                notifType.includes('EXPENSE') ||
+                                notifType.includes('PAYOUT')
+                            ) {
+                                void qc.invalidateQueries({ queryKey: ['finance'] });
+                                void qc.invalidateQueries({ queryKey: ['expenses'] });
+                                void qc.invalidateQueries({ queryKey: ['payouts'] });
+                                void qc.invalidateQueries({ queryKey: ['campaigns'] });
+                            } else if (notifType.includes('ORGANIZATION')) {
+                                void qc.invalidateQueries({ queryKey: ['organizations'] });
+                            } else if (notifType.includes('CAMPAIGN')) {
+                                void qc.invalidateQueries({ queryKey: ['campaigns'] });
+                                void qc.invalidateQueries({ queryKey: ['dashboard'] });
                             }
                             if ('vibrate' in navigator) navigator.vibrate(100);
                         } else if (

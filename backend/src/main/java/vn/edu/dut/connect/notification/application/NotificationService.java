@@ -65,10 +65,12 @@ public class NotificationService {
         String entityType,
         UUID entityId
     ) {
+        String safeTitle = truncate(title, 200);
+        String safeType = truncate(type, 50);
         Notification notification = new Notification(
             userId,
-            type,
-            title,
+            safeType,
+            safeTitle,
             body,
             entityType,
             entityId
@@ -81,8 +83,44 @@ public class NotificationService {
             wsHandler.sendToUser(userId, Map.of("action", "NEW_NOTIFICATION", "notification", dto))
         );
 
-        log.info("Notification sent user={} type={} title={}", userId, type, title);
+        log.info("Notification sent user={} type={} title={}", userId, safeType, safeTitle);
         return dto;
+    }
+
+    @Transactional
+    public void notifyUsers(
+        java.util.Collection<UUID> userIds,
+        UUID excludeUserId,
+        String type,
+        String title,
+        String body,
+        String entityType,
+        UUID entityId
+    ) {
+        if (userIds == null || userIds.isEmpty()) return;
+        java.util.Set<UUID> unique = new java.util.LinkedHashSet<>();
+        for (UUID id : userIds) {
+            if (id != null && !id.equals(excludeUserId)) {
+                unique.add(id);
+            }
+        }
+        for (UUID recipientId : unique) {
+            try {
+                notifyUser(recipientId, type, title, body, entityType, entityId);
+            } catch (Exception e) {
+                log.warn(
+                    "Failed sending notification type={} user={}: {}",
+                    type,
+                    recipientId,
+                    e.getMessage()
+                );
+            }
+        }
+    }
+
+    private static String truncate(String value, int maxLen) {
+        if (value == null || value.length() <= maxLen) return value;
+        return value.substring(0, maxLen - 1) + "…";
     }
 
     public void broadcastActivity(UUID campaignId, String type, String text) {

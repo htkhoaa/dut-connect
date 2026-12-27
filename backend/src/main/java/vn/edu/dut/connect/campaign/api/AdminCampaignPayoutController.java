@@ -18,6 +18,7 @@ import vn.edu.dut.connect.campaign.domain.CampaignStatus;
 import vn.edu.dut.connect.campaign.domain.ContributionMode;
 import vn.edu.dut.connect.donation.application.DonationFundingPort;
 import vn.edu.dut.connect.identity.application.IdentityDirectoryPort;
+import vn.edu.dut.connect.notification.application.NotificationService;
 import vn.edu.dut.connect.organization.application.OrganizationAccessPort;
 import vn.edu.dut.connect.shared.api.CurrentActor;
 import vn.edu.dut.connect.shared.api.UploadedFiles;
@@ -32,19 +33,22 @@ public class AdminCampaignPayoutController {
     private final DonationFundingPort donations;
     private final IdentityDirectoryPort identities;
     private final OrganizationAccessPort organizations;
+    private final NotificationService notifications;
 
     public AdminCampaignPayoutController(
         CampaignRepository campaigns,
         CampaignAuthorization access,
         DonationFundingPort donations,
         IdentityDirectoryPort identities,
-        OrganizationAccessPort organizations
+        OrganizationAccessPort organizations,
+        NotificationService notifications
     ) {
         this.campaigns = campaigns;
         this.access = access;
         this.donations = donations;
         this.identities = identities;
         this.organizations = organizations;
+        this.notifications = notifications;
     }
 
     public record PayoutCampaignDto(
@@ -260,6 +264,25 @@ public class AdminCampaignPayoutController {
         campaign.confirmPayout(amount, contentType, note);
         campaigns.save(campaign);
         campaigns.savePayoutReceipt(id, receiptBytes, contentType);
+        Set<UUID> managers = new LinkedHashSet<>();
+        if (campaign.contactId() != null) managers.add(campaign.contactId());
+        managers.addAll(campaigns.managers(id));
+        String formattedAmount = java.text.NumberFormat.getInstance(
+            java.util.Locale.forLanguageTag("vi-VN")
+        ).format(amount) + " đ";
+        notifications.notifyUsers(
+            managers,
+            CurrentActor.id(auth),
+            "CAMPAIGN_PAYOUT_CONFIRMED",
+            "Chiến dịch đã được giải ngân: " + formattedAmount,
+            "Quản trị viên đã xác nhận giải ngân " +
+                formattedAmount +
+                " cho chiến dịch '" +
+                campaign.content().title() +
+                "'.",
+            "CAMPAIGN",
+            id
+        );
         return ResponseEntity.noContent().build();
     }
 

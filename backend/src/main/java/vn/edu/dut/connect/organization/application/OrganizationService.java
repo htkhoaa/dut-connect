@@ -2,11 +2,13 @@ package vn.edu.dut.connect.organization.application;
 
 import static vn.edu.dut.connect.organization.application.OrganizationContracts.*;
 
+import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.edu.dut.connect.identity.application.IdentityDirectoryPort;
 import vn.edu.dut.connect.notification.application.NotificationService;
 import vn.edu.dut.connect.organization.domain.*;
 import vn.edu.dut.connect.shared.application.*;
@@ -24,17 +26,20 @@ public class OrganizationService {
     private final OrganizationRepository organizations;
     private final OrganizationAuthorization access;
     private final OrganizationAccessPort representation;
+    private final IdentityDirectoryPort identities;
     private final NotificationService notifications;
 
     public OrganizationService(
         OrganizationRepository organizations,
         OrganizationAuthorization access,
         OrganizationAccessPort representation,
+        IdentityDirectoryPort identities,
         NotificationService notifications
     ) {
         this.organizations = organizations;
         this.access = access;
         this.representation = representation;
+        this.identities = identities;
         this.notifications = notifications;
     }
 
@@ -109,6 +114,15 @@ public class OrganizationService {
         );
         organizations.addMember(organization.id(), actor, MemberRole.OWNER);
         log.info("Organization created actor={} organization={}", actor, organization.id());
+        notifications.notifyUsers(
+            identities.activeAdminIds(),
+            actor,
+            "ORGANIZATION_SUBMITTED",
+            "Tổ chức mới chờ xác minh: " + organization.name(),
+            "Hồ sơ tổ chức '" + organization.name() + "' vừa được đăng ký và đang chờ xác minh.",
+            "ORGANIZATION",
+            organization.id()
+        );
         return detail(organization, actor);
     }
 
@@ -168,8 +182,34 @@ public class OrganizationService {
                     );
                 }
             }
-            case SUSPEND -> organization.suspend();
-            case RESTORE -> organization.restore(actor);
+            case SUSPEND -> {
+                organization.suspend();
+                notifications.notifyUsers(
+                    List.of(organization.creatorId()),
+                    actor,
+                    "ORGANIZATION_SUSPENDED",
+                    "Tổ chức tạm ngưng hoạt động",
+                    "Tổ chức '" +
+                        organization.name() +
+                        "' đã bị Quản trị viên tạm ngưng hoạt động trên hệ thống.",
+                    "ORGANIZATION",
+                    organization.id()
+                );
+            }
+            case RESTORE -> {
+                organization.restore(actor);
+                notifications.notifyUsers(
+                    List.of(organization.creatorId()),
+                    actor,
+                    "ORGANIZATION_RESTORED",
+                    "Tổ chức đã được khôi phục",
+                    "Tổ chức '" +
+                        organization.name() +
+                        "' đã được Quản trị viên khôi phục hoạt động.",
+                    "ORGANIZATION",
+                    organization.id()
+                );
+            }
         }
         organizations.save(organization);
         log.info(

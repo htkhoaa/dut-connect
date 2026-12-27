@@ -6,8 +6,10 @@ import java.time.Instant;
 import java.util.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.edu.dut.connect.campaign.application.CampaignAccessPort;
 import vn.edu.dut.connect.identity.application.IdentityDirectoryPort;
 import vn.edu.dut.connect.identity.application.Pagination;
+import vn.edu.dut.connect.notification.application.NotificationService;
 import vn.edu.dut.connect.shared.application.*;
 import vn.edu.dut.connect.volunteer.domain.*;
 
@@ -18,15 +20,24 @@ public class AttendanceService {
     private final AttendanceRepository repository;
     private final CoordinationAuthorization access;
     private final IdentityDirectoryPort identities;
+    private final AcceptedVolunteerRepository volunteers;
+    private final CampaignAccessPort campaigns;
+    private final NotificationService notifications;
 
     public AttendanceService(
         AttendanceRepository repository,
         CoordinationAuthorization access,
-        IdentityDirectoryPort identities
+        IdentityDirectoryPort identities,
+        AcceptedVolunteerRepository volunteers,
+        CampaignAccessPort campaigns,
+        NotificationService notifications
     ) {
         this.repository = repository;
         this.access = access;
         this.identities = identities;
+        this.volunteers = volunteers;
+        this.campaigns = campaigns;
+        this.notifications = notifications;
     }
 
     public PageResult<SessionDto> list(UUID c, UUID actor, Pagination p) {
@@ -38,11 +49,24 @@ public class AttendanceService {
     public SessionDto create(UUID c, UUID actor, SessionRequest r) {
         access.requireOperationalWrite(c, actor);
         access.requireManager(c, actor);
-        return dto(
-            repository.saveSession(
-                new AttendanceSession(c, actor, r.title(), r.startsAt(), r.endsAt())
-            )
+        var saved = repository.saveSession(
+            new AttendanceSession(c, actor, r.title(), r.startsAt(), r.endsAt())
         );
+        var campaign = campaigns.getCampaign(c);
+        notifications.notifyUsers(
+            volunteers.acceptedUserIds(c),
+            actor,
+            "ATTENDANCE_SESSION_CREATED",
+            "Buổi điểm danh mới: " + saved.title(),
+            "Ban quản lý chiến dịch '" +
+                campaign.title() +
+                "' vừa mở lịch điểm danh '" +
+                saved.title() +
+                "'.",
+            "CAMPAIGN",
+            c
+        );
+        return dto(saved);
     }
 
     @Transactional
@@ -85,6 +109,29 @@ public class AttendanceService {
         var rows = repository.upsert(id, actor, r.records());
         v.touch();
         repository.saveSession(v);
+        var campaign = campaigns.getCampaign(v.campaignId());
+        for (var input : r.records()) {
+            if (input.userId().equals(actor)) continue;
+            String statusLabel = switch (input.status()) {
+                case PRESENT -> "Có mặt";
+                case ABSENT -> "Vắng mặt";
+            };
+            notifications.notifyUsers(
+                List.of(input.userId()),
+                actor,
+                "ATTENDANCE_RECORDED",
+                "Kết quả điểm danh: " + v.title(),
+                "Bạn được ghi nhận '" +
+                    statusLabel +
+                    "' cho buổi '" +
+                    v.title() +
+                    "' trong chiến dịch '" +
+                    campaign.title() +
+                    "'.",
+                "CAMPAIGN",
+                v.campaignId()
+            );
+        }
         return new AttendanceResult(dto(v), recordDtos(rows));
     }
 

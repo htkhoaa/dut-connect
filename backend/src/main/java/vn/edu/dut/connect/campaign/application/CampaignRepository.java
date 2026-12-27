@@ -36,6 +36,10 @@ public interface CampaignRepository {
     void copyProposalMediaToCampaign(UUID proposalId, UUID campaignId);
     Set<UUID> managedCampaigns(Set<UUID> ids, UUID userId);
     List<UUID> managers(UUID campaignId);
+
+    default List<UUID> acceptedVolunteerIds(UUID campaignId) {
+        return List.of();
+    }
     Optional<ManagerRole> role(UUID campaignId, UUID userId);
     void addManager(UUID campaignId, UUID userId, ManagerRole role);
     List<Requirement> skills(UUID campaignId);

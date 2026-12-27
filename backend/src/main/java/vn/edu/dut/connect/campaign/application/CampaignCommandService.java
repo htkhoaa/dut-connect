@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.dut.connect.campaign.domain.*;
 import vn.edu.dut.connect.identity.application.*;
+import vn.edu.dut.connect.notification.application.NotificationService;
 import vn.edu.dut.connect.shared.application.*;
 
 @Service
@@ -19,17 +20,20 @@ public class CampaignCommandService {
     private final CampaignAuthorization access;
     private final PlanEligibility eligibility;
     private final CampaignReadService views;
+    private final NotificationService notifications;
 
     public CampaignCommandService(
         CampaignRepository campaigns,
         CampaignAuthorization access,
         PlanEligibility eligibility,
-        CampaignReadService views
+        CampaignReadService views,
+        NotificationService notifications
     ) {
         this.campaigns = campaigns;
         this.access = access;
         this.eligibility = eligibility;
         this.views = views;
+        this.notifications = notifications;
     }
 
     @Transactional
@@ -62,6 +66,44 @@ public class CampaignCommandService {
         campaign.transition(next);
         campaigns.save(campaign);
         log.info("Campaign transitioned actor={} campaign={} status={}", actor, id, next);
+        if (
+            next == CampaignStatus.ACTIVE ||
+            next == CampaignStatus.COMPLETED ||
+            next == CampaignStatus.CANCELLED
+        ) {
+            Set<UUID> recipients = new LinkedHashSet<>(campaigns.acceptedVolunteerIds(id));
+            if (campaign.contactId() != null) recipients.add(campaign.contactId());
+            recipients.addAll(campaigns.managers(id));
+            String title = switch (next) {
+                case ACTIVE -> "Chiến dịch đã chính thức bắt đầu!";
+                case COMPLETED -> "Chiến dịch đã hoàn thành!";
+                case CANCELLED -> "Chiến dịch đã bị hủy";
+                default -> "Cập nhật trạng thái chiến dịch";
+            };
+            String body = switch (next) {
+                case ACTIVE -> "Chiến dịch '" +
+                    campaign.content().title() +
+                    "' đã chuyển sang trạng thái Đang diễn ra.";
+                case COMPLETED -> "Chiến dịch '" +
+                    campaign.content().title() +
+                    "' đã hoàn thành. Cảm ơn sự đồng hành của bạn!";
+                case CANCELLED -> "Chiến dịch '" +
+                    campaign.content().title() +
+                    "' đã bị hủy bởi Ban quản lý.";
+                default -> "Trạng thái chiến dịch '" +
+                    campaign.content().title() +
+                    "' vừa được cập nhật.";
+            };
+            notifications.notifyUsers(
+                recipients,
+                actor,
+                "CAMPAIGN_STATUS_UPDATED",
+                title,
+                body,
+                "CAMPAIGN",
+                id
+            );
+        }
         return views.detail(campaign, actor);
     }
 

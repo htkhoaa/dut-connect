@@ -1,5 +1,6 @@
 package vn.edu.dut.connect.identity.infrastructure.persistence;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -48,6 +49,15 @@ public class IdentityDirectory implements IdentityDirectoryPort {
             .list()
             .stream()
             .collect(Collectors.toMap(Account::id, Function.identity()));
+    }
+
+    public List<UUID> activeAdminIds() {
+        return jdbc
+            .sql(
+                "select id from dut_connect.users where global_role='ADMIN' and status='ACTIVE'"
+            )
+            .query(UUID.class)
+            .list();
     }
 
     private Optional<Account> lookup(String column, Object value) {

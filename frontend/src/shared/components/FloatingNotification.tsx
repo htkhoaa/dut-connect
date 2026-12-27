@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage, tr, renderText } from '../lib/i18n';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 import { useUserPreferences } from '../../features/settings/preferences';
-import { notificationPath } from '../../features/notifications/NotificationBell';
+import { notificationIcon, notificationPath } from '../../features/notifications/NotificationBell';
 
 export interface BannerItem {
     id: string;
     type: 'donation' | 'notification' | 'info';
+    icon?: IconName;
     title: string;
     message: string;
     actionUrl?: string;
@@ -44,6 +45,7 @@ export function FloatingNotificationContainer() {
             const newBanner: BannerItem = {
                 id,
                 type: isDonationRelated ? 'donation' : 'notification',
+                icon: notificationIcon(notifType),
                 title: notif.title || tr('Thông báo mới'),
                 message: notif.body || notif.content || notif.message || '',
                 actionUrl:
@@ -108,7 +110,10 @@ export function FloatingNotificationContainer() {
                                     : 'bg-primary-light text-primary'
                             }`}
                         >
-                            <Icon name={item.type === 'donation' ? 'wallet' : 'bell'} size={18} />
+                            <Icon
+                                name={item.icon ?? (item.type === 'donation' ? 'wallet' : 'bell')}
+                                size={18}
+                            />
                         </div>
 
                         <div className="min-w-0 flex-1 pr-6">

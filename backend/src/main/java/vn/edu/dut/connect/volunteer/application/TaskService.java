@@ -9,6 +9,7 @@ import vn.edu.dut.connect.campaign.application.CampaignAccessPort;
 import vn.edu.dut.connect.campaign.domain.CampaignStatus;
 import vn.edu.dut.connect.identity.application.IdentityDirectoryPort;
 import vn.edu.dut.connect.identity.application.Pagination;
+import vn.edu.dut.connect.notification.application.NotificationService;
 import vn.edu.dut.connect.shared.application.*;
 import vn.edu.dut.connect.volunteer.domain.*;
 
@@ -24,19 +25,22 @@ public class TaskService {
     private final CoordinationAuthorization access;
     private final CampaignAccessPort campaigns;
     private final IdentityDirectoryPort identities;
+    private final NotificationService notifications;
 
     public TaskService(
         AcceptedVolunteerRepository volunteers,
         TaskRepository repository,
         CoordinationAuthorization access,
         CampaignAccessPort campaigns,
-        IdentityDirectoryPort identities
+        IdentityDirectoryPort identities,
+        NotificationService notifications
     ) {
         this.volunteers = volunteers;
         this.repository = repository;
         this.access = access;
         this.campaigns = campaigns;
         this.identities = identities;
+        this.notifications = notifications;
     }
 
     public PageResult<TaskDto> list(UUID c, UUID actor, TaskStatus status, Pagination p) {
@@ -78,6 +82,22 @@ public class TaskService {
             )
         );
         repository.assign(v.id(), users);
+        if (!users.isEmpty()) {
+            var campaign = campaigns.getCampaign(c);
+            notifications.notifyUsers(
+                users,
+                actor,
+                "TASK_ASSIGNED",
+                "Bạn được giao nhiệm vụ mới: " + v.title(),
+                "Ban quản lý chiến dịch '" +
+                    campaign.title() +
+                    "' đã giao nhiệm vụ '" +
+                    v.title() +
+                    "' cho bạn.",
+                "TASK",
+                v.id()
+            );
+        }
         return dto(v, actor);
     }
 
@@ -92,6 +112,7 @@ public class TaskService {
             r.clearFields() != null && r.clearFields().contains("dueAt") && r.dueAt() != null
         ) CoordinationValues.invalid("dueAt", "Cannot set and clear due date");
         if (r.assigneeUserIds() != null) access.accepted(v.campaignId(), r.assigneeUserIds());
+        List<UUID> previousAssignees = repository.assignees(Set.of(id)).getOrDefault(id, List.of());
         v.edit(
             r.title() == null ? v.title() : r.title(),
             r.description() == null ? v.description() : r.description(),
@@ -112,7 +133,51 @@ public class TaskService {
             v.id(),
             v.status()
         );
-        if (r.assigneeUserIds() != null) repository.assign(id, r.assigneeUserIds());
+        List<UUID> currentAssignees = previousAssignees;
+        if (r.assigneeUserIds() != null) {
+            repository.assign(id, r.assigneeUserIds());
+            currentAssignees = r.assigneeUserIds();
+        }
+        var campaign = campaigns.getCampaign(v.campaignId());
+        Set<UUID> prevSet = new HashSet<>(previousAssignees);
+        List<UUID> newlyAssigned = currentAssignees
+            .stream()
+            .filter(u -> !prevSet.contains(u))
+            .toList();
+        List<UUID> retainedAssignees = currentAssignees
+            .stream()
+            .filter(prevSet::contains)
+            .toList();
+        if (!newlyAssigned.isEmpty()) {
+            notifications.notifyUsers(
+                newlyAssigned,
+                actor,
+                "TASK_ASSIGNED",
+                "Bạn được giao nhiệm vụ mới: " + v.title(),
+                "Ban quản lý chiến dịch '" +
+                    campaign.title() +
+                    "' đã giao nhiệm vụ '" +
+                    v.title() +
+                    "' cho bạn.",
+                "TASK",
+                v.id()
+            );
+        }
+        if (!retainedAssignees.isEmpty()) {
+            notifications.notifyUsers(
+                retainedAssignees,
+                actor,
+                "TASK_UPDATED",
+                "Nhiệm vụ đã được cập nhật: " + v.title(),
+                "Ban quản lý chiến dịch '" +
+                    campaign.title() +
+                    "' vừa cập nhật thông tin nhiệm vụ '" +
+                    v.title() +
+                    "'.",
+                "TASK",
+                v.id()
+            );
+        }
         return dto(v, actor);
     }
 
@@ -129,6 +194,19 @@ public class TaskService {
             v.campaignId(),
             v.id(),
             v.status()
+        );
+        notifyCampaignManagers(
+            v.campaignId(),
+            actor,
+            "TASK_STARTED",
+            "Tình nguyện viên bắt đầu nhiệm vụ: " + v.title(),
+            actorName(actor) +
+                " đã bắt đầu thực hiện nhiệm vụ '" +
+                v.title() +
+                "' trong chiến dịch '" +
+                campaigns.getCampaign(v.campaignId()).title() +
+                "'.",
+            v.id()
         );
         return dto(v, actor);
     }
@@ -147,6 +225,19 @@ public class TaskService {
             v.id(),
             v.status()
         );
+        notifyCampaignManagers(
+            v.campaignId(),
+            actor,
+            "TASK_SUBMITTED",
+            "Nhiệm vụ chờ xác minh: " + v.title(),
+            actorName(actor) +
+                " đã hoàn thành nhiệm vụ '" +
+                v.title() +
+                "' trong chiến dịch '" +
+                campaigns.getCampaign(v.campaignId()).title() +
+                "'. Vui lòng kiểm tra và xác minh.",
+            v.id()
+        );
         return dto(v, actor);
     }
 
@@ -164,7 +255,46 @@ public class TaskService {
             v.id(),
             v.status()
         );
+        var assignees = repository.assignees(Set.of(id)).getOrDefault(id, List.of());
+        if (!assignees.isEmpty()) {
+            var campaign = campaigns.getCampaign(v.campaignId());
+            notifications.notifyUsers(
+                assignees,
+                actor,
+                "TASK_VERIFIED",
+                "Nhiệm vụ đã được xác minh: " + v.title(),
+                "Ban quản lý chiến dịch '" +
+                    campaign.title() +
+                    "' đã xác minh hoàn thành nhiệm vụ '" +
+                    v.title() +
+                    "'.",
+                "TASK",
+                v.id()
+            );
+        }
         return dto(v, actor);
+    }
+
+    private void notifyCampaignManagers(
+        UUID campaignId,
+        UUID actor,
+        String type,
+        String title,
+        String body,
+        UUID taskId
+    ) {
+        Set<UUID> managers = new LinkedHashSet<>();
+        var campaign = campaigns.getCampaign(campaignId);
+        if (campaign.ownerId() != null) managers.add(campaign.ownerId());
+        managers.addAll(campaigns.managers(campaignId));
+        notifications.notifyUsers(managers, actor, type, title, body, "TASK", taskId);
+    }
+
+    private String actorName(UUID actor) {
+        return identities
+            .findAccount(actor)
+            .map(IdentityDirectoryPort.Account::fullName)
+            .orElse("Một tình nguyện viên");
     }
 
     @Transactional

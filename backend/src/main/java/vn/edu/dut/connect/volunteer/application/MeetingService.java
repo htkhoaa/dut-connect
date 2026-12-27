@@ -5,7 +5,9 @@ import static vn.edu.dut.connect.volunteer.application.CoordinationContracts.*;
 import java.util.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.edu.dut.connect.campaign.application.CampaignAccessPort;
 import vn.edu.dut.connect.identity.application.Pagination;
+import vn.edu.dut.connect.notification.application.NotificationService;
 import vn.edu.dut.connect.shared.application.*;
 import vn.edu.dut.connect.volunteer.domain.*;
 
@@ -15,10 +17,22 @@ public class MeetingService {
 
     private final MeetingRepository repository;
     private final CoordinationAuthorization access;
+    private final AcceptedVolunteerRepository volunteers;
+    private final CampaignAccessPort campaigns;
+    private final NotificationService notifications;
 
-    public MeetingService(MeetingRepository repository, CoordinationAuthorization access) {
+    public MeetingService(
+        MeetingRepository repository,
+        CoordinationAuthorization access,
+        AcceptedVolunteerRepository volunteers,
+        CampaignAccessPort campaigns,
+        NotificationService notifications
+    ) {
         this.repository = repository;
         this.access = access;
+        this.volunteers = volunteers;
+        this.campaigns = campaigns;
+        this.notifications = notifications;
     }
 
     public PageResult<MeetingDto> list(UUID campaign, UUID actor, Pagination p) {
@@ -31,22 +45,31 @@ public class MeetingService {
         access.requireOperationalWrite(c, actor);
         access.requireManager(c, actor);
         CoordinationPatch.clear(r.clearFields(), Set.of());
-        return dto(
-            repository.saveMeeting(
-                new Meeting(
-                    c,
-                    actor,
-                    r.title(),
-                    r.description(),
-                    r.meetingType(),
-                    r.startsAt(),
-                    r.endsAt(),
-                    r.location(),
-                    r.meetingUrl()
-                )
-            ),
-            true
+        var saved = repository.saveMeeting(
+            new Meeting(
+                c,
+                actor,
+                r.title(),
+                r.description(),
+                r.meetingType(),
+                r.startsAt(),
+                r.endsAt(),
+                r.location(),
+                r.meetingUrl()
+            )
         );
+        notifyParticipants(
+            c,
+            actor,
+            "MEETING_CREATED",
+            "Cuộc họp mới: " + saved.title(),
+            "Ban quản lý chiến dịch '" +
+                campaigns.getCampaign(c).title() +
+                "' vừa tạo lịch họp '" +
+                saved.title() +
+                "'. Vui lòng kiểm tra thời gian và địa điểm tham gia."
+        );
+        return dto(saved, true);
     }
 
     @Transactional
@@ -75,7 +98,19 @@ public class MeetingService {
             CoordinationPatch.text(r.location(), v.location(), "location", r.clearFields()),
             CoordinationPatch.text(r.meetingUrl(), v.meetingUrl(), "meetingUrl", r.clearFields())
         );
-        return dto(repository.saveMeeting(v), true);
+        var saved = repository.saveMeeting(v);
+        notifyParticipants(
+            c,
+            actor,
+            "MEETING_UPDATED",
+            "Cập nhật lịch họp: " + saved.title(),
+            "Ban quản lý chiến dịch '" +
+                campaigns.getCampaign(c).title() +
+                "' vừa cập nhật thông tin cuộc họp '" +
+                saved.title() +
+                "'."
+        );
+        return dto(saved, true);
     }
 
     @Transactional
@@ -89,7 +124,33 @@ public class MeetingService {
             .meeting(id)
             .orElseThrow(() -> ApplicationFailure.missing("Meeting not found"));
         v.requireVersion(version);
+        String title = v.title();
         repository.deleteMeeting(id);
+        notifyParticipants(
+            c,
+            actor,
+            "MEETING_CANCELLED",
+            "Cuộc họp đã bị hủy: " + title,
+            "Cuộc họp '" +
+                title +
+                "' trong chiến dịch '" +
+                campaigns.getCampaign(c).title() +
+                "' đã được hủy bởi Ban quản lý."
+        );
+    }
+
+    private void notifyParticipants(
+        UUID campaignId,
+        UUID actor,
+        String type,
+        String title,
+        String body
+    ) {
+        Set<UUID> recipients = new LinkedHashSet<>(volunteers.acceptedUserIds(campaignId));
+        var campaign = campaigns.getCampaign(campaignId);
+        if (campaign.ownerId() != null) recipients.add(campaign.ownerId());
+        recipients.addAll(campaigns.managers(campaignId));
+        notifications.notifyUsers(recipients, actor, type, title, body, "CAMPAIGN", campaignId);
     }
 
     private MeetingDto dto(Meeting v, boolean manager) {

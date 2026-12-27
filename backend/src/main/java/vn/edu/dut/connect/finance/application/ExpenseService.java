@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.dut.connect.campaign.application.CampaignAccessPort;
 import vn.edu.dut.connect.finance.domain.Expense;
+import vn.edu.dut.connect.identity.application.IdentityDirectoryPort;
+import vn.edu.dut.connect.notification.application.NotificationService;
 import vn.edu.dut.connect.shared.application.ApplicationFailure;
 
 @Service
@@ -19,17 +21,23 @@ public class ExpenseService {
     private final CampaignAccessPort campaigns;
     private final FinanceAuthorization access;
     private final FinanceReadService reads;
+    private final IdentityDirectoryPort identities;
+    private final NotificationService notifications;
 
     public ExpenseService(
         ExpenseRepository expenses,
         CampaignAccessPort campaigns,
         FinanceAuthorization access,
-        FinanceReadService reads
+        FinanceReadService reads,
+        IdentityDirectoryPort identities,
+        NotificationService notifications
     ) {
         this.expenses = expenses;
         this.campaigns = campaigns;
         this.access = access;
         this.reads = reads;
+        this.identities = identities;
+        this.notifications = notifications;
     }
 
     public ExpenseDto create(UUID campaign, UUID actor, CreateRequest r) {
@@ -54,6 +62,25 @@ public class ExpenseService {
             e.id(),
             actor,
             e.status()
+        );
+        var campaignSnap = campaigns.getCampaign(campaign);
+        Set<UUID> recipients = new LinkedHashSet<>(identities.activeAdminIds());
+        if (campaignSnap.ownerId() != null) recipients.add(campaignSnap.ownerId());
+        recipients.addAll(campaigns.managers(campaign));
+        notifications.notifyUsers(
+            recipients,
+            actor,
+            "EXPENSE_SUBMITTED",
+            "Khoản chi mới chờ duyệt: " + e.title(),
+            "Chiến dịch '" +
+                campaignSnap.title() +
+                "' vừa gửi khoản chi '" +
+                e.title() +
+                "' (" +
+                formatVnd(e.amount()) +
+                ") chờ xét duyệt.",
+            "CAMPAIGN",
+            campaign
         );
         return reads.detail(e);
     }
@@ -120,7 +147,21 @@ public class ExpenseService {
         var e = find(id);
         e.requireVersion(version);
         e.approve(actor);
-        return reviewed(e, actor);
+        var dto = reviewed(e, actor);
+        notifyExpenseReviewed(
+            e,
+            actor,
+            "EXPENSE_APPROVED",
+            "Khoản chi đã được phê duyệt: " + e.title(),
+            "Khoản chi '" +
+                e.title() +
+                "' (" +
+                formatVnd(e.amount()) +
+                ") của chiến dịch '" +
+                campaigns.getCampaign(e.campaignId()).title() +
+                "' đã được phê duyệt."
+        );
+        return dto;
     }
 
     public ExpenseDto reject(UUID id, UUID actor, RejectRequest r) {
@@ -128,7 +169,45 @@ public class ExpenseService {
         var e = find(id);
         e.requireVersion(r.version());
         e.reject(actor, r.reason());
-        return reviewed(e, actor);
+        var dto = reviewed(e, actor);
+        String reason =
+            r.reason() != null && !r.reason().isBlank() ? " Lý do: " + r.reason().trim() : "";
+        notifyExpenseReviewed(
+            e,
+            actor,
+            "EXPENSE_REJECTED",
+            "Khoản chi bị từ chối: " + e.title(),
+            "Khoản chi '" +
+                e.title() +
+                "' (" +
+                formatVnd(e.amount()) +
+                ") của chiến dịch '" +
+                campaigns.getCampaign(e.campaignId()).title() +
+                "' đã bị từ chối." +
+                reason
+        );
+        return dto;
+    }
+
+    private void notifyExpenseReviewed(
+        Expense e,
+        UUID actor,
+        String type,
+        String title,
+        String body
+    ) {
+        var campaign = campaigns.getCampaign(e.campaignId());
+        Set<UUID> recipients = new LinkedHashSet<>();
+        recipients.add(e.submittedByUserId());
+        if (campaign.ownerId() != null) recipients.add(campaign.ownerId());
+        recipients.addAll(campaigns.managers(e.campaignId()));
+        notifications.notifyUsers(recipients, actor, type, title, body, "CAMPAIGN", e.campaignId());
+    }
+
+    private static String formatVnd(java.math.BigDecimal amount) {
+        return java.text.NumberFormat.getInstance(java.util.Locale.forLanguageTag("vi-VN")).format(
+            amount
+        ) + " đ";
     }
 
     private ExpenseDto reviewed(Expense e, UUID actor) {

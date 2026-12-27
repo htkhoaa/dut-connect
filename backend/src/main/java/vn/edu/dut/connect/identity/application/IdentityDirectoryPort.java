@@ -1,5 +1,6 @@
 package vn.edu.dut.connect.identity.application;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -20,4 +21,8 @@ public interface IdentityDirectoryPort {
     Optional<Account> lockAccount(UUID id);
     Optional<Account> findStudent(String studentId);
     Map<UUID, Account> findAccounts(Set<UUID> ids);
+
+    default List<UUID> activeAdminIds() {
+        return List.of();
+    }
 }

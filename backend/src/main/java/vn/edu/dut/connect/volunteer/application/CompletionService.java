@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.edu.dut.connect.campaign.application.CampaignAccessPort;
 import vn.edu.dut.connect.identity.application.IdentityDirectoryPort;
 import vn.edu.dut.connect.identity.application.Pagination;
+import vn.edu.dut.connect.notification.application.NotificationService;
 import vn.edu.dut.connect.shared.application.*;
 import vn.edu.dut.connect.shared.application.EmailNotificationService;
 import vn.edu.dut.connect.volunteer.domain.*;
@@ -23,6 +24,7 @@ public class CompletionService {
     private final IdentityDirectoryPort identities;
     private final CampaignAccessPort campaigns;
     private final EmailNotificationService email;
+    private final NotificationService notifications;
 
     public CompletionService(
         CompletionRepository repository,
@@ -31,7 +33,8 @@ public class CompletionService {
         CoordinationAuthorization access,
         IdentityDirectoryPort identities,
         CampaignAccessPort campaigns,
-        EmailNotificationService email
+        EmailNotificationService email,
+        NotificationService notifications
     ) {
         this.repository = repository;
         this.volunteers = volunteers;
@@ -40,6 +43,7 @@ public class CompletionService {
         this.identities = identities;
         this.campaigns = campaigns;
         this.email = email;
+        this.notifications = notifications;
     }
 
     public PageResult<CompletionDto> list(UUID c, UUID actor, Pagination p) {
@@ -61,9 +65,12 @@ public class CompletionService {
         if (existing.isPresent()) v.requireVersion(r.version());
         v.record(r.status(), r.verifiedHours(), r.note(), actor);
         repository.saveCompletion(v);
+        String title = campaigns.getCampaign(c).title();
         if (v.status() == CompletionStatus.VERIFIED) {
             var account = identities.findAccount(user).orElseThrow();
-            String title = campaigns.getCampaign(c).title();
+            String hoursText = v.verifiedHours() == null
+                ? "0"
+                : v.verifiedHours().stripTrailingZeros().toPlainString();
             vn.edu.dut.connect.shared.application.AfterCommit.run(() ->
                 email.completionCertificate(
                     account.email(),
@@ -71,6 +78,34 @@ public class CompletionService {
                     title,
                     v.verifiedHours() == null ? "0" : v.verifiedHours().toPlainString()
                 )
+            );
+            notifications.notifyUsers(
+                List.of(user),
+                actor,
+                "COMPLETION_VERIFIED",
+                "Đã xác nhận hoàn thành chiến dịch!",
+                "Bạn đã được xác nhận hoàn thành chiến dịch '" +
+                    title +
+                    "' với " +
+                    hoursText +
+                    " giờ tình nguyện.",
+                "CAMPAIGN",
+                c
+            );
+        } else {
+            String noteSuffix =
+                v.note() != null && !v.note().isBlank() ? " Ghi chú: " + v.note() : "";
+            notifications.notifyUsers(
+                List.of(user),
+                actor,
+                "COMPLETION_UPDATED",
+                "Cập nhật kết quả hoàn thành chiến dịch",
+                "Ban quản lý đã cập nhật trạng thái hoàn thành của bạn cho chiến dịch '" +
+                    title +
+                    "'." +
+                    noteSuffix,
+                "CAMPAIGN",
+                c
             );
         }
         org.slf4j.LoggerFactory.getLogger(CompletionService.class).info(

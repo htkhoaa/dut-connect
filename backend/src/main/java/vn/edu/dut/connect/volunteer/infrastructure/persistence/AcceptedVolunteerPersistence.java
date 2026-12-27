@@ -49,6 +49,16 @@ public class AcceptedVolunteerPersistence implements AcceptedVolunteerRepository
         return out;
     }
 
+    public List<UUID> acceptedUserIds(UUID campaignId) {
+        return jdbc
+            .sql(
+                "select user_id from dut_connect.volunteer_registrations where campaign_id=:c and status='ACCEPTED'"
+            )
+            .param("c", campaignId)
+            .query(UUID.class)
+            .list();
+    }
+
     public PageResult<VolunteerRegistration> acceptedPage(UUID c, UUID u, Pagination p) {
         String where = "status='ACCEPTED'";
         var args = new HashMap<String, Object>();

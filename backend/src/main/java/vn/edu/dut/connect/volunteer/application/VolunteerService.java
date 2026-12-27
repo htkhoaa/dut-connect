@@ -211,6 +211,26 @@ public class VolunteerService {
         v.cancel();
         registrations.save(v);
         logTransition(v, actor);
+        var campaign = campaigns.getCampaign(campaignId);
+        String volunteerName = identities
+            .findAccount(actor)
+            .map(IdentityDirectoryPort.Account::fullName)
+            .orElse("Một tình nguyện viên");
+        Set<UUID> managers = new LinkedHashSet<>();
+        if (campaign.ownerId() != null) managers.add(campaign.ownerId());
+        managers.addAll(campaigns.managers(campaignId));
+        notifications.notifyUsers(
+            managers,
+            actor,
+            "VOLUNTEER_CANCELLED",
+            "Tình nguyện viên đã hủy đăng ký",
+            volunteerName +
+                " đã hủy đăng ký tham gia chiến dịch '" +
+                campaign.title() +
+                "'.",
+            "CAMPAIGN",
+            campaignId
+        );
         return dto(v);
     }
 

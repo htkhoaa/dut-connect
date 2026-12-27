@@ -223,6 +223,16 @@ public class CampaignPersistence implements CampaignRepository {
             .list();
     }
 
+    public List<UUID> acceptedVolunteerIds(UUID campaignId) {
+        return jdbc
+            .sql(
+                "select user_id from dut_connect.volunteer_registrations where campaign_id=:id and status='ACCEPTED'"
+            )
+            .param("id", campaignId)
+            .query(UUID.class)
+            .list();
+    }
+
     public void addManager(UUID id, UUID user, ManagerRole role) {
         jdbc.sql(
             "insert into dut_connect.campaign_managers(campaign_id,user_id,manager_role,created_at) values(:id,:user,:role,:now)"
