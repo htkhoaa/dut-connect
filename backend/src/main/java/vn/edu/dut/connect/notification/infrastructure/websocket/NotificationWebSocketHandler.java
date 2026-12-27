@@ -8,13 +8,14 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.context.event.EventListener;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.*;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 import vn.edu.dut.connect.identity.application.IdentityDirectoryPort;
+import vn.edu.dut.connect.shared.application.UserSessionsRevokedEvent;
 
 @Component
 public class NotificationWebSocketHandler extends TextWebSocketHandler {
@@ -77,6 +78,10 @@ public class NotificationWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) {
+        if (isExpired(session)) {
+            closeSession(session, CloseStatus.POLICY_VIOLATION);
+            return;
+        }
         try {
             if ("ping".equalsIgnoreCase(message.getPayload().trim())) {
                 synchronized (session) {
@@ -94,15 +99,20 @@ public class NotificationWebSocketHandler extends TextWebSocketHandler {
                 .findAccount(userId)
                 .filter(IdentityDirectoryPort.Account::active)
                 .isEmpty()
-        ) return;
+        ) {
+            closeUserSessions(userId, CloseStatus.POLICY_VIOLATION);
+            return;
+        }
 
         try {
             String text = json.writeValueAsString(message);
             TextMessage textMessage = new TextMessage(text);
-            Instant now = Instant.now();
-            for (WebSocketSession session : sessions) {
-                Instant expiry = (Instant) session.getAttributes().get("expiresAt");
-                if (session.isOpen() && expiry != null && now.isBefore(expiry)) {
+            for (WebSocketSession session : List.copyOf(sessions)) {
+                if (isExpired(session)) {
+                    closeSession(session, CloseStatus.POLICY_VIOLATION);
+                    continue;
+                }
+                if (session.isOpen()) {
                     try {
                         synchronized (session) {
                             session.sendMessage(textMessage);
@@ -168,29 +178,40 @@ public class NotificationWebSocketHandler extends TextWebSocketHandler {
         }
     }
 
-    @Scheduled(fixedDelay = 30000)
-    public void closeExpiredSessions() {
-        Instant now = Instant.now();
-        Set<UUID> userIds = new HashSet<>();
-        for (var session : allSessions) {
-            UUID user = (UUID) session.getAttributes().get("userId");
-            if (user != null) userIds.add(user);
+    @EventListener
+    public void onUserSessionsRevoked(UserSessionsRevokedEvent event) {
+        closeUserSessions(event.userId(), CloseStatus.POLICY_VIOLATION);
+    }
+
+    public void closeUserSessions(UUID userId, CloseStatus status) {
+        Set<WebSocketSession> sessions = userSessions.remove(userId);
+        if (sessions == null || sessions.isEmpty()) return;
+        for (WebSocketSession session : List.copyOf(sessions)) {
+            allSessions.remove(session);
+            closeSession(session, status);
         }
-        if (userIds.isEmpty()) return;
-        Map<UUID, IdentityDirectoryPort.Account> accounts = identities.findAccounts(userIds);
-        for (var session : allSessions) {
-            UUID user = (UUID) session.getAttributes().get("userId");
-            if (user == null) continue;
-            Instant expiry = (Instant) session.getAttributes().get("expiresAt");
-            var account = accounts.get(user);
-            boolean valid =
-                expiry != null && now.isBefore(expiry) && account != null && account.active();
-            if (!valid) {
-                try {
-                    session.close(CloseStatus.POLICY_VIOLATION);
-                } catch (IOException e) {
-                    log.debug("Unable to close expired WebSocket", e);
-                }
+    }
+
+    private boolean isExpired(WebSocketSession session) {
+        if (session.getAttributes().get("userId") == null) return false;
+        Instant expiry = (Instant) session.getAttributes().get("expiresAt");
+        return expiry == null || !Instant.now().isBefore(expiry);
+    }
+
+    private void closeSession(WebSocketSession session, CloseStatus status) {
+        allSessions.remove(session);
+        UUID userId = (UUID) session.getAttributes().get("userId");
+        if (userId != null) {
+            userSessions.computeIfPresent(userId, (id, set) -> {
+                set.remove(session);
+                return set.isEmpty() ? null : set;
+            });
+        }
+        if (session.isOpen()) {
+            try {
+                session.close(status);
+            } catch (IOException e) {
+                log.debug("Unable to close WebSocket session", e);
             }
         }
     }

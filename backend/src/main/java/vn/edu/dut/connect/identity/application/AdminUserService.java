@@ -5,11 +5,14 @@ import static vn.edu.dut.connect.identity.application.IdentityContracts.*;
 import java.time.Instant;
 import java.util.UUID;
 import org.slf4j.*;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.dut.connect.identity.domain.*;
+import vn.edu.dut.connect.shared.application.AfterCommit;
 import vn.edu.dut.connect.shared.application.ApplicationFailure;
 import vn.edu.dut.connect.shared.application.PageResult;
+import vn.edu.dut.connect.shared.application.UserSessionsRevokedEvent;
 
 @Service
 public class AdminUserService {
@@ -17,10 +20,16 @@ public class AdminUserService {
     private static final Logger log = LoggerFactory.getLogger(AdminUserService.class);
     private final UserRepository users;
     private final RefreshTokenRepository tokens;
+    private final ApplicationEventPublisher events;
 
-    public AdminUserService(UserRepository users, RefreshTokenRepository tokens) {
+    public AdminUserService(
+        UserRepository users,
+        RefreshTokenRepository tokens,
+        ApplicationEventPublisher events
+    ) {
         this.users = users;
         this.tokens = tokens;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -60,7 +69,12 @@ public class AdminUserService {
         IdentityAccess.requireAdmin(administrator);
         RegistrationRules.version(user.version(), request.version());
         user.changeStatus(request.status());
-        if (request.status() == AccountStatus.SUSPENDED) tokens.revokeUserTokens(id, Instant.now());
+        if (request.status() == AccountStatus.SUSPENDED) {
+            tokens.revokeUserTokens(id, Instant.now());
+            AfterCommit.run(() ->
+                events.publishEvent(new UserSessionsRevokedEvent(id, "SUSPENDED"))
+            );
+        }
         users.saveUser(user);
         log.info("Account status changed actor={} user={} status={}", actor, id, request.status());
         return UserSummary.from(user);

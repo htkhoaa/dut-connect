@@ -28,6 +28,13 @@ export function useGlobalRealtime() {
     const wsRef = useRef<WebSocket | null>(null);
 
     useEffect(() => {
+        if (!user?.id || !accessToken) {
+            if (wsRef.current) {
+                wsRef.current.close();
+                wsRef.current = null;
+            }
+            return;
+        }
         let isUnmounted = false;
         let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
         let pingInterval: ReturnType<typeof setInterval> | undefined;

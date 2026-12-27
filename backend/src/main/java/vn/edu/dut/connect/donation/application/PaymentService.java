@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import vn.edu.dut.connect.identity.application.IdentityDirectoryPort;
+import vn.edu.dut.connect.shared.application.AfterCommit;
 import vn.edu.dut.connect.shared.application.ApplicationFailure;
 
 @Service
@@ -22,19 +23,22 @@ public class PaymentService {
     private final DonationReadService reads;
     private final DonationPolicy policy;
     private final IdentityDirectoryPort identities;
+    private final PaymentReconciliationScheduler reconciliationScheduler;
 
     public PaymentService(
         PaymentGateways gateways,
         PaymentTransactions transactions,
         DonationReadService reads,
         DonationPolicy policy,
-        IdentityDirectoryPort identities
+        IdentityDirectoryPort identities,
+        PaymentReconciliationScheduler reconciliationScheduler
     ) {
         this.gateways = gateways;
         this.transactions = transactions;
         this.reads = reads;
         this.policy = policy;
         this.identities = identities;
+        this.reconciliationScheduler = reconciliationScheduler;
     }
 
     public CreationDto create(UUID campaign, UUID actor, BigDecimal amount) {
@@ -46,6 +50,13 @@ public class PaymentService {
         var command = transactions.prepare(campaign, actor, amount, gateway.provider(), anonymous);
         var result = gateway.createPayment(command);
         transactions.finalizeCreation(command.paymentId(), result);
+        if (
+            "payos".equalsIgnoreCase(gateway.provider()) &&
+            (result.outcome() == PaymentGateway.Outcome.PENDING ||
+                result.outcome() == PaymentGateway.Outcome.UNKNOWN)
+        ) {
+            AfterCommit.run(reconciliationScheduler::markPending);
+        }
         if (result.outcome() == PaymentGateway.Outcome.FAILED) {
             log.error(
                 "Payment gateway failed to create order: code={} message={}",

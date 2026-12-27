@@ -5,11 +5,14 @@ import static vn.edu.dut.connect.identity.application.IdentityContracts.*;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.dut.connect.identity.domain.*;
+import vn.edu.dut.connect.shared.application.AfterCommit;
 import vn.edu.dut.connect.shared.application.ApplicationFailure;
+import vn.edu.dut.connect.shared.application.UserSessionsRevokedEvent;
 
 @Service
 public class AuthenticationService {
@@ -19,6 +22,7 @@ public class AuthenticationService {
     private final RefreshTokenRepository refreshTokens;
     private final TokenIssuer tokens;
     private final PasswordEncoder passwords;
+    private final ApplicationEventPublisher events;
     private final String absentUserHash;
 
     public AuthenticationService(
@@ -26,13 +30,15 @@ public class AuthenticationService {
         ProfileRepository profiles,
         RefreshTokenRepository refreshTokens,
         TokenIssuer tokens,
-        PasswordEncoder passwords
+        PasswordEncoder passwords,
+        ApplicationEventPublisher events
     ) {
         this.users = users;
         this.profiles = profiles;
         this.refreshTokens = refreshTokens;
         this.tokens = tokens;
         this.passwords = passwords;
+        this.events = events;
         absentUserHash = passwords.encode(UUID.randomUUID().toString());
     }
 
@@ -134,16 +140,23 @@ public class AuthenticationService {
     @Transactional
     public void logout(UUID userId, String raw) {
         users.lockUser(userId).orElseThrow(AuthenticationService::invalidRefresh);
-        if (raw == null || raw.isBlank()) return;
-        // The user lock serializes rotation and logout. An older cookie may have
-        // rotated while logout was in flight; revoke its replacement chain too.
-        refreshTokens.revokeSession(userId, tokens.hash(raw), Instant.now());
+        if (raw != null && !raw.isBlank()) {
+            // The user lock serializes rotation and logout. An older cookie may have
+            // rotated while logout was in flight; revoke its replacement chain too.
+            refreshTokens.revokeSession(userId, tokens.hash(raw), Instant.now());
+        }
+        // WebSocket sessions are indexed by userId; closing them forces any revoked device off.
+        // Other signed-in devices will reconnect transparently using their own active session.
+        AfterCommit.run(() -> events.publishEvent(new UserSessionsRevokedEvent(userId, "LOGOUT")));
     }
 
     @Transactional
     public void logoutAll(UUID userId) {
         users.lockUser(userId).orElseThrow(AuthenticationService::invalidRefresh);
         refreshTokens.revokeUserTokens(userId, Instant.now());
+        AfterCommit.run(() ->
+            events.publishEvent(new UserSessionsRevokedEvent(userId, "LOGOUT_ALL"))
+        );
     }
 
     public Session issue(User user, Instant now) {

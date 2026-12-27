@@ -11,14 +11,12 @@ export function useNotifications() {
         queryKey: ['notifications', 'unread-count'],
         queryFn: api.getUnreadCount,
         enabled: !!user,
-        refetchInterval: 15_000, // Fallback polling every 15s
     });
 
     const recentQuery = useQuery({
         queryKey: ['notifications', 'recent'],
         queryFn: () => api.getNotifications(0, 5),
         enabled: !!user,
-        refetchInterval: 20_000,
     });
 
     const markReadMutation = useMutation({

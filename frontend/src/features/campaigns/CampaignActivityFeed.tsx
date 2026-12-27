@@ -28,7 +28,7 @@ export function CampaignActivityFeed({ campaignId }: { campaignId: string }) {
             return (await apiClient.get<ActivityItem[]>(`/campaigns/${campaignId}/activities`))
                 .data;
         },
-        refetchInterval: 12_000, // Poll every 12s
+        refetchOnWindowFocus: true,
     });
 
     const items = query.data ?? [];
@@ -45,6 +45,19 @@ export function CampaignActivityFeed({ campaignId }: { campaignId: string }) {
                         {tr('Nhịp đập chiến dịch')}
                     </h3>
                 </div>
+                <button
+                    type="button"
+                    onClick={() => void query.refetch()}
+                    disabled={query.isFetching}
+                    className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1 text-[11px] font-medium text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary disabled:opacity-50"
+                >
+                    <Icon
+                        name="refresh"
+                        size={12}
+                        className={query.isFetching ? 'animate-spin' : ''}
+                    />
+                    <span>{tr('Làm mới')}</span>
+                </button>
             </div>
 
             {/* Activities list */}
