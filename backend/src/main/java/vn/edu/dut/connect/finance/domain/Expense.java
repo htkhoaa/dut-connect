@@ -58,9 +58,6 @@ public class Expense {
     @Version
     private Long version;
 
-    @Column(columnDefinition = "bytea")
-    private byte[] receiptData;
-
     @Column(length = 100)
     private String receiptContentType;
 
@@ -233,16 +230,11 @@ public class Expense {
         return version;
     }
 
-    public byte[] receiptData() {
-        return receiptData;
-    }
-
     public String receiptContentType() {
         return receiptContentType;
     }
 
-    public void setReceiptData(byte[] data, String contentType) {
-        this.receiptData = data;
+    public void updateReceiptContentType(String contentType) {
         this.receiptContentType = contentType;
         updatedAt = Instant.now();
     }

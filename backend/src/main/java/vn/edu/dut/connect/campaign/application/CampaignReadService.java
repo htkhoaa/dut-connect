@@ -79,6 +79,9 @@ public class CampaignReadService {
             actor != null &&
             identities.findAccount(actor).map(IdentityDirectoryPort.Account::admin).orElse(false);
         boolean canManage = role == ManagerRole.OWNER || isAdmin;
+        var flags = campaigns
+            .mediaFlags(Set.of(c.id()))
+            .getOrDefault(c.id(), CampaignRepository.MediaFlags.NONE);
         return new CampaignDetail(
             c.id(),
             c.slug(),
@@ -96,8 +99,8 @@ public class CampaignReadService {
             canManage,
             false,
             skills(c.id()),
-            c.hasDonationQr(),
-            c.hasCoverImage()
+            flags.hasDonationQr(),
+            flags.hasCoverImage()
         );
     }
 
@@ -138,6 +141,9 @@ public class CampaignReadService {
                 .map(c -> c.content().categoryId())
                 .collect(Collectors.toSet())
         );
+        var mediaFlags = campaigns.mediaFlags(
+            page.items().stream().map(Campaign::id).collect(Collectors.toSet())
+        );
         return page.map(c ->
             new CampaignSummary(
                 c.id(),
@@ -160,7 +166,9 @@ public class CampaignReadService {
                     : c.content().fundraisingGoal().toPlainString(),
                 c.createdAt(),
                 c.version(),
-                c.hasCoverImage()
+                mediaFlags
+                    .getOrDefault(c.id(), CampaignRepository.MediaFlags.NONE)
+                    .hasCoverImage()
             )
         );
     }

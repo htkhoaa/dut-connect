@@ -24,6 +24,8 @@ export interface GalleryItem {
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const MAX_VIDEO_SIZE = 25 * 1024 * 1024;
+const MAX_GALLERY_ITEMS = 15;
+const MAX_GALLERY_VIDEOS = 2;
 const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg']);
 const ALLOWED_VIDEO_TYPES = new Set(['video/mp4', 'video/webm', 'video/quicktime']);
 const ACCEPT_MEDIA = 'image/png,image/jpeg,video/mp4,video/webm,video/quicktime';
@@ -118,18 +120,51 @@ export function CampaignGallery({
 
         const valid: File[] = [];
         const invalidNames: string[] = [];
+        const errors: string[] = [];
+        const existingItems = query.data ?? [];
+        let projectedTotal = existingItems.length;
+        let projectedVideos = existingItems.filter((item) =>
+            isVideoContentType(item.contentType),
+        ).length;
+        let totalLimitHit = false;
+        let videoLimitHit = false;
+
         for (const file of picked) {
             if (!isValidGalleryFile(file)) {
                 invalidNames.push(file.name);
-            } else {
-                valid.push(file);
+                continue;
             }
+            const isVideo = ALLOWED_VIDEO_TYPES.has(file.type);
+            if (projectedTotal >= MAX_GALLERY_ITEMS) {
+                totalLimitHit = true;
+                continue;
+            }
+            if (isVideo && projectedVideos >= MAX_GALLERY_VIDEOS) {
+                videoLimitHit = true;
+                continue;
+            }
+            projectedTotal += 1;
+            if (isVideo) projectedVideos += 1;
+            valid.push(file);
         }
 
         if (invalidNames.length > 0) {
-            setFileError(
+            errors.push(
                 `${tr('Chọn ảnh PNG/JPEG (tối đa 5 MB) hoặc video MP4/WebM/MOV (tối đa 25 MB).')} (${invalidNames.join(', ')})`,
             );
+        }
+        if (totalLimitHit) {
+            errors.push(
+                `${tr('Thư viện chỉ cho phép tối đa')} ${MAX_GALLERY_ITEMS} ${tr('tệp (ảnh & video).')}`,
+            );
+        }
+        if (videoLimitHit) {
+            errors.push(
+                `${tr('Thư viện chỉ cho phép tối đa')} ${MAX_GALLERY_VIDEOS} ${tr('video.')}`,
+            );
+        }
+        if (errors.length > 0) {
+            setFileError(errors.join(' '));
         }
 
         if (valid.length > 0) {

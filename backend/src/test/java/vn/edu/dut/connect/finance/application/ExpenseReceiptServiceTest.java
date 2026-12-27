@@ -5,8 +5,11 @@ import java.math.BigDecimal;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import vn.edu.dut.connect.campaign.application.CampaignAccessPort;
+import vn.edu.dut.connect.campaign.domain.CampaignStatus;
+import vn.edu.dut.connect.campaign.domain.ContributionMode;
 import vn.edu.dut.connect.finance.domain.Expense;
 import vn.edu.dut.connect.shared.application.ApplicationFailure;
+import vn.edu.dut.connect.shared.application.BinaryMedia;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -18,8 +21,9 @@ class ExpenseReceiptServiceTest {
 
     private Expense expense() {
         var expense = new Expense(UUID.randomUUID(), UUID.randomUUID(), "Water", "Supplies", new BigDecimal("20000"), LocalDate.now(), null, null);
-        expense.setReceiptData(new byte[]{1, 2}, "image/png");
+        expense.updateReceiptContentType("image/png");
         when(repository.find(expense.id())).thenReturn(Optional.of(expense));
+        when(repository.findReceipt(expense.id())).thenReturn(Optional.of(new BinaryMedia(new byte[]{1, 2}, "image/png")));
         return expense;
     }
 
@@ -35,10 +39,35 @@ class ExpenseReceiptServiceTest {
         assertThrows(ApplicationFailure.class, () -> service.download(expense.id(), actor));
     }
 
-    @Test void managerCanReadPendingReceipt() {
+    @Test void managerCanReadPendingReceiptAndMarksPrivateCache() {
         var expense = expense();
         var actor = UUID.randomUUID();
-        assertArrayEquals(new byte[]{1, 2}, service.download(expense.id(), actor).data());
+        var result = service.download(expense.id(), actor);
+        assertArrayEquals(new byte[]{1, 2}, result.data());
+        assertFalse(result.publicCacheable());
         verify(access).manager(expense.campaignId(), actor);
+    }
+
+    @Test void approvedReceiptOnActiveCampaignIsPublicCacheable() {
+        var expense = expense();
+        expense.approve(UUID.randomUUID());
+        when(campaigns.getCampaign(expense.campaignId())).thenReturn(
+            new CampaignAccessPort.Snapshot(
+                expense.campaignId(),
+                CampaignStatus.ACTIVE,
+                ContributionMode.DONATION_ONLY,
+                null,
+                null,
+                null,
+                null,
+                null,
+                "Campaign",
+                "campaign",
+                UUID.randomUUID()
+            )
+        );
+        var result = service.download(expense.id(), null);
+        assertArrayEquals(new byte[]{1, 2}, result.data());
+        assertTrue(result.publicCacheable());
     }
 }

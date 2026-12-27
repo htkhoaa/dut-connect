@@ -36,14 +36,8 @@ public class Proposal {
     @Version
     private Long version;
 
-    @Column(name = "donation_qr_data", columnDefinition = "bytea")
-    private byte[] donationQrData;
-
     @Column(name = "donation_qr_content_type", length = 100)
     private String donationQrContentType;
-
-    @Column(name = "cover_image_data", columnDefinition = "bytea")
-    private byte[] coverImageData;
 
     @Column(name = "cover_image_content_type", length = 100)
     private String coverImageContentType;
@@ -191,26 +185,17 @@ public class Proposal {
         return updatedAt;
     }
 
-    public byte[] donationQrData() {
-        return donationQrData;
-    }
-
     public String donationQrContentType() {
         return donationQrContentType;
     }
 
-    public boolean hasDonationQr() {
-        return donationQrData != null && donationQrData.length > 0;
-    }
-
-    public void updateDonationQr(byte[] data, String contentType) {
+    public void updateDonationQr(String contentType) {
         if (status == ProposalStatus.APPROVED || status == ProposalStatus.CANCELLED) {
             throw new CampaignViolation(
                 "INVALID_STATE_TRANSITION",
                 "Proposal no longer accepts QR image changes"
             );
         }
-        this.donationQrData = data;
         this.donationQrContentType = contentType;
         touch();
     }
@@ -222,31 +207,21 @@ public class Proposal {
                 "Proposal no longer accepts QR image changes"
             );
         }
-        this.donationQrData = null;
         this.donationQrContentType = null;
         touch();
-    }
-
-    public byte[] coverImageData() {
-        return coverImageData;
     }
 
     public String coverImageContentType() {
         return coverImageContentType;
     }
 
-    public boolean hasCoverImage() {
-        return coverImageData != null && coverImageData.length > 0;
-    }
-
-    public void updateCoverImage(byte[] data, String contentType) {
+    public void updateCoverImage(String contentType) {
         if (status == ProposalStatus.APPROVED || status == ProposalStatus.CANCELLED) {
             throw new CampaignViolation(
                 "INVALID_STATE_TRANSITION",
                 "Proposal no longer accepts cover image changes"
             );
         }
-        this.coverImageData = data;
         this.coverImageContentType = contentType;
         touch();
     }
@@ -258,7 +233,6 @@ public class Proposal {
                 "Proposal no longer accepts cover image changes"
             );
         }
-        this.coverImageData = null;
         this.coverImageContentType = null;
         touch();
     }

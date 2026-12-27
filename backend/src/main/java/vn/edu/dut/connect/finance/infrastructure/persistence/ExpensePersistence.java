@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 import vn.edu.dut.connect.finance.application.ExpenseRepository;
 import vn.edu.dut.connect.finance.domain.*;
 import vn.edu.dut.connect.identity.application.Pagination;
+import vn.edu.dut.connect.shared.application.BinaryMedia;
 import vn.edu.dut.connect.shared.application.PageResult;
 
 @Repository
@@ -76,5 +77,50 @@ public class ExpensePersistence implements ExpenseRepository {
             .param("campaign", campaign)
             .query(BigDecimal.class)
             .single();
+    }
+
+    public Set<UUID> idsWithReceipt(Set<UUID> expenseIds) {
+        if (expenseIds == null || expenseIds.isEmpty()) return Set.of();
+        return new HashSet<>(
+            jdbc
+                .sql(
+                    """
+                    select id from dut_connect.campaign_expenses
+                    where id in (:ids) and receipt_data is not null and octet_length(receipt_data) > 0
+                    """
+                )
+                .param("ids", expenseIds)
+                .query(UUID.class)
+                .list()
+        );
+    }
+
+    public Optional<BinaryMedia> findReceipt(UUID expenseId) {
+        return jdbc
+            .sql(
+                "select receipt_data, receipt_content_type from dut_connect.campaign_expenses where id=:id"
+            )
+            .param("id", expenseId)
+            .query((rs, row) -> new BinaryMedia(rs.getBytes(1), rs.getString(2)))
+            .optional()
+            .filter(media -> !media.isEmpty());
+    }
+
+    public void saveReceipt(UUID expenseId, byte[] data, String contentType) {
+        jdbc.sql(
+            "update dut_connect.campaign_expenses set receipt_data=:data, receipt_content_type=:ct where id=:id"
+        )
+            .param("data", data)
+            .param("ct", contentType)
+            .param("id", expenseId)
+            .update();
+    }
+
+    public void clearReceipt(UUID expenseId) {
+        jdbc.sql(
+            "update dut_connect.campaign_expenses set receipt_data=null, receipt_content_type=null where id=:id"
+        )
+            .param("id", expenseId)
+            .update();
     }
 }

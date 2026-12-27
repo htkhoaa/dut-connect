@@ -49,7 +49,7 @@ public final class FinanceContracts {
         Instant approvedAt,
         boolean hasReceipt
     ) {
-        public static PublicExpense from(Expense e) {
+        public static PublicExpense from(Expense e, boolean hasReceipt) {
             return new PublicExpense(
                 e.id(),
                 e.campaignId(),
@@ -60,7 +60,7 @@ public final class FinanceContracts {
                 e.description(),
                 e.proofReference(),
                 e.reviewedAt(),
-                e.receiptData() != null
+                hasReceipt
             );
         }
     }

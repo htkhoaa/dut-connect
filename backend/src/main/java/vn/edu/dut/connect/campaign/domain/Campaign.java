@@ -39,9 +39,6 @@ public class Campaign {
     @Column(length = 30)
     private String payoutStatus;
 
-    @Column(columnDefinition = "bytea")
-    private byte[] payoutReceiptData;
-
     @Column(length = 100)
     private String payoutReceiptContentType;
 
@@ -53,14 +50,8 @@ public class Campaign {
     @Column(columnDefinition = "text")
     private String payoutNote;
 
-    @Column(name = "donation_qr_data", columnDefinition = "bytea")
-    private byte[] donationQrData;
-
     @Column(name = "donation_qr_content_type", length = 100)
     private String donationQrContentType;
-
-    @Column(name = "cover_image_data", columnDefinition = "bytea")
-    private byte[] coverImageData;
 
     @Column(name = "cover_image_content_type", length = 100)
     private String coverImageContentType;
@@ -77,9 +68,7 @@ public class Campaign {
         primaryContactUserId = proposal.proposerId();
         this.content = new CampaignContent(proposal.content().values());
         this.slug = slug;
-        this.donationQrData = proposal.donationQrData();
         this.donationQrContentType = proposal.donationQrContentType();
-        this.coverImageData = proposal.coverImageData();
         this.coverImageContentType = proposal.coverImageContentType();
         status = CampaignStatus.ACTIVE;
         createdAt = Instant.now();
@@ -181,10 +170,6 @@ public class Campaign {
         return payoutStatus;
     }
 
-    public byte[] payoutReceiptData() {
-        return payoutReceiptData;
-    }
-
     public String payoutReceiptContentType() {
         return payoutReceiptContentType;
     }
@@ -203,7 +188,6 @@ public class Campaign {
 
     public void confirmPayout(
         java.math.BigDecimal amount,
-        byte[] receiptData,
         String contentType,
         String note
     ) {
@@ -223,7 +207,6 @@ public class Campaign {
         );
         this.payoutStatus = "PAID_OUT";
         this.payoutAmount = amount;
-        this.payoutReceiptData = receiptData;
         this.payoutReceiptContentType = contentType;
         this.payoutNote = note;
         this.payoutTransferredAt = Instant.now();
@@ -238,50 +221,32 @@ public class Campaign {
         return updatedAt;
     }
 
-    public byte[] donationQrData() {
-        return donationQrData;
-    }
-
     public String donationQrContentType() {
         return donationQrContentType;
     }
 
-    public boolean hasDonationQr() {
-        return donationQrData != null && donationQrData.length > 0;
-    }
-
-    public void updateDonationQr(byte[] data, String contentType) {
+    public void updateDonationQr(String contentType) {
         if ("PAID_OUT".equals(payoutStatus)) {
             throw new CampaignViolation(
                 "INVALID_STATE_TRANSITION",
                 "Payout was already confirmed"
             );
         }
-        this.donationQrData = data;
         this.donationQrContentType = contentType;
         touch();
-    }
-
-    public byte[] coverImageData() {
-        return coverImageData;
     }
 
     public String coverImageContentType() {
         return coverImageContentType;
     }
 
-    public boolean hasCoverImage() {
-        return coverImageData != null && coverImageData.length > 0;
-    }
-
-    public void updateCoverImage(byte[] data, String contentType) {
+    public void updateCoverImage(String contentType) {
         if (status == CampaignStatus.COMPLETED || status == CampaignStatus.CANCELLED) {
             throw new CampaignViolation(
                 "INVALID_STATE_TRANSITION",
                 "Campaign no longer accepts cover image changes"
             );
         }
-        this.coverImageData = data;
         this.coverImageContentType = contentType;
         touch();
     }
@@ -293,7 +258,6 @@ public class Campaign {
                 "Campaign no longer accepts cover image changes"
             );
         }
-        this.coverImageData = null;
         this.coverImageContentType = null;
         touch();
     }

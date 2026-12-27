@@ -33,7 +33,7 @@ export function PlanImages({
                     </h3>
                     <p className="mt-1 text-xs leading-relaxed text-text-secondary">
                         {tr(
-                            'Tải lên ảnh hoạt động (PNG, JPG tối đa 5 MB) hoặc video giới thiệu chiến dịch (MP4, WebM, MOV tối đa 25 MB).',
+                            'Tải lên ảnh hoạt động (PNG, JPG tối đa 5 MB) hoặc video giới thiệu chiến dịch (MP4, WebM, MOV tối đa 25 MB). Tối đa 15 mục, trong đó tối đa 2 video.',
                         )}
                     </p>
                 </div>

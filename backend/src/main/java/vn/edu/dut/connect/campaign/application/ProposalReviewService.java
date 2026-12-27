@@ -67,6 +67,7 @@ public class ProposalReviewService {
         proposal.approve(actor);
         proposals.save(proposal);
         var campaign = campaigns.save(new Campaign(proposal, slug));
+        campaigns.copyProposalMediaToCampaign(proposal.id(), campaign.id());
         campaigns.addManager(campaign.id(), proposal.proposerId(), ManagerRole.OWNER);
         try {
             galleryRepository.linkProposalImagesToCampaign(proposal.id(), campaign.id());

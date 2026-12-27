@@ -3,6 +3,7 @@ package vn.edu.dut.connect.finance.application;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.edu.dut.connect.campaign.domain.CampaignStatus;
 import vn.edu.dut.connect.finance.domain.Expense;
 import vn.edu.dut.connect.finance.domain.ExpenseStatus;
 import vn.edu.dut.connect.shared.application.ApplicationFailure;
@@ -24,7 +25,7 @@ public class ExpenseReceiptService {
         this.campaigns = campaigns;
     }
 
-    public record ReceiptData(byte[] data, String contentType) {}
+    public record ReceiptData(byte[] data, String contentType, boolean publicCacheable) {}
 
     @Transactional
     public void upload(UUID expenseId, UUID actorId, byte[] data, String contentType) {
@@ -41,8 +42,9 @@ public class ExpenseReceiptService {
                 "Can only upload receipt for pending expenses"
             );
         }
-        expense.setReceiptData(data, contentType);
+        expense.updateReceiptContentType(contentType);
         expenseRepository.save(expense);
+        expenseRepository.saveReceipt(expenseId, data, contentType);
     }
 
     @Transactional(readOnly = true)
@@ -50,8 +52,11 @@ public class ExpenseReceiptService {
         Expense expense = expenseRepository
             .find(expenseId)
             .orElseThrow(() -> ApplicationFailure.missing("Expense not found"));
+        boolean publicCacheable = false;
         if (expense.status() == ExpenseStatus.APPROVED) {
-            access.visible(campaigns.getCampaign(expense.campaignId()), actorId);
+            var campaign = campaigns.getCampaign(expense.campaignId());
+            access.visible(campaign, actorId);
+            publicCacheable = campaign.status() != CampaignStatus.DRAFT;
         } else {
             if (actorId == null) throw new ApplicationFailure(
                 401,
@@ -60,10 +65,14 @@ public class ExpenseReceiptService {
             );
             access.manager(expense.campaignId(), actorId);
         }
-        if (expense.receiptData() == null || expense.receiptData().length == 0) {
-            throw ApplicationFailure.missing("No receipt uploaded for this expense");
-        }
-        return new ReceiptData(expense.receiptData(), expense.receiptContentType());
+        var receipt = expenseRepository
+            .findReceipt(expenseId)
+            .orElseThrow(() -> ApplicationFailure.missing("No receipt uploaded for this expense"));
+        return new ReceiptData(
+            receipt.data(),
+            receipt.contentType() != null ? receipt.contentType() : "image/jpeg",
+            publicCacheable
+        );
     }
 
     @Transactional
@@ -80,7 +89,8 @@ public class ExpenseReceiptService {
                 "Can only delete receipt for pending expenses"
             );
         }
-        expense.setReceiptData(null, null);
+        expense.updateReceiptContentType(null);
         expenseRepository.save(expense);
+        expenseRepository.clearReceipt(expenseId);
     }
 }

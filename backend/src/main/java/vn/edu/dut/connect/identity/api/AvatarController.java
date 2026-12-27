@@ -26,7 +26,7 @@ public class AvatarController {
             .map(image ->
                 ResponseEntity.ok()
                     .contentType(MediaType.IMAGE_JPEG)
-                    .cacheControl(CacheControl.noStore())
+                    .cacheControl(CacheControl.noStore().cachePrivate())
                     .body(image)
             )
             .orElseGet(() -> ResponseEntity.noContent().build());

@@ -2,6 +2,7 @@ package vn.edu.dut.connect.finance.api;
 
 import java.io.IOException;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -42,9 +43,12 @@ public class ExpenseReceiptController {
     public ResponseEntity<byte[]> download(@PathVariable UUID id, Authentication auth) {
         UUID actor = auth == null ? null : CurrentActor.id(auth);
         var receipt = receiptService.download(id, actor);
+        CacheControl cacheControl = receipt.publicCacheable()
+            ? CacheControl.maxAge(5, TimeUnit.MINUTES).cachePublic()
+            : CacheControl.noStore().cachePrivate();
         return ResponseEntity.ok()
             .contentType(MediaType.parseMediaType(receipt.contentType()))
-            .cacheControl(CacheControl.noStore())
+            .cacheControl(cacheControl)
             .header(
                 HttpHeaders.CONTENT_DISPOSITION,
                 "attachment; filename=receipt-" +

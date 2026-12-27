@@ -161,23 +161,17 @@ public class CampaignController {
 
     @GetMapping("/campaigns/{id}/cover-image")
     public ResponseEntity<byte[]> getCoverImage(@PathVariable UUID id, Authentication auth) {
-        var campaign = commands.loadCampaignForCover(
+        var cover = commands.loadCoverImage(
             id,
             auth == null ? null : CurrentActor.id(auth)
         );
-        if (!campaign.hasCoverImage()) {
-            throw ApplicationFailure.missing("No cover image uploaded for this campaign");
-        }
+        CacheControl cacheControl = cover.publicCacheable()
+            ? CacheControl.maxAge(5, TimeUnit.MINUTES).cachePublic()
+            : CacheControl.noStore().cachePrivate();
         return ResponseEntity.ok()
-            .cacheControl(CacheControl.maxAge(5, TimeUnit.MINUTES).cachePrivate())
-            .contentType(
-                MediaType.parseMediaType(
-                    campaign.coverImageContentType() != null
-                        ? campaign.coverImageContentType()
-                        : "image/jpeg"
-                )
-            )
-            .body(campaign.coverImageData());
+            .cacheControl(cacheControl)
+            .contentType(MediaType.parseMediaType(cover.contentType()))
+            .body(cover.data());
     }
 
     @DeleteMapping("/campaigns/{id}/cover-image")

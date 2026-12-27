@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import org.springframework.http.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +19,9 @@ import vn.edu.dut.connect.shared.application.ApplicationFailure;
 @RestController
 @RequestMapping("/api/v1")
 public class CampaignGalleryController {
+
+    public static final int MAX_GALLERY_ITEMS = 15;
+    public static final int MAX_GALLERY_VIDEOS = 2;
 
     private final CampaignGalleryRepository repository;
     private final CampaignAccessPort campaigns;
@@ -65,8 +69,17 @@ public class CampaignGalleryController {
         Authentication auth
     ) {
         var image = find(imageId);
-        if (image.getCampaignId() != null) visibleCampaign(image.getCampaignId(), actor(auth));
-        else visibleProposal(image.getProposalId(), actor(auth));
+        boolean publicCacheable;
+        if (image.getCampaignId() != null) {
+            var campaign = visibleCampaign(image.getCampaignId(), actor(auth));
+            publicCacheable = campaign.status() != CampaignStatus.DRAFT;
+        } else {
+            visibleProposal(image.getProposalId(), actor(auth));
+            publicCacheable = false;
+        }
+        CacheControl cacheControl = publicCacheable
+            ? CacheControl.maxAge(24, TimeUnit.HOURS).cachePublic().immutable()
+            : CacheControl.noStore().cachePrivate();
         byte[] data = image.getImageData();
         MediaType mediaType = MediaType.parseMediaType(image.getContentType());
         long totalLength = data.length;
@@ -97,7 +110,7 @@ public class CampaignGalleryController {
                         "bytes " + start + "-" + end + "/" + totalLength
                     )
                     .contentLength(sliceLength)
-                    .cacheControl(CacheControl.noStore())
+                    .cacheControl(cacheControl)
                     .body(slice);
             } catch (NumberFormatException ignored) {
                 /* Fall through to full response for malformed Range headers. */
@@ -108,7 +121,7 @@ public class CampaignGalleryController {
             .contentType(mediaType)
             .header(HttpHeaders.ACCEPT_RANGES, "bytes")
             .contentLength(totalLength)
-            .cacheControl(CacheControl.noStore())
+            .cacheControl(cacheControl)
             .body(data);
     }
 
@@ -142,7 +155,10 @@ public class CampaignGalleryController {
     ) throws IOException {
         UUID actor = requiredActor(auth);
         access.manager(id, actor);
-        campaigns.getCampaign(id);
+        var campaign = campaigns.getCampaign(id);
+        if (campaign.status() == CampaignStatus.CANCELLED) {
+            throw ApplicationFailure.conflict("Cancelled campaign no longer accepts gallery changes");
+        }
         return save(id, null, file, caption, sortOrder, actor);
     }
 
@@ -150,12 +166,25 @@ public class CampaignGalleryController {
     public ResponseEntity<Void> delete(@PathVariable UUID imageId, Authentication auth) {
         UUID actor = requiredActor(auth);
         var image = find(imageId);
-        if (image.getCampaignId() != null) access.manager(image.getCampaignId(), actor);
-        else {
+        if (image.getCampaignId() != null) {
+            access.manager(image.getCampaignId(), actor);
+            var campaign = campaigns.getCampaign(image.getCampaignId());
+            if (campaign.status() == CampaignStatus.CANCELLED) {
+                throw ApplicationFailure.conflict(
+                    "Cancelled campaign no longer accepts gallery changes"
+                );
+            }
+        } else {
             var proposal = proposals
                 .find(image.getProposalId())
                 .orElseThrow(() -> ApplicationFailure.missing("Proposal not found"));
             if (!proposal.proposerId().equals(actor)) denied();
+            if (
+                proposal.status() == ProposalStatus.APPROVED ||
+                proposal.status() == ProposalStatus.CANCELLED
+            ) {
+                throw ApplicationFailure.conflict("Proposal no longer accepts image changes");
+            }
         }
         repository.delete(image);
         return ResponseEntity.noContent().build();
@@ -174,7 +203,31 @@ public class CampaignGalleryController {
             "VALIDATION_ERROR",
             "Caption must not exceed 300 characters"
         );
+        long existingCount =
+            campaign != null
+                ? repository.countByCampaignId(campaign)
+                : repository.countByProposalId(proposal);
+        if (existingCount >= MAX_GALLERY_ITEMS) {
+            throw new ApplicationFailure(
+                400,
+                "VALIDATION_ERROR",
+                "Thư viện chỉ cho phép tối đa " + MAX_GALLERY_ITEMS + " tệp (ảnh & video)"
+            );
+        }
         var uploaded = UploadedFiles.galleryMedia(file);
+        if (uploaded.contentType().toLowerCase(java.util.Locale.ROOT).startsWith("video/")) {
+            long existingVideos =
+                campaign != null
+                    ? repository.countVideosByCampaignId(campaign)
+                    : repository.countVideosByProposalId(proposal);
+            if (existingVideos >= MAX_GALLERY_VIDEOS) {
+                throw new ApplicationFailure(
+                    400,
+                    "VALIDATION_ERROR",
+                    "Thư viện chỉ cho phép tối đa " + MAX_GALLERY_VIDEOS + " video"
+                );
+            }
+        }
         var image = repository.save(
             new CampaignGalleryImage(
                 campaign,
@@ -197,12 +250,13 @@ public class CampaignGalleryController {
         );
     }
 
-    private void visibleCampaign(UUID id, UUID actor) {
+    private CampaignAccessPort.Snapshot visibleCampaign(UUID id, UUID actor) {
         var campaign = campaigns.getCampaign(id);
         if (
             campaign.status() == CampaignStatus.DRAFT &&
             (actor == null || (!access.active(actor).admin() && !campaigns.isManager(id, actor)))
         ) throw ApplicationFailure.missing("Campaign not found");
+        return campaign;
     }
 
     private void visibleProposal(UUID id, UUID actor) {

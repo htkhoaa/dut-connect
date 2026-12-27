@@ -36,4 +36,18 @@ public interface CampaignGalleryRepository extends JpaRepository<CampaignGallery
         "UPDATE CampaignGalleryImage g SET g.campaignId = :campaignId WHERE g.proposalId = :proposalId"
     )
     void linkProposalImagesToCampaign(UUID proposalId, UUID campaignId);
+
+    long countByCampaignId(UUID campaignId);
+
+    long countByProposalId(UUID proposalId);
+
+    @Query(
+        "SELECT count(g) FROM CampaignGalleryImage g WHERE g.campaignId = :id AND lower(g.contentType) LIKE 'video/%'"
+    )
+    long countVideosByCampaignId(UUID id);
+
+    @Query(
+        "SELECT count(g) FROM CampaignGalleryImage g WHERE g.proposalId = :id AND lower(g.contentType) LIKE 'video/%'"
+    )
+    long countVideosByProposalId(UUID id);
 }

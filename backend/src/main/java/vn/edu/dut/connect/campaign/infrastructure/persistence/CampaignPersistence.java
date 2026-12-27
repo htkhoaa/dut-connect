@@ -8,6 +8,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import vn.edu.dut.connect.campaign.application.*;
 import vn.edu.dut.connect.campaign.domain.*;
+import vn.edu.dut.connect.shared.application.BinaryMedia;
 import vn.edu.dut.connect.shared.application.PageResult;
 import vn.edu.dut.connect.shared.infrastructure.catalog.DemoCatalogVisibility;
 
@@ -42,6 +43,120 @@ public class CampaignPersistence implements CampaignRepository {
 
     public Optional<Campaign> byProposal(UUID id) {
         return campaigns.findByProposalId(id);
+    }
+
+    public Optional<UUID> idByProposal(UUID proposalId) {
+        return jdbc
+            .sql("select id from dut_connect.campaigns where proposal_id=:proposalId")
+            .param("proposalId", proposalId)
+            .query(UUID.class)
+            .optional();
+    }
+
+    public Map<UUID, MediaFlags> mediaFlags(Set<UUID> campaignIds) {
+        if (campaignIds == null || campaignIds.isEmpty()) return Map.of();
+        Map<UUID, MediaFlags> result = new HashMap<>();
+        jdbc
+            .sql(
+                """
+                select id,
+                       (cover_image_data is not null and octet_length(cover_image_data) > 0) as has_cover,
+                       (donation_qr_data is not null and octet_length(donation_qr_data) > 0) as has_qr,
+                       (payout_receipt_data is not null and octet_length(payout_receipt_data) > 0) as has_payout
+                from dut_connect.campaigns
+                where id in (:ids)
+                """
+            )
+            .param("ids", campaignIds)
+            .query((rs, row) -> {
+                result.put(
+                    rs.getObject("id", UUID.class),
+                    new MediaFlags(
+                        rs.getBoolean("has_cover"),
+                        rs.getBoolean("has_qr"),
+                        rs.getBoolean("has_payout")
+                    )
+                );
+                return null;
+            })
+            .list();
+        return result;
+    }
+
+    public Optional<BinaryMedia> findCoverImage(UUID campaignId) {
+        return findBinary(campaignId, "cover_image_data", "cover_image_content_type");
+    }
+
+    public void saveCoverImage(UUID campaignId, byte[] data, String contentType) {
+        jdbc.sql(
+            "update dut_connect.campaigns set cover_image_data=:data, cover_image_content_type=:ct where id=:id"
+        )
+            .param("data", data)
+            .param("ct", contentType)
+            .param("id", campaignId)
+            .update();
+    }
+
+    public void clearCoverImage(UUID campaignId) {
+        jdbc.sql(
+            "update dut_connect.campaigns set cover_image_data=null, cover_image_content_type=null where id=:id"
+        )
+            .param("id", campaignId)
+            .update();
+    }
+
+    public Optional<BinaryMedia> findDonationQr(UUID campaignId) {
+        return findBinary(campaignId, "donation_qr_data", "donation_qr_content_type");
+    }
+
+    public void saveDonationQr(UUID campaignId, byte[] data, String contentType) {
+        jdbc.sql(
+            "update dut_connect.campaigns set donation_qr_data=:data, donation_qr_content_type=:ct where id=:id"
+        )
+            .param("data", data)
+            .param("ct", contentType)
+            .param("id", campaignId)
+            .update();
+    }
+
+    public Optional<BinaryMedia> findPayoutReceipt(UUID campaignId) {
+        return findBinary(campaignId, "payout_receipt_data", "payout_receipt_content_type");
+    }
+
+    public void savePayoutReceipt(UUID campaignId, byte[] data, String contentType) {
+        jdbc.sql(
+            "update dut_connect.campaigns set payout_receipt_data=:data, payout_receipt_content_type=:ct where id=:id"
+        )
+            .param("data", data)
+            .param("ct", contentType)
+            .param("id", campaignId)
+            .update();
+    }
+
+    public void copyProposalMediaToCampaign(UUID proposalId, UUID campaignId) {
+        jdbc.sql(
+            """
+            update dut_connect.campaigns c
+            set cover_image_data = p.cover_image_data,
+                cover_image_content_type = p.cover_image_content_type,
+                donation_qr_data = p.donation_qr_data,
+                donation_qr_content_type = p.donation_qr_content_type
+            from dut_connect.proposals p
+            where c.id = :campaignId and p.id = :proposalId
+            """
+        )
+            .param("campaignId", campaignId)
+            .param("proposalId", proposalId)
+            .update();
+    }
+
+    private Optional<BinaryMedia> findBinary(UUID campaignId, String dataCol, String ctCol) {
+        return jdbc
+            .sql("select " + dataCol + ", " + ctCol + " from dut_connect.campaigns where id=:id")
+            .param("id", campaignId)
+            .query((rs, row) -> new BinaryMedia(rs.getBytes(1), rs.getString(2)))
+            .optional()
+            .filter(media -> !media.isEmpty());
     }
 
     public Optional<Campaign> lock(UUID id) {

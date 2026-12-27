@@ -106,6 +106,7 @@ public class AdminCampaignPayoutController {
             .toList();
 
         var campaignIds = donationCampaigns.stream().map(Campaign::id).collect(Collectors.toSet());
+        var mediaFlags = campaigns.mediaFlags(campaignIds);
         var balances = donations.paidFunding(campaignIds);
         var contactAccounts = identities.findAccounts(
             donationCampaigns.stream().map(Campaign::contactId).collect(Collectors.toSet())
@@ -155,6 +156,7 @@ public class AdminCampaignPayoutController {
                     }
                 }
 
+                var flags = mediaFlags.getOrDefault(c.id(), CampaignRepository.MediaFlags.NONE);
                 return new PayoutCampaignDto(
                     c.id(),
                     c.slug(),
@@ -173,8 +175,8 @@ public class AdminCampaignPayoutController {
                         : c.payoutAmount().toPlainString(),
                     c.payoutTransferredAt(),
                     c.payoutNote(),
-                    c.payoutReceiptData() != null,
-                    c.hasDonationQr(),
+                    flags.hasPayoutReceipt(),
+                    flags.hasDonationQr(),
                     c.version()
                 );
             })
@@ -255,8 +257,9 @@ public class AdminCampaignPayoutController {
         byte[] receiptBytes = uploaded.bytes();
         String contentType = uploaded.contentType();
 
-        campaign.confirmPayout(amount, receiptBytes, contentType, note);
+        campaign.confirmPayout(amount, contentType, note);
         campaigns.save(campaign);
+        campaigns.savePayoutReceipt(id, receiptBytes, contentType);
         return ResponseEntity.noContent().build();
     }
 
@@ -264,22 +267,22 @@ public class AdminCampaignPayoutController {
     @Transactional(readOnly = true)
     public ResponseEntity<byte[]> downloadDonationQr(@PathVariable UUID id, Authentication auth) {
         access.manager(id, CurrentActor.id(auth));
-        Campaign campaign = campaigns
+        campaigns
             .find(id)
             .orElseThrow(() -> ApplicationFailure.missing("Campaign not found"));
-        if (!campaign.hasDonationQr()) {
-            throw ApplicationFailure.missing("No donation QR uploaded for this campaign");
-        }
+        var qr = campaigns
+            .findDonationQr(id)
+            .orElseThrow(() ->
+                ApplicationFailure.missing("No donation QR uploaded for this campaign")
+            );
         return ResponseEntity.ok()
-            .cacheControl(org.springframework.http.CacheControl.noStore())
+            .cacheControl(org.springframework.http.CacheControl.noStore().cachePrivate())
             .contentType(
                 MediaType.parseMediaType(
-                    campaign.donationQrContentType() != null
-                        ? campaign.donationQrContentType()
-                        : "image/jpeg"
+                    qr.contentType() != null ? qr.contentType() : "image/jpeg"
                 )
             )
-            .body(campaign.donationQrData());
+            .body(qr.data());
     }
 
     @PostMapping(
@@ -297,8 +300,9 @@ public class AdminCampaignPayoutController {
             .lock(id)
             .orElseThrow(() -> ApplicationFailure.missing("Campaign not found"));
         var uploaded = UploadedFiles.image(file);
-        campaign.updateDonationQr(uploaded.bytes(), uploaded.contentType());
+        campaign.updateDonationQr(uploaded.contentType());
         campaigns.save(campaign);
+        campaigns.saveDonationQr(id, uploaded.bytes(), uploaded.contentType());
         return ResponseEntity.noContent().build();
     }
 
@@ -306,25 +310,25 @@ public class AdminCampaignPayoutController {
     @Transactional(readOnly = true)
     public ResponseEntity<byte[]> downloadReceipt(@PathVariable UUID id, Authentication auth) {
         access.manager(id, CurrentActor.id(auth));
-        Campaign campaign = campaigns
+        campaigns
             .find(id)
             .orElseThrow(() -> ApplicationFailure.missing("Campaign not found"));
-        if (campaign.payoutReceiptData() == null || campaign.payoutReceiptData().length == 0) {
-            throw ApplicationFailure.missing("No payout receipt uploaded for this campaign");
-        }
+        var receipt = campaigns
+            .findPayoutReceipt(id)
+            .orElseThrow(() ->
+                ApplicationFailure.missing("No payout receipt uploaded for this campaign")
+            );
         return ResponseEntity.ok()
-            .cacheControl(org.springframework.http.CacheControl.noStore())
+            .cacheControl(org.springframework.http.CacheControl.noStore().cachePrivate())
             .header(
                 org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
                 "attachment; filename=payout-receipt.img"
             )
             .contentType(
                 MediaType.parseMediaType(
-                    campaign.payoutReceiptContentType() != null
-                        ? campaign.payoutReceiptContentType()
-                        : "image/jpeg"
+                    receipt.contentType() != null ? receipt.contentType() : "image/jpeg"
                 )
             )
-            .body(campaign.payoutReceiptData());
+            .body(receipt.data());
     }
 }

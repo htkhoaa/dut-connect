@@ -291,18 +291,42 @@ export function PlanForm({
         if (!files.length) return;
         const allowedImages = new Set(['image/png', 'image/jpeg']);
         const allowedVideos = new Set(['video/mp4', 'video/webm', 'video/quicktime']);
+        const maxGalleryItems = 15;
+        const maxGalleryVideos = 2;
+        const existingItems = galleryQuery.data ?? [];
+        let projectedTotal = existingItems.length + pendingImages.length;
+        let projectedVideos =
+            existingItems.filter((item) =>
+                Boolean(item.contentType && item.contentType.toLowerCase().startsWith('video/')),
+            ).length +
+            pendingImages.filter((item) => {
+                const ct = item.contentType || item.file.type;
+                return Boolean(ct && ct.toLowerCase().startsWith('video/'));
+            }).length;
+
         const newItems: PendingPlanImage[] = [];
+        const messages: string[] = [];
+        let invalidFormat = false;
+        let totalLimitHit = false;
+        let videoLimitHit = false;
+
         for (const f of files) {
             const isValidImage = allowedImages.has(f.type) && f.size <= 5 * 1024 * 1024;
             const isValidVideo = allowedVideos.has(f.type) && f.size <= 25 * 1024 * 1024;
             if (!isValidImage && !isValidVideo) {
-                form.setError('root', {
-                    message: tr(
-                        'Chọn ảnh PNG/JPEG (tối đa 5 MB) hoặc video MP4/WebM/MOV (tối đa 25 MB).',
-                    ),
-                });
+                invalidFormat = true;
                 continue;
             }
+            if (projectedTotal >= maxGalleryItems) {
+                totalLimitHit = true;
+                continue;
+            }
+            if (isValidVideo && projectedVideos >= maxGalleryVideos) {
+                videoLimitHit = true;
+                continue;
+            }
+            projectedTotal += 1;
+            if (isValidVideo) projectedVideos += 1;
             newItems.push({
                 id: 'pend-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
                 file: f,
@@ -311,7 +335,27 @@ export function PlanForm({
                 contentType: f.type,
             });
         }
-        setPendingImages((prev) => [...prev, ...newItems]);
+        if (invalidFormat) {
+            messages.push(
+                tr('Chọn ảnh PNG/JPEG (tối đa 5 MB) hoặc video MP4/WebM/MOV (tối đa 25 MB).'),
+            );
+        }
+        if (totalLimitHit) {
+            messages.push(
+                `${tr('Thư viện chỉ cho phép tối đa')} ${maxGalleryItems} ${tr('tệp (ảnh & video).')}`,
+            );
+        }
+        if (videoLimitHit) {
+            messages.push(
+                `${tr('Thư viện chỉ cho phép tối đa')} ${maxGalleryVideos} ${tr('video.')}`,
+            );
+        }
+        if (messages.length > 0) {
+            form.setError('root', { message: messages.join(' ') });
+        }
+        if (newItems.length > 0) {
+            setPendingImages((prev) => [...prev, ...newItems]);
+        }
         if (fileInputRef.current) fileInputRef.current.value = '';
     };
 

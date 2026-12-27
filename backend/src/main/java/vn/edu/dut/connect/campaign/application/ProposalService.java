@@ -97,7 +97,7 @@ public class ProposalService {
         proposal.requireVersion(request.version());
         if (
             proposal.content().contributionMode() != ContributionMode.VOLUNTEER_ONLY &&
-            !proposal.hasDonationQr()
+            !proposals.mediaFlags(id).hasDonationQr()
         ) {
             throw new ApplicationFailure(
                 400,
@@ -121,8 +121,9 @@ public class ProposalService {
             .lock(id)
             .orElseThrow(() -> ApplicationFailure.missing("Proposal not found"));
         access.proposer(proposal, actor);
-        proposal.updateDonationQr(bytes, contentType);
+        proposal.updateDonationQr(contentType);
         proposals.save(proposal);
+        proposals.saveDonationQr(id, bytes, contentType);
         return detail(proposal, actor);
     }
 
@@ -134,18 +135,37 @@ public class ProposalService {
         access.proposer(proposal, actor);
         proposal.clearDonationQr();
         proposals.save(proposal);
+        proposals.clearDonationQr(id);
         return detail(proposal, actor);
     }
 
     @Transactional(readOnly = true)
-    public Proposal loadProposalForQr(UUID id, UUID actor) {
+    public BinaryMedia loadDonationQr(UUID id, UUID actor) {
+        requirePrivateRead(id, actor);
+        return proposals
+            .findDonationQr(id)
+            .orElseThrow(() ->
+                ApplicationFailure.missing("No donation QR uploaded for this proposal")
+            );
+    }
+
+    @Transactional(readOnly = true)
+    public BinaryMedia loadCoverImage(UUID id, UUID actor) {
+        requirePrivateRead(id, actor);
+        return proposals
+            .findCoverImage(id)
+            .orElseThrow(() ->
+                ApplicationFailure.missing("No cover image uploaded for this proposal")
+            );
+    }
+
+    private void requirePrivateRead(UUID id, UUID actor) {
         var proposal = proposals
             .find(id)
             .orElseThrow(() -> ApplicationFailure.missing("Proposal not found"));
         if (
             !access.active(actor).admin() && !proposal.proposerId().equals(actor)
         ) throw new ApplicationFailure(403, "ACCESS_DENIED", "Proposal is private");
-        return proposal;
     }
 
     @Transactional
@@ -159,8 +179,9 @@ public class ProposalService {
             .lock(id)
             .orElseThrow(() -> ApplicationFailure.missing("Proposal not found"));
         access.proposer(proposal, actor);
-        proposal.updateCoverImage(bytes, contentType);
+        proposal.updateCoverImage(contentType);
         proposals.save(proposal);
+        proposals.saveCoverImage(id, bytes, contentType);
         return detail(proposal, actor);
     }
 
@@ -172,6 +193,7 @@ public class ProposalService {
         access.proposer(proposal, actor);
         proposal.clearCoverImage();
         proposals.save(proposal);
+        proposals.clearCoverImage(id);
         return detail(proposal, actor);
     }
 
@@ -213,6 +235,7 @@ public class ProposalService {
                 : organizations
                       .names(Set.of(p.content().organizationId()))
                       .get(p.content().organizationId());
+        var flags = proposals.mediaFlags(p.id());
         return new ProposalDetail(
             p.id(),
             p.proposerId(),
@@ -227,13 +250,13 @@ public class ProposalService {
             p.createdAt(),
             p.updatedAt(),
             p.version(),
-            campaigns.byProposal(p.id()).map(Campaign::id).orElse(null),
+            campaigns.idByProposal(p.id()).orElse(null),
             (p.status() == ProposalStatus.DRAFT ||
                 p.status() == ProposalStatus.PENDING ||
                 p.status() == ProposalStatus.REJECTED) &&
                 p.proposerId().equals(actor),
-            p.hasDonationQr(),
-            p.hasCoverImage()
+            flags.hasDonationQr(),
+            flags.hasCoverImage()
         );
     }
 

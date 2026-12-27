@@ -65,6 +65,8 @@ public class CampaignCommandService {
         return views.detail(campaign, actor);
     }
 
+    public record CoverImageResource(byte[] data, String contentType, boolean publicCacheable) {}
+
     @Transactional
     public CampaignDetail uploadCoverImage(
         UUID id,
@@ -76,8 +78,9 @@ public class CampaignCommandService {
             .lock(id)
             .orElseThrow(() -> ApplicationFailure.missing("Campaign not found"));
         access.manager(id, actor);
-        campaign.updateCoverImage(bytes, contentType);
+        campaign.updateCoverImage(contentType);
         campaigns.save(campaign);
+        campaigns.saveCoverImage(id, bytes, contentType);
         return views.detail(campaign, actor);
     }
 
@@ -89,11 +92,12 @@ public class CampaignCommandService {
         access.manager(id, actor);
         campaign.clearCoverImage();
         campaigns.save(campaign);
+        campaigns.clearCoverImage(id);
         return views.detail(campaign, actor);
     }
 
     @Transactional(readOnly = true)
-    public Campaign loadCampaignForCover(UUID id, UUID actor) {
+    public CoverImageResource loadCoverImage(UUID id, UUID actor) {
         var campaign = campaigns
             .find(id)
             .orElseThrow(() -> ApplicationFailure.missing("Campaign not found"));
@@ -104,6 +108,15 @@ public class CampaignCommandService {
         ) {
             throw ApplicationFailure.missing("Campaign not found");
         }
-        return campaign;
+        var media = campaigns
+            .findCoverImage(id)
+            .orElseThrow(() ->
+                ApplicationFailure.missing("No cover image uploaded for this campaign")
+            );
+        return new CoverImageResource(
+            media.data(),
+            media.contentType() != null ? media.contentType() : "image/jpeg",
+            campaign.status() != CampaignStatus.DRAFT
+        );
     }
 }

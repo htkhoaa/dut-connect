@@ -87,7 +87,11 @@ public class FinanceReadService {
 
     public PageResult<PublicExpense> approved(UUID campaign, UUID actor, Pagination page) {
         access.visible(campaigns.getCampaign(campaign), actor);
-        return expenses.list(campaign, ExpenseStatus.APPROVED, page).map(PublicExpense::from);
+        var found = expenses.list(campaign, ExpenseStatus.APPROVED, page);
+        var withReceipt = expenses.idsWithReceipt(
+            found.items().stream().map(Expense::id).collect(Collectors.toSet())
+        );
+        return found.map(e -> PublicExpense.from(e, withReceipt.contains(e.id())));
     }
 
     public PageResult<ExpenseDto> management(
@@ -122,6 +126,9 @@ public class FinanceReadService {
         var campaignInfo = campaigns.getCampaigns(
             page.items().stream().map(Expense::campaignId).collect(Collectors.toSet())
         );
+        var withReceipt = expenses.idsWithReceipt(
+            page.items().stream().map(Expense::id).collect(Collectors.toSet())
+        );
         return page.map(e -> {
             var c = campaignInfo.get(e.campaignId());
             return new ExpenseDto(
@@ -147,7 +154,7 @@ public class FinanceReadService {
                 e.status() == ExpenseStatus.PENDING &&
                     c.status() != CampaignStatus.COMPLETED &&
                     c.status() != CampaignStatus.CANCELLED,
-                e.receiptData() != null
+                withReceipt.contains(e.id())
             );
         });
     }

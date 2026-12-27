@@ -1,11 +1,12 @@
 package vn.edu.dut.connect.campaign.infrastructure.persistence;
 
 import jakarta.persistence.EntityManager;
-import java.time.*;
 import java.util.*;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import vn.edu.dut.connect.campaign.application.*;
 import vn.edu.dut.connect.campaign.domain.*;
+import vn.edu.dut.connect.shared.application.BinaryMedia;
 import vn.edu.dut.connect.shared.application.PageResult;
 import vn.edu.dut.connect.shared.infrastructure.catalog.DemoCatalogVisibility;
 
@@ -14,15 +15,18 @@ public class ProposalPersistence implements ProposalRepository {
 
     private final JpaProposalRepository proposals;
     private final EntityManager em;
+    private final JdbcClient jdbc;
     private final DemoCatalogVisibility catalog;
 
     public ProposalPersistence(
         JpaProposalRepository proposals,
         EntityManager em,
+        JdbcClient jdbc,
         DemoCatalogVisibility catalog
     ) {
         this.proposals = proposals;
         this.em = em;
+        this.jdbc = jdbc;
         this.catalog = catalog;
     }
 
@@ -36,6 +40,75 @@ public class ProposalPersistence implements ProposalRepository {
 
     public Proposal save(Proposal p) {
         return proposals.saveAndFlush(p);
+    }
+
+    public MediaFlags mediaFlags(UUID proposalId) {
+        return jdbc
+            .sql(
+                """
+                select (cover_image_data is not null and octet_length(cover_image_data) > 0) as has_cover,
+                       (donation_qr_data is not null and octet_length(donation_qr_data) > 0) as has_qr
+                from dut_connect.proposals
+                where id = :id
+                """
+            )
+            .param("id", proposalId)
+            .query((rs, row) -> new MediaFlags(rs.getBoolean("has_cover"), rs.getBoolean("has_qr")))
+            .optional()
+            .orElse(MediaFlags.NONE);
+    }
+
+    public Optional<BinaryMedia> findDonationQr(UUID proposalId) {
+        return findBinary(proposalId, "donation_qr_data", "donation_qr_content_type");
+    }
+
+    public void saveDonationQr(UUID proposalId, byte[] data, String contentType) {
+        jdbc.sql(
+            "update dut_connect.proposals set donation_qr_data=:data, donation_qr_content_type=:ct where id=:id"
+        )
+            .param("data", data)
+            .param("ct", contentType)
+            .param("id", proposalId)
+            .update();
+    }
+
+    public void clearDonationQr(UUID proposalId) {
+        jdbc.sql(
+            "update dut_connect.proposals set donation_qr_data=null, donation_qr_content_type=null where id=:id"
+        )
+            .param("id", proposalId)
+            .update();
+    }
+
+    public Optional<BinaryMedia> findCoverImage(UUID proposalId) {
+        return findBinary(proposalId, "cover_image_data", "cover_image_content_type");
+    }
+
+    public void saveCoverImage(UUID proposalId, byte[] data, String contentType) {
+        jdbc.sql(
+            "update dut_connect.proposals set cover_image_data=:data, cover_image_content_type=:ct where id=:id"
+        )
+            .param("data", data)
+            .param("ct", contentType)
+            .param("id", proposalId)
+            .update();
+    }
+
+    public void clearCoverImage(UUID proposalId) {
+        jdbc.sql(
+            "update dut_connect.proposals set cover_image_data=null, cover_image_content_type=null where id=:id"
+        )
+            .param("id", proposalId)
+            .update();
+    }
+
+    private Optional<BinaryMedia> findBinary(UUID proposalId, String dataCol, String ctCol) {
+        return jdbc
+            .sql("select " + dataCol + ", " + ctCol + " from dut_connect.proposals where id=:id")
+            .param("id", proposalId)
+            .query((rs, row) -> new BinaryMedia(rs.getBytes(1), rs.getString(2)))
+            .optional()
+            .filter(media -> !media.isEmpty());
     }
 
     public PageResult<Proposal> list(CampaignQuery query, UUID proposer, ProposalStatus status) {

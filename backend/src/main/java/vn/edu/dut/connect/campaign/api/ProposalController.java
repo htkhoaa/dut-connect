@@ -102,20 +102,15 @@ public class ProposalController {
 
     @GetMapping("/{id}/donation-qr")
     public ResponseEntity<byte[]> getDonationQr(Authentication auth, @PathVariable UUID id) {
-        var proposal = service.loadProposalForQr(id, CurrentActor.id(auth));
-        if (!proposal.hasDonationQr()) {
-            throw ApplicationFailure.missing("No donation QR uploaded for this proposal");
-        }
+        var qr = service.loadDonationQr(id, CurrentActor.id(auth));
         return ResponseEntity.ok()
-            .cacheControl(CacheControl.noStore())
+            .cacheControl(CacheControl.noStore().cachePrivate())
             .contentType(
                 MediaType.parseMediaType(
-                    proposal.donationQrContentType() != null
-                        ? proposal.donationQrContentType()
-                        : "image/jpeg"
+                    qr.contentType() != null ? qr.contentType() : "image/jpeg"
                 )
             )
-            .body(proposal.donationQrData());
+            .body(qr.data());
     }
 
     @DeleteMapping("/{id}/donation-qr")
@@ -140,20 +135,15 @@ public class ProposalController {
 
     @GetMapping("/{id}/cover-image")
     public ResponseEntity<byte[]> getCoverImage(Authentication auth, @PathVariable UUID id) {
-        var proposal = service.loadProposalForQr(id, CurrentActor.id(auth));
-        if (!proposal.hasCoverImage()) {
-            throw ApplicationFailure.missing("No cover image uploaded for this proposal");
-        }
+        var cover = service.loadCoverImage(id, CurrentActor.id(auth));
         return ResponseEntity.ok()
-            .cacheControl(CacheControl.noStore())
+            .cacheControl(CacheControl.noStore().cachePrivate())
             .contentType(
                 MediaType.parseMediaType(
-                    proposal.coverImageContentType() != null
-                        ? proposal.coverImageContentType()
-                        : "image/jpeg"
+                    cover.contentType() != null ? cover.contentType() : "image/jpeg"
                 )
             )
-            .body(proposal.coverImageData());
+            .body(cover.data());
     }
 
     @DeleteMapping("/{id}/cover-image")
