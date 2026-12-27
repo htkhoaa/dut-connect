@@ -650,22 +650,6 @@
         @apply max-w-md text-base leading-relaxed text-text-secondary;
     }
 
-    .hero-note {
-        @apply mt-8 flex items-center gap-3;
-    }
-
-    .letter-avatar {
-        @apply inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-primary-light text-xs font-bold text-primary;
-    }
-
-    .letter-avatar:nth-child(2) {
-        @apply bg-primary-muted;
-    }
-
-    .letter-avatar:nth-child(3) {
-        @apply bg-primary text-white;
-    }
-
     .landing-hero-art {
         @apply relative min-w-0 rounded-3xl;
         height: 480px;
@@ -844,18 +828,6 @@
         font-size: 1rem;
         line-height: 1.4;
         font-weight: 700;
-    }
-
-    .card-summary {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        line-height: 1.55;
-    }
-
-    .soft-tag {
-        @apply rounded-lg bg-primary-light px-2 py-0.5 text-[11px] font-semibold text-primary;
     }
 
     .card-link {
@@ -1144,10 +1116,6 @@
 
     .hero-kicker {
         font-size: 0.7rem;
-    }
-
-    .hero-note {
-        align-items: flex-start;
     }
 
     .photo-pill {

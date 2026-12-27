@@ -14,7 +14,7 @@ export function organizationPhoto(name: string, type: string) {
     return dutPhotography.classrooms;
 }
 
-export function organizationIcon(name: string, type: string): IconName {
+function organizationIcon(name: string, type: string): IconName {
     const text = name.toLocaleLowerCase('vi-VN');
     if (/xanh|green/.test(text)) return 'leaf';
     if (/công tác xã hội|social/.test(text)) return 'heart';

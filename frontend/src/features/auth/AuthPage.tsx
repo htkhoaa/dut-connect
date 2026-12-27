@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './store';
 import { useLogin, useVerifyLoginLink } from './hooks';
-import type { RegisterValues } from './types';
+import type { LoginValues } from './types';
 import { apiError, errorMessage } from '../../shared/api/errors';
 import { FormField } from '../../shared/components/FormField';
 import { Icon } from '../../shared/components/Icon';
@@ -18,10 +18,6 @@ import { LoadingState } from '../../shared/components/LoadingState';
 import { useToast } from '../../shared/components/ToastProvider';
 import { apiClient } from '../../shared/api/client';
 
-const loginSchema = z.object({
-    studentId: z.string().trim().min(1).max(32),
-    password: z.string().min(1).max(72),
-});
 const adminLoginSchema = z.object({
     email: z.string().trim().email(),
     password: z.string().min(1).max(72),
@@ -29,7 +25,7 @@ const adminLoginSchema = z.object({
 
 export function AuthPage({ admin = false }: { admin?: boolean }) {
     useLanguage();
-    const form = useForm<RegisterValues>();
+    const form = useForm<LoginValues>();
     const [showPassword, setShowPassword] = useState(false);
     const login = useLogin();
     const verifyLink = useVerifyLoginLink();
@@ -87,42 +83,40 @@ export function AuthPage({ admin = false }: { admin?: boolean }) {
             />
         );
     const submit = form.handleSubmit(async (values) => {
-        const validation = (admin ? adminLoginSchema : loginSchema).safeParse(values);
+        const validation = adminLoginSchema.safeParse(values);
         if (!validation.success) {
             for (const issue of validation.error.issues)
-                form.setError(String(issue.path[0]) as FieldPath<RegisterValues>, {
+                form.setError(String(issue.path[0]) as FieldPath<LoginValues>, {
                     message: issue.message,
                 });
             return;
         }
         try {
-            {
-                const session = await login.mutateAsync(values);
-                show('Đăng nhập thành công.', 'success');
-                navigate(targetPath || (session.user.role === 'ADMIN' ? '/admin' : '/me/profile'), {
-                    replace: true,
-                });
-            }
+            const session = await login.mutateAsync(values);
+            show('Đăng nhập thành công.', 'success');
+            navigate(targetPath || (session.user.role === 'ADMIN' ? '/admin' : '/me/profile'), {
+                replace: true,
+            });
         } catch (error) {
             for (const field of apiError(error)?.fieldErrors || []) {
-                if (['password', 'studentId', 'email'].includes(field.field))
-                    form.setError(field.field as FieldPath<RegisterValues>, {
+                if (['password', 'email'].includes(field.field))
+                    form.setError(field.field as FieldPath<LoginValues>, {
                         message: field.message,
                     });
             }
         }
     });
     const fields: {
-        name: keyof RegisterValues;
+        name: keyof LoginValues;
         label: string;
         type: string;
         autocomplete: string;
         max: number;
     }[] = [
         {
-            name: admin ? 'email' : 'studentId',
-            label: admin ? tr('Email quản trị viên') : tr('Mã sinh viên'),
-            type: admin ? 'email' : 'text',
+            name: 'email',
+            label: tr('Email quản trị viên'),
+            type: 'email',
             autocomplete: 'username',
             max: 255,
         },

@@ -71,7 +71,7 @@ management:
         readiness:
           include: readinessState,db
 
-# Identity, donation/payment and advisory AI configuration.
+# Identity and donation/payment configuration.
 app:
   mail:
     enabled: ${APP_MAIL_ENABLED:false}
@@ -107,12 +107,6 @@ payment:
     client-id: ${PAYOS_CLIENT_ID:}
     api-key: ${PAYOS_API_KEY:}
     checksum-key: ${PAYOS_CHECKSUM_KEY:}
-ai:
-  enabled: ${AI_ENABLED:false}
-  base-url: ${AI_BASE_URL:}
-  api-key: ${AI_API_KEY:}
-  model: ${AI_MODEL:}
-  max-applicants: ${AI_MAX_APPLICANTS:20}
 
 logging:
   pattern:

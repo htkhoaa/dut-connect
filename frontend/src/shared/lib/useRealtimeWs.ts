@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../features/auth/store';
 import { refreshSession } from '../api/client';
 
-export function getWsUrl(): string {
+function getWsUrl(): string {
     const apiBase = import.meta.env.VITE_API_BASE_URL || '';
     if (apiBase.startsWith('http://') || apiBase.startsWith('https://')) {
         const url = new URL(apiBase);

@@ -1,7 +1,6 @@
 import type { SkillTrack } from '../campaigns/types';
 export { tracks } from '../volunteers/presentation';
 export type Track = SkillTrack;
-export type AttendanceStatus = 'PRESENT' | 'ABSENT';
 export type MeetingType = 'ONLINE' | 'OFFLINE';
 export type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'DONE' | 'VERIFIED';
 export type CompletionStatus = 'PENDING' | 'COMPLETED' | 'VERIFIED';
@@ -47,23 +46,6 @@ export interface Task extends Resource {
     canProgress: boolean;
 }
 
-export interface Session extends Resource {
-    startsAt: string;
-    endsAt: string;
-}
-
-export interface AttendanceRecord {
-    id: string;
-    sessionId: string;
-    userId: string;
-    fullName: string;
-    studentId: string;
-    status: AttendanceStatus;
-    recordedByUserId: string;
-    recordedAt: string;
-    updatedAt: string;
-}
-
 export interface Completion {
     id: string | null;
     campaignId: string;
@@ -100,12 +82,6 @@ export const taskStatuses = {
     DONE: 'Đã làm xong',
     VERIFIED: 'Đã xác minh',
 };
-export const completionStatuses = {
-    PENDING: 'Chờ xử lý',
-    COMPLETED: 'Đã hoàn thành',
-    VERIFIED: 'Đã xác minh',
-};
-export const attendanceStatuses = { PRESENT: 'Có mặt', ABSENT: 'Vắng mặt' };
 export const meetingTypes = { ONLINE: 'Trực tuyến', OFFLINE: 'Trực tiếp' };
 export const priorities = { LOW: 'Thấp', MEDIUM: 'Trung bình', HIGH: 'Cao' };
 
@@ -133,26 +109,9 @@ export interface TaskInput {
     version?: number;
 }
 
-export interface SessionInput {
-    title: string;
-    startsAt: string;
-    endsAt: string;
-    version?: number;
-}
-
 export interface CompletionInput {
     status: CompletionStatus;
     verifiedHours: string | null;
     note: string;
     version: number | null;
-}
-
-export interface AttendanceRecordInput {
-    userId: string;
-    status: AttendanceStatus;
-}
-
-export interface AttendanceResult {
-    session: Session;
-    records: AttendanceRecord[];
 }

@@ -127,7 +127,6 @@ Các tên biến và giá trị mẫu đầy đủ nằm trong `.env.example` v�
 | Microsoft DUT | `MICROSOFT_ENABLED`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_TENANT_ID`, `MICROSOFT_REDIRECT_URI` |
 | Thanh toán | `PAYMENT_PROVIDER`, `PAYOS_*` |
 | Email | `APP_MAIL_ENABLED`, `APP_MAIL_FROM`, `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, cấu hình SMTP AUTH/STARTTLS |
-| AI tùy chọn | `AI_ENABLED`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` |
 | Danh mục mẫu DUT | `APP_DUT_CATALOGUE_ENABLED` |
 
 Chỉ đặt biến công khai `VITE_*` ở frontend. Thông tin database, JWT, thanh toán, email và OAuth secret nằm ở môi trường backend. Access token giữ trong bộ nhớ; refresh token dùng cookie HttpOnly và có cơ chế xoay token.

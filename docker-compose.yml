@@ -42,11 +42,6 @@ services:
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
       APP_DONATION_MIN_VND: ${APP_DONATION_MIN_VND:-10000}
       APP_DONATION_MAX_VND: ${APP_DONATION_MAX_VND:-100000000}
-      AI_ENABLED: ${AI_ENABLED:-false}
-      AI_BASE_URL: ${AI_BASE_URL:-}
-      AI_API_KEY: ${AI_API_KEY:-}
-      AI_MODEL: ${AI_MODEL:-}
-      AI_MAX_APPLICANTS: ${AI_MAX_APPLICANTS:-20}
     depends_on:
       postgres:
         condition: service_healthy

@@ -31,7 +31,6 @@ const codes: Record<string, string> = {
     PAYMENT_AMOUNT_MISMATCH: 'Số tiền thanh toán không khớp. Vui lòng kiểm tra trạng thái.',
     PAYMENT_ALREADY_PROCESSED: 'Thanh toán đã được xử lý.',
     EXPENSE_NOT_PENDING: 'Chi phí đã được xét duyệt và không thể chỉnh sửa.',
-    AI_PROVIDER_UNAVAILABLE: 'Gợi ý AI chưa khả dụng. Bạn vẫn có thể xét duyệt đăng ký.',
     OPTIMISTIC_LOCK_CONFLICT: 'Thông tin vừa được cập nhật bởi người khác. Tải lại trước khi lưu.',
     SERVICE_UNAVAILABLE: 'Dịch vụ tạm thời chưa khả dụng.',
     INTERNAL_ERROR: 'Hệ thống chưa xử lý được yêu cầu. Vui lòng thử lại.',

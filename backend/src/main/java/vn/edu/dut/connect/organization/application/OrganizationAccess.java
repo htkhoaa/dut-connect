@@ -21,7 +21,7 @@ public class OrganizationAccess implements OrganizationAccessPort {
         this.identities = identities;
     }
 
-    public boolean isVerified(UUID id) {
+    private boolean isVerified(UUID id) {
         return organizations
             .find(id)
             .map(o -> o.status() == OrganizationStatus.VERIFIED)

@@ -1,4 +1,3 @@
-import type { PageResponse } from '../../shared/api/errors';
 export type OrganizerType = 'INDIVIDUAL' | 'ORGANIZATION';
 export type ContributionMode = 'VOLUNTEER_ONLY' | 'DONATION_ONLY' | 'HYBRID';
 export type CampaignStatus = 'DRAFT' | 'OPEN' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
@@ -153,4 +152,3 @@ export type CategoryWrite = {
     version?: number;
     clearDescription?: boolean;
 };
-export type CatalogPage<T> = PageResponse<T>;

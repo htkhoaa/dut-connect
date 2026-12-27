@@ -14,6 +14,5 @@ public interface OrganizationAccessPort {
 
     Snapshot lockMembership(UUID organizationId, UUID userId);
     java.util.Map<UUID, String> names(java.util.Set<UUID> organizationIds);
-    boolean isVerified(UUID organizationId);
     boolean canRepresent(UUID organizationId, UUID userId);
 }
