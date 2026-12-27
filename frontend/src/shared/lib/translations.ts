@@ -1,6 +1,8 @@
 /** Bundled English labels. Vietnamese remains the source language. */
 export const english: Record<string, string> = {
     "Chưa có quyền đại diện": "No permission to represent",
+    "Bạn không thể tự tạm ngừng tài khoản quản trị của chính mình.": "You cannot suspend your own administrator account.",
+    "Tài khoản hiện tại": "Current account",
     "Chưa có tổ chức nào được xác minh trong hệ thống.": "No organizations have been verified yet.",
     "Chỉ chọn được tổ chức mà bạn là chủ sở hữu hoặc người quản lý.": "You can only select organizations you own or manage.",
     "Bạn chưa có quyền đại diện tổ chức nào đã xác minh. Hãy nhờ chủ sở hữu thêm bạn làm người quản lý hoặc chọn đơn vị tổ chức là Cá nhân.": "You cannot represent any verified organization yet. Ask an owner to add you as a manager, or choose Individual as the organizer.",

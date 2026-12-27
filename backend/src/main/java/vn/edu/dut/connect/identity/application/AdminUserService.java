@@ -67,6 +67,13 @@ public class AdminUserService {
         User administrator = first.equals(actor) ? firstUser : secondUser;
         User user = first.equals(id) ? firstUser : secondUser;
         IdentityAccess.requireAdmin(administrator);
+        if (actor.equals(id) && request.status() == AccountStatus.SUSPENDED) {
+            throw new ApplicationFailure(
+                409,
+                "SELF_SUSPENSION_NOT_ALLOWED",
+                "Administrators cannot suspend their own account"
+            );
+        }
         RegistrationRules.version(user.version(), request.version());
         user.changeStatus(request.status());
         if (request.status() == AccountStatus.SUSPENDED) {

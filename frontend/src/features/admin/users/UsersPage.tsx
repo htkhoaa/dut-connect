@@ -1,6 +1,7 @@
 import { useLanguage, tr, renderText, locale } from '../../../shared/lib/i18n';
 import { useState } from 'react';
 import { useUsers, useChangeStatus } from './hooks';
+import { useAuth } from '../../auth/store';
 import type { UserSummary } from '../../auth/types';
 import { errorMessage } from '../../../shared/api/errors';
 import { Button } from '../../../shared/components/Button';
@@ -19,6 +20,7 @@ import { useDebouncedValue } from '../../../shared/hooks/useDebouncedValue';
 
 export function UsersPage() {
     useLanguage();
+    const currentUser = useAuth((s) => s.user);
     const [page, setPage] = useState(0);
     const [nameFilter, setNameFilter] = useState('');
     const [studentIdFilter, setStudentIdFilter] = useState('');
@@ -158,16 +160,29 @@ export function UsersPage() {
                                             )}
                                         </td>
                                         <td className="p-4">
-                                            <Button
-                                                disabled={change.isPending}
-                                                onClick={() => setSelected(user)}
-                                            >
-                                                {renderText(
-                                                    user.status === 'ACTIVE'
-                                                        ? tr('Tạm ngừng')
-                                                        : tr('Khôi phục'),
-                                                )}
-                                            </Button>
+                                            {user.id === currentUser?.id &&
+                                            user.status === 'ACTIVE' ? (
+                                                <Button
+                                                    variant="secondary"
+                                                    disabled
+                                                    title={tr(
+                                                        'Bạn không thể tự tạm ngừng tài khoản quản trị của chính mình.',
+                                                    )}
+                                                >
+                                                    {tr('Tài khoản hiện tại')}
+                                                </Button>
+                                            ) : (
+                                                <Button
+                                                    disabled={change.isPending}
+                                                    onClick={() => setSelected(user)}
+                                                >
+                                                    {renderText(
+                                                        user.status === 'ACTIVE'
+                                                            ? tr('Tạm ngừng')
+                                                            : tr('Khôi phục'),
+                                                    )}
+                                                </Button>
+                                            )}
                                         </td>
                                     </tr>
                                 )),

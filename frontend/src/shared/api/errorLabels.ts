@@ -18,6 +18,7 @@ const codes: Record<string, string> = {
     ACCESS_DENIED: 'Bạn không có quyền thực hiện thao tác này.',
     RESOURCE_NOT_FOUND: 'Không tìm thấy thông tin bạn yêu cầu.',
     CONFLICT: 'Thông tin đã tồn tại hoặc vừa được thay đổi. Vui lòng kiểm tra lại.',
+    SELF_SUSPENSION_NOT_ALLOWED: 'Bạn không thể tự tạm ngừng tài khoản quản trị của chính mình.',
     INVALID_STATE_TRANSITION: 'Không thể thực hiện thao tác ở trạng thái hiện tại.',
     DUPLICATE_APPLICATION: 'Bạn đã đăng ký chiến dịch này.',
     ORGANIZATION_NOT_VERIFIED: 'Tổ chức cần được xác minh trước khi thực hiện thao tác.',
