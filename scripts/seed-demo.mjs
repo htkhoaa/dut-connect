@@ -4,6 +4,11 @@ import {fileURLToPath} from 'node:url';
 import {randomBytes} from 'node:crypto';
 import {organizations, people, campaigns, disclaimer} from './demo-content.mjs';
 
+// DEPRECATED: This script is a legacy tool that is NO LONGER SUPPORTED.
+// The /auth/register endpoint called in this script does not exist in the current codebase.
+// For demo data setup, use `pg_dump` to backup an existing demo database instead of relying on this script.
+// See README for current recommended practices.
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const env = Object.fromEntries(fs.readFileSync(path.join(root, '.env'), 'utf8').split(/\r?\n/).filter(l => l && !l.startsWith('#') && l.includes('=')).map(l => {const i = l.indexOf('='); return [l.slice(0, i), l.slice(i + 1)];}));
 if ((env.SPRING_PROFILES_ACTIVE || 'dev') !== 'dev') throw Error('Chỉ tạo dữ liệu mẫu với cấu hình dev.');

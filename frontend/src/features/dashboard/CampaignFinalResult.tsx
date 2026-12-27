@@ -36,6 +36,7 @@ interface GalleryItem {
     id: string;
     imageUrl: string;
     caption?: string;
+    contentType?: string;
 }
 
 interface Props {
@@ -90,7 +91,7 @@ export function CampaignFinalResult({
         enabled: !!campaignId,
     });
 
-    const galleryImages = galleryQuery.data ?? [];
+    const galleryImages = galleryQuery.data?.filter(item => !item.contentType?.startsWith('video/')) ?? [];
     const activePhoto =
         galleryImages.length > 0 && selectedPhoto === '/images/dut-campus-main.jpg'
             ? galleryImages[0].imageUrl
