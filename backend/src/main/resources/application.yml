@@ -6,6 +6,17 @@ spring:
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000
+  task:
+    execution:
+      pool:
+        core-size: 1
+        max-size: 2
+        queue-capacity: 32
+        keep-alive: 60s
+      thread-name-prefix: dut-async-
+    scheduling:
+      pool:
+        size: 1
   servlet:
     multipart:
       max-file-size: 25MB

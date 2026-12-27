@@ -137,15 +137,19 @@ public class EmailNotificationService {
     private void send(String recipient, String subject, String html, Attachment attachment) {
         if (!enabled) {
             log.info(
-                "Email notification skipped because APP_MAIL_ENABLED=false recipient={} subject={}",
-                recipient,
+                "Email notification skipped because APP_MAIL_ENABLED=false subject={}",
                 subject
             );
             return;
         }
-        JavaMailSender mail = sender.orElseThrow(() ->
-            new IllegalStateException("Email is enabled but SMTP is not configured")
-        );
+        JavaMailSender mail = sender.orElse(null);
+        if (mail == null) {
+            log.warn(
+                "Email notification skipped because SMTP is not configured subject={}",
+                subject
+            );
+            return;
+        }
         try {
             var message = mail.createMimeMessage();
             var helper = new MimeMessageHelper(
@@ -163,13 +167,11 @@ public class EmailNotificationService {
             );
             mail.send(message);
         } catch (Exception ex) {
-            log.error(
-                "Email notification failed recipient={} subject={} error={}",
-                recipient,
+            log.warn(
+                "Email notification skipped due to SMTP failure subject={} error={}",
                 subject,
                 ex.getClass().getSimpleName()
             );
-            throw new IllegalStateException("Email notification could not be sent", ex);
         }
     }
 
