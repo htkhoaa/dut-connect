@@ -1,6 +1,7 @@
 package vn.edu.dut.connect.shared.application;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +18,7 @@ public class EmailNotificationService {
 
     private static final Logger log = LoggerFactory.getLogger(EmailNotificationService.class);
     private final Optional<JavaMailSender> sender;
+    private final BrevoHttpEmailClient brevo;
     private final boolean enabled;
     private final String from;
 
@@ -26,10 +28,12 @@ public class EmailNotificationService {
 
     public EmailNotificationService(
         ObjectProvider<JavaMailSender> sender,
+        BrevoHttpEmailClient brevo,
         @Value("${app.mail.enabled:false}") boolean enabled,
-        @Value("${app.mail.from}") String from
+        @Value("${app.mail.from:}") String from
     ) {
         this.sender = Optional.ofNullable(sender.getIfAvailable());
+        this.brevo = brevo;
         this.enabled = enabled;
         this.from = from;
     }
@@ -47,16 +51,20 @@ public class EmailNotificationService {
 
     @org.springframework.scheduling.annotation.Async
     public void participationAccepted(String email, String name, String campaign) {
-        send(
-            email,
-            "Bạn đã được chấp nhận tham gia chiến dịch",
+        String subject = "Bạn đã được chấp nhận tham gia chiến dịch";
+        String html =
             "<p>Chào " +
-                escape(name) +
-                ",</p><p>Bạn đã được chấp nhận tham gia chiến dịch <strong>" +
-                escape(campaign) +
-                "</strong> trên DUT Connect.</p>",
-            null
-        );
+            escape(name) +
+            ",</p><p>Bạn đã được chấp nhận tham gia chiến dịch <strong>" +
+            escape(campaign) +
+            "</strong> trên DUT Connect.</p>";
+        String text =
+            "Chào " +
+            name +
+            ",\nBạn đã được chấp nhận tham gia chiến dịch " +
+            campaign +
+            " trên DUT Connect.";
+        sendVolunteerNotification("participationAccepted", email, name, subject, html, text, null);
     }
 
     @org.springframework.scheduling.annotation.Async
@@ -70,7 +78,65 @@ public class EmailNotificationService {
             "</strong>.</p><p>Số giờ được xác minh: <strong>" +
             escape(hours) +
             "</strong></p><p>DUT Connect</p>";
-        send(email, title, body, new Attachment("certificate.html", body));
+        String text =
+            "Chứng nhận tham gia\nXác nhận " +
+            name +
+            " đã hoàn thành chiến dịch " +
+            campaign +
+            ".\nSố giờ được xác minh: " +
+            hours +
+            "\nDUT Connect";
+        sendVolunteerNotification(
+            "completionCertificate",
+            email,
+            name,
+            title,
+            body,
+            text,
+            new Attachment("certificate.html", body)
+        );
+    }
+
+    private void sendVolunteerNotification(
+        String flow,
+        String recipient,
+        String recipientName,
+        String subject,
+        String html,
+        String text,
+        Attachment attachment
+    ) {
+        if (brevo.isConfigured()) {
+            List<BrevoHttpEmailClient.Attachment> attachments =
+                attachment != null
+                    ? List.of(
+                          new BrevoHttpEmailClient.Attachment(
+                              attachment.name(),
+                              attachment.content().getBytes(StandardCharsets.UTF_8)
+                          )
+                      )
+                    : List.of();
+            brevo.sendBestEffort(
+                flow,
+                new BrevoHttpEmailClient.EmailMessage(
+                    recipient,
+                    recipientName,
+                    subject,
+                    html,
+                    text,
+                    attachments
+                )
+            );
+            return;
+        }
+        if (enabled) {
+            send(recipient, subject, html, attachment);
+            return;
+        }
+        log.warn(
+            "Volunteer email skipped because APP_BREVO_API_KEY or APP_MAIL_FROM is not configured flow={}",
+            flow
+        );
     }
 
     public void sendWithImageAttachment(

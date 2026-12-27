@@ -4,6 +4,8 @@ spring:
   jpa:
     show-sql: false
 app:
+  mail:
+    from: ${APP_MAIL_FROM:${SPRING_MAIL_USERNAME:noreply@dut-connect.local}}
   demo-catalog:
     hidden-campaign-ids: ${APP_DEMO_CATALOG_CAMPAIGN_IDS:}
     hidden-proposal-ids: ${APP_DEMO_CATALOG_PROPOSAL_IDS:}

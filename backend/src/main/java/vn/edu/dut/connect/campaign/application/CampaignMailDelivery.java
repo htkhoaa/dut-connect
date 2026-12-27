@@ -17,12 +17,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import vn.edu.dut.connect.identity.application.IdentityDirectoryPort;
 import vn.edu.dut.connect.shared.application.ApplicationFailure;
+import vn.edu.dut.connect.shared.application.BrevoHttpEmailClient;
 import vn.edu.dut.connect.shared.application.EmailNotificationService;
 
-/** Keeps recipient selection and delivery tracking in Java; only SMTP runs on Vercel. */
+/**
+ * Keeps recipient selection and delivery tracking in Java.
+ * Prefers direct Brevo HTTP API v3 (HTTPS 443) when configured; falls back to Vercel relay or local SMTP.
+ */
 @Service
 public class CampaignMailDelivery {
 
+    private final BrevoHttpEmailClient brevo;
     private final EmailNotificationService smtp;
     private final IdentityDirectoryPort identities;
     private final JwtEncoder encoder;
@@ -31,12 +36,14 @@ public class CampaignMailDelivery {
     private final RestClient http;
 
     public CampaignMailDelivery(
+        BrevoHttpEmailClient brevo,
         EmailNotificationService smtp,
         IdentityDirectoryPort identities,
         JwtEncoder encoder,
         ObjectMapper json,
         @Value("${app.mail.campaign-relay-url:}") String relayUrl
     ) {
+        this.brevo = brevo;
         this.smtp = smtp;
         this.identities = identities;
         this.encoder = encoder;
@@ -49,7 +56,7 @@ public class CampaignMailDelivery {
     }
 
     public boolean available() {
-        return !relayUrl.isBlank() || smtp.available();
+        return brevo.isConfigured() || !relayUrl.isBlank() || smtp.available();
     }
 
     public void send(
@@ -61,6 +68,23 @@ public class CampaignMailDelivery {
         byte[] image,
         String contentType
     ) {
+        if (brevo.isConfigured()) {
+            List<BrevoHttpEmailClient.Attachment> attachments =
+                image != null && image.length > 0
+                    ? List.of(new BrevoHttpEmailClient.Attachment(attachmentName, image))
+                    : List.of();
+            brevo.sendStrict(
+                new BrevoHttpEmailClient.EmailMessage(
+                    recipient,
+                    null,
+                    subject,
+                    prepareHtmlForBrevo(html),
+                    null,
+                    attachments
+                )
+            );
+            return;
+        }
         if (relayUrl.isBlank()) {
             smtp.sendWithImageAttachment(
                 recipient,
@@ -142,6 +166,17 @@ public class CampaignMailDelivery {
                 "Mail relay could not be reached"
             );
         }
+    }
+
+    private static String prepareHtmlForBrevo(String html) {
+        if (html == null) return "";
+        // Brevo HTTP v3 sends regular file attachments rather than MIME cid: inline parts.
+        return html
+            .replace(
+                "(đính kèm tệp và hiển thị bên dưới):",
+                "(được đính kèm dưới dạng tệp ảnh PNG trong email này)."
+            )
+            .replaceAll("<img\\s+[^>]*src=\"cid:certificateImage\"[^>]*/?>", "");
     }
 
     private record RelayResponse(boolean accepted, String code) {}

@@ -92,7 +92,9 @@ management:
 app:
   mail:
     enabled: ${APP_MAIL_ENABLED:false}
-    from: ${APP_MAIL_FROM:${SPRING_MAIL_USERNAME:noreply@dut-connect.local}}
+    brevo-api-key: ${APP_BREVO_API_KEY:}
+    from: ${APP_MAIL_FROM:}
+    from-name: ${APP_MAIL_FROM_NAME:DUT Connect}
     frontend-url: ${APP_FRONTEND_URL:http://localhost}
   google:
     client-id: ${APP_GOOGLE_CLIENT_ID:}
