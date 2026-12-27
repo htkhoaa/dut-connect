@@ -17,9 +17,11 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:dut_connect}
     password: ${SPRING_DATASOURCE_PASSWORD}
     hikari:
-      maximum-pool-size: 10
-      connection-timeout: 3000
-      validation-timeout: 1000
+      maximum-pool-size: 5
+      minimum-idle: 0
+      idle-timeout: 120000
+      connection-timeout: 15000
+      validation-timeout: 5000
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -51,6 +53,10 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+  forward-headers-strategy: framework
+  tomcat:
+    threads:
+      max: 25
   error:
     include-message: never
     include-stacktrace: never
